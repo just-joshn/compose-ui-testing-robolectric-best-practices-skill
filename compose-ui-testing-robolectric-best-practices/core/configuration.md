@@ -43,7 +43,7 @@ import org.robolectric.RobolectricTestRunner
 class SandwichTest
 ```
 
-This adapted note limits the dependencies above to the debug variant. `debugImplementation` adds `ui-test-manifest` to the `debug` variant only, and `createComposeRule()` needs that manifest to resolve its activity. Select the variant with the `./gradlew testVariantNameUnitTest` pattern, using `Debug` as the variant name. Another variant, such as `release`, needs a unit test task that is enabled for it and the same dependency in its own implementation configuration, which merges the test activity into that variant's manifest. A local check with AGP 9.5.3, Compose UI 1.13.0, and Robolectric 4.18.1 passed on the debug variant and failed on a release variant that had only `debugImplementation`.
+**Adapted variant guidance.** Run `./gradlew testVariantNameUnitTest` with `Debug` as the variant name. `debugImplementation` adds the activity from `ui-test-manifest` to the debug manifest only. For another test-only variant using `createComposeRule()`, put the dependency in that variant's implementation configuration and run its enabled unit test task. To test a shipping variant, use `createAndroidComposeRule<YourActivity>()` with an activity already declared by the app.
 
 ### Instrumented Compose UI Test Dependencies
 

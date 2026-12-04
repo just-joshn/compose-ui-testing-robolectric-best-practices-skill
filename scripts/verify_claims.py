@@ -12,7 +12,7 @@ import json
 import re
 import sys
 
-from official import CACHE, LEDGER, SKILL, canonical, is_allowed, normalize, page_texts
+from official import CACHE, H2, LEDGER, SKILL, canonical, is_allowed, normalize, page_texts
 
 EXEMPT_SECTIONS = {"Table of Contents", "Related References", "Sources"}
 MIN_QUOTE = 15
@@ -39,8 +39,9 @@ def units(text):
         line = lines[i]
         if line.startswith("#"):
             flush()
-            if line.startswith("## "):
-                section = line[3:].strip()
+            heading = H2.fullmatch(line)
+            if heading:
+                section = heading[1].strip()
             i += 1
             continue
         exempt = section in EXEMPT_SECTIONS
@@ -113,10 +114,11 @@ def flat(text):
 
 
 def not_verbatim(kind, text, pages):
-    """Sentences or code lines of a unit that do not appear word for word on its quoted pages."""
+    if kind == "code":
+        snippet = " ".join(text.split())
+        return [] if any(snippet in " ".join(page.split()) for page in pages) else [text]
     page = " || ".join(flat(t) for t in pages)
-    pieces = text.splitlines() if kind == "code" else sentences(text)
-    return [p for p in pieces if len(flat(p)) > 12 and flat(p) not in page]
+    return [p for p in sentences(text) if len(flat(p)) > 12 and flat(p) not in page]
 
 
 def check_file(rel, corpus):

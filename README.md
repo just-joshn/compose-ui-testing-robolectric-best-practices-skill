@@ -42,7 +42,7 @@ You don't have to mention the skill. Describe the task, for example, "This Compo
 
 ## Official Sources
 
-Each reference links to its official sources. [`sources.txt`](sources.txt) defines the allowed documentation, including Android Developers, Robolectric guides and Javadoc, and Gradle's documentation for local test execution. The reference excerpts are verbatim. The labeled local setup example combines official Compose and Robolectric snippets so the test dependency lands on the correct classpath.
+Each reference links to its official sources. The repository's [`sources.txt`](https://github.com/just-joshn/compose-ui-testing-robolectric-best-practices-skill/blob/main/sources.txt) lists the allowed documentation. Reference excerpts are verbatim. Labeled adaptations combine official sources for use in local tests.
 
 Check the documentation and release notes against your project's versions, especially when using v2 APIs or migrating from instrumented tests. Use the official documentation links in `SKILL.md` for APIs outside the bundled excerpts.
 
@@ -50,11 +50,14 @@ Check the documentation and release notes against your project's versions, espec
 
 ```bash
 python3 scripts/check_skill.py
+python3 -m unittest discover -s tests
 python3 scripts/fetch_sources.py
 python3 scripts/verify_claims.py
 ```
 
-The first check validates the skill's structure, activities, and links. The other two fetch the cited pages and check the excerpts against them using [`verification/`](verification). GitHub Actions runs these checks and Agnix.
+These commands validate the skill's structure and links, test the validators, and check the excerpts against current official sources using the repository's [`verification/`](https://github.com/just-joshn/compose-ui-testing-robolectric-best-practices-skill/tree/main/verification) ledgers. GitHub Actions runs these checks and Agnix.
+
+GitHub Actions also runs `python3 tests/gradle_doc_smoke.py` with Java 21, Gradle 9.8.0, and Android SDK 37.2. The smoke test runs examples directly from the references.
 
 ## License
 

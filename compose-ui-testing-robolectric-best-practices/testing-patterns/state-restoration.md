@@ -67,8 +67,14 @@ Robolectric was conceived as a way to enable "unit testing" in Android apps. For
 
 Robolectric can also run UI tests such as Espresso or Compose tests.
 
+This adapted Kotlin snippet launches the activity with `ActivityScenario.launch(AddContactActivity::class.java)`, the `launch` form that takes a `Class`, and adds the `ActivityScenario`, Espresso `onView`, and runner imports. The Espresso matcher and action imports are left out, as in the Robolectric guide.
+
 ```kotlin
+import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Test
+import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class AddContactActivityTest {
@@ -76,7 +82,7 @@ class AddContactActivityTest {
     fun inputTextShouldBeRetainedAfterActivityRecreation() {
         // GIVEN
         val contactName = "Test User"
-        val scenario = ActivityScenario.launchActivity<AddContactActivity>()
+        val scenario = ActivityScenario.launch(AddContactActivity::class.java)
 
         // WHEN
         // Enter contact name
@@ -107,3 +113,4 @@ class AddContactActivityTest {
 - https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/StateRestorationTester
 - https://developer.android.com/reference/kotlin/androidx/compose/ui/test/StateRestorationTester
 - https://developer.android.com/training/testing/local-tests/robolectric
+- https://robolectric.org/androidx_test

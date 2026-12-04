@@ -148,11 +148,30 @@
       ]
     },
     {
-      "text": "@Implements(ImageView::class)\nclass ShadowImageView : ShadowView {\n  @Implementation\n  protected fun setImageResource(resId: Int) {\n    // Implementation goes here\n  }\n}",
+      "text": "This adapted Kotlin snippet calls the `ShadowView()` constructor in the supertype list, because Kotlin initializes a superclass there, and adds its imports.",
+      "adapted": true,
       "quotes": [
         {
           "url": "https://robolectric.org/extending",
-          "quote": "@Implements(ImageView::class) class ShadowImageView : ShadowView { @Implementation protected fun setImageResource(resId: Int) { // Implementation goes here } }"
+          "quote": "Shadow classes always need a public no-arg constructor"
+        },
+        {
+          "url": "https://robolectric.org/javadoc/4.18/org/robolectric/shadows/ShadowView.html",
+          "quote": "Constructors Constructor Description ShadowView()"
+        }
+      ]
+    },
+    {
+      "text": "import android.widget.ImageView\nimport org.robolectric.annotation.Implementation\nimport org.robolectric.annotation.Implements\nimport org.robolectric.shadows.ShadowView\n\n@Implements(ImageView::class)\nclass ShadowImageView : ShadowView() {\n  @Implementation\n  protected fun setImageResource(resId: Int) {\n    // Implementation goes here\n  }\n}",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://robolectric.org/extending",
+          "quote": "Shadow classes always need a public no-arg constructor"
+        },
+        {
+          "url": "https://robolectric.org/javadoc/4.18/org/robolectric/shadows/ShadowView.html",
+          "quote": "Constructors Constructor Description ShadowView()"
         }
       ]
     },
@@ -224,11 +243,38 @@
       ]
     },
     {
-      "text": "@Implements(Bitmap::class)\nclass MyShadowBitmap {\n  @RealObject private lateinit var realBitmap: Bitmap\n  private var bitmapQuality: Int = -1\n\n  @Implementation\n  fun compress(format: Bitmap.CompressFormat, quality: Int, stream: OutputStream): Boolean {\n    bitmapQuality = quality\n    return realBitmap.compress(format, quality, stream)\n  }\n\n  fun getQuality(): Int {\n    return bitmapQuality\n  }\n}",
+      "text": "This adapted example is a small custom shadow that runs. It keeps the `@Implements`, `@RealObject`, and `@Implementation` pieces and the `shadows` array in `@Config`, but shadows `Point.set()` so it clamps negative coordinates. The test calls the framework class directly and asserts the behavior.",
+      "adapted": true,
       "quotes": [
         {
           "url": "https://robolectric.org/extending",
-          "quote": "@Implements(Bitmap::class) class MyShadowBitmap { @RealObject private lateinit var realBitmap: Bitmap private var bitmapQuality: Int = -1 @Implementation fun compress(format: Bitmap.CompressFormat, quality: Int, stream: OutputStream): Boolean { bitmapQuality = quality return realBitmap.compress(format, quality, stream) } fun getQuality(): Int { return bitmapQuality } }"
+          "quote": "@RealObject private lateinit var realPoint: Point"
+        },
+        {
+          "url": "https://robolectric.org/configuring",
+          "quote": "shadows = [ShadowFoo::class, ShadowBar::class]"
+        },
+        {
+          "url": "https://robolectric.org/androidx_test",
+          "quote": "@RunWith(AndroidJUnit4::class)"
+        }
+      ]
+    },
+    {
+      "text": "import android.graphics.Point\nimport androidx.test.ext.junit.runners.AndroidJUnit4\nimport org.junit.Assert.assertEquals\nimport org.junit.Test\nimport org.junit.runner.RunWith\nimport org.robolectric.annotation.*\n\n@Implements(Point::class)\nclass MyShadowPoint {\n  @RealObject private lateinit var realPoint: Point\n\n  @Implementation\n  protected fun set(x: Int, y: Int) {\n    realPoint.x = maxOf(x, 0)\n    realPoint.y = maxOf(y, 0)\n  }\n}\n\n@RunWith(AndroidJUnit4::class)\n@Config(shadows = [MyShadowPoint::class])\nclass MyShadowPointTest {\n  @Test\n  fun set_clampsNegativeCoordinates() {\n    val point = Point()\n    point.set(-5, 7)\n    assertEquals(Point(0, 7), point)\n  }\n}",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://robolectric.org/extending",
+          "quote": "@RealObject private lateinit var realPoint: Point"
+        },
+        {
+          "url": "https://robolectric.org/configuring",
+          "quote": "shadows = [ShadowFoo::class, ShadowBar::class]"
+        },
+        {
+          "url": "https://robolectric.org/androidx_test",
+          "quote": "@RunWith(AndroidJUnit4::class)"
         }
       ]
     },
@@ -348,15 +394,16 @@
       ]
     },
     {
-      "text": "DO use public lifecycle APIs (e.g., via `Robolectric.buildActivity()`), rather than exposing `@VisibleForTesting` methods when testing Android components such as Activitys and Services. Calling those methods directly makes it difficult to refactor the code under test later.",
+      "text": "This adapted note replaces the `Robolectric.buildActivity()` example in the best-practices guide. Use the public lifecycle API of `ActivityScenario`, which the AndroidX Test guide names as the replacement for `Robolectric.buildActivity()`, rather than exposing `@VisibleForTesting` methods.",
+      "adapted": true,
       "quotes": [
         {
           "url": "https://robolectric.org/best-practices",
-          "quote": "DO use public lifecycle APIs (e.g., via Robolectric.buildActivity()), rather than exposing @VisibleForTesting methods when testing Android components such as Activitys and Services"
+          "quote": "DO use public lifecycle APIs (e.g., via Robolectric.buildActivity()), rather than exposing @VisibleForTesting methods"
         },
         {
-          "url": "https://robolectric.org/best-practices",
-          "quote": "Calling those methods directly makes it difficult to refactor the code under test later"
+          "url": "https://robolectric.org/androidx_test",
+          "quote": "ActivityScenario provides a replacement for both of these use cases"
         }
       ]
     },
@@ -395,11 +442,38 @@
       ]
     },
     {
-      "text": "import androidx.lifecycle.Lifecycle\nimport androidx.test.core.app.ActivityScenario\n\nclass LocationTrackerActivityTest {\n    @Test\n    fun locationListenerShouldBeUnregisteredInCreatedState() {\n        // GIVEN\n        val scenario = ActivityScenario.launchActivity<LocationTrackerActivity>()\n\n        // WHEN\n        scenario.moveToState(Lifecycle.State.CREATED)\n\n        // THEN\n        scenario.onActivity { activity ->\n            assertThat(activity.locationListener).isNull()\n        }\n    }\n}",
+      "text": "This adapted Kotlin snippet launches the activity with `ActivityScenario.launch(LocationTrackerActivity::class.java)`, the `launch` form that takes a `Class`. It adds the runner and imports and asserts with JUnit's `assertTrue`.",
+      "adapted": true,
       "quotes": [
         {
           "url": "https://robolectric.org/androidx_test",
-          "quote": "import androidx.lifecycle.Lifecycle import androidx.test.core.app.ActivityScenario class LocationTrackerActivityTest { @Test fun locationListenerShouldBeUnregisteredInCreatedState() { // GIVEN val scenario = ActivityScenario.launchActivity<LocationTrackerActivity>() // WHEN scenario.moveToState(Lifecycle.State.CREATED) // THEN scenario.onActivity { activity -> assertThat(activity.locationListener).isNull() } } }"
+          "quote": "ActivityScenario.launchActivity<LocationTrackerActivity>()"
+        },
+        {
+          "url": "https://robolectric.org/androidx_test",
+          "quote": "scenario.moveToState(Lifecycle.State.CREATED)"
+        },
+        {
+          "url": "https://developer.android.com/training/testing/local-tests/robolectric",
+          "quote": "val scenario = ActivityScenario.launchActivity<AddContactActivity>()"
+        }
+      ]
+    },
+    {
+      "text": "import androidx.lifecycle.Lifecycle\nimport androidx.test.core.app.ActivityScenario\nimport androidx.test.ext.junit.runners.AndroidJUnit4\nimport org.junit.Assert.assertTrue\nimport org.junit.Test\nimport org.junit.runner.RunWith\n\n@RunWith(AndroidJUnit4::class)\nclass LocationTrackerActivityTest {\n    @Test\n    fun locationListenerShouldBeUnregisteredInCreatedState() {\n        // GIVEN\n        val scenario = ActivityScenario.launch(LocationTrackerActivity::class.java)\n\n        // WHEN\n        scenario.moveToState(Lifecycle.State.CREATED)\n\n        // THEN\n        scenario.onActivity { activity ->\n            assertTrue(activity.locationListener == null)\n        }\n    }\n}",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://robolectric.org/androidx_test",
+          "quote": "ActivityScenario.launchActivity<LocationTrackerActivity>()"
+        },
+        {
+          "url": "https://robolectric.org/androidx_test",
+          "quote": "scenario.moveToState(Lifecycle.State.CREATED)"
+        },
+        {
+          "url": "https://developer.android.com/training/testing/local-tests/robolectric",
+          "quote": "val scenario = ActivityScenario.launchActivity<AddContactActivity>()"
         }
       ]
     },

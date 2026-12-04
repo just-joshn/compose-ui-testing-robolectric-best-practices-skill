@@ -172,11 +172,30 @@
       ]
     },
     {
-      "text": "import androidx.test.espresso.Espresso.onView\n\n@RunWith(AndroidJUnit4::class)\nclass AddContactActivityTest {\n    @Test\n    fun inputTextShouldBeRetainedAfterActivityRecreation() {\n        // GIVEN\n        val contactName = \"Test User\"\n        val scenario = ActivityScenario.launchActivity<AddContactActivity>()\n\n        // WHEN\n        // Enter contact name\n        onView(withId(R.id.contact_name_text))\n            .perform(typeText(contactName))\n        // Destroy and recreate Activity\n        scenario.recreate()\n\n        // THEN\n        // Check contact name was preserved.\n        onView(withId(R.id.contact_name_text))\n            .check(matches(withText(contactName)))\n     }\n}",
+      "text": "This adapted Kotlin snippet launches the activity with `ActivityScenario.launch(AddContactActivity::class.java)`, the `launch` form that takes a `Class`, and adds the `ActivityScenario`, Espresso `onView`, and runner imports. The Espresso matcher and action imports are left out, as in the Robolectric guide.",
+      "adapted": true,
       "quotes": [
         {
           "url": "https://developer.android.com/training/testing/local-tests/robolectric",
-          "quote": "import androidx.test.espresso.Espresso.onView\n\n@RunWith(AndroidJUnit4::class)\nclass AddContactActivityTest {\n    @Test\n    fun inputTextShouldBeRetainedAfterActivityRecreation() {\n        // GIVEN\n        val contactName = \"Test User\"\n        val scenario = ActivityScenario.launchActivity<AddContactActivity>()\n\n        // WHEN\n        // Enter contact name\n        onView(withId(R.id.contact_name_text))\n            .perform(typeText(contactName))\n        // Destroy and recreate Activity\n        scenario.recreate()\n\n        // THEN\n        // Check contact name was preserved.\n        onView(withId(R.id.contact_name_text))\n            .check(matches(withText(contactName)))\n     }\n}"
+          "quote": "val scenario = ActivityScenario.launchActivity<AddContactActivity>()"
+        },
+        {
+          "url": "https://robolectric.org/androidx_test",
+          "quote": "ActivityScenario.launchActivity<AddContactActivity>()"
+        }
+      ]
+    },
+    {
+      "text": "import androidx.test.core.app.ActivityScenario\nimport androidx.test.espresso.Espresso.onView\nimport androidx.test.ext.junit.runners.AndroidJUnit4\nimport org.junit.Test\nimport org.junit.runner.RunWith\n\n@RunWith(AndroidJUnit4::class)\nclass AddContactActivityTest {\n    @Test\n    fun inputTextShouldBeRetainedAfterActivityRecreation() {\n        // GIVEN\n        val contactName = \"Test User\"\n        val scenario = ActivityScenario.launch(AddContactActivity::class.java)\n\n        // WHEN\n        // Enter contact name\n        onView(withId(R.id.contact_name_text))\n            .perform(typeText(contactName))\n        // Destroy and recreate Activity\n        scenario.recreate()\n\n        // THEN\n        // Check contact name was preserved.\n        onView(withId(R.id.contact_name_text))\n            .check(matches(withText(contactName)))\n     }\n}",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://developer.android.com/training/testing/local-tests/robolectric",
+          "quote": "val scenario = ActivityScenario.launchActivity<AddContactActivity>()"
+        },
+        {
+          "url": "https://robolectric.org/androidx_test",
+          "quote": "ActivityScenario.launchActivity<AddContactActivity>()"
         }
       ]
     }

@@ -187,11 +187,13 @@ Values for unspecified properties are calculated, and rules are applied, after a
 
 The device configuration can be changed within a test using `RuntimeEnvironment.setQualifiers()`:
 
+This adapted Kotlin snippet passes `MyActivity::class.java` to `Robolectric.buildActivity()`, because that method takes a Java `Class`, not a Kotlin `KClass`. It keeps the `ActivityController` for `configurationChange()`.
+
 ```kotlin
 @Test
 @Config(qualifiers = "+port")
 fun testOrientationChange() {
-  val controller = Robolectric.buildActivity(MyActivity::class)
+  val controller = Robolectric.buildActivity(MyActivity::class.java)
   controller.setup()
   // assert that activity is in portrait mode
   RuntimeEnvironment.setQualifiers("+land")
@@ -206,7 +208,7 @@ The string parameter to `RuntimeEnvironment.setQualifiers()` has the same rules 
 
 `ActivityController.configurationChange()` can be used to simulate the sequence of events that take place on a device when its configuration changes. If the Activity is configured to handle the configuration changes, `ActivityController.configurationChange()` will call the Activity's `onConfigurationChanged()` method. If not, `ActivityController` destroys and recreates the Activity.
 
-Robolectric provides `Robolectric.setupActivity()` for the coarse-grained use case where you require a launched activity in the resumed state and visible for the user to interact with. Robolectric also provides `Robolectric.buildActivity()`, which returns an `ActivityController` that allows the developer to step through the Activity lifecycle. This has proved problematic as it requires developers to fully understand valid lifecycle transitions and possible valid states. `ActivityScenario` provides a replacement for both of these use cases, but places tighter restrictions around lifecycle transitions, namely that invalid or incomplete transitions are not possible.
+This adapted note reconciles the lifecycle advice. The `ActivityController` above is the API that has `configurationChange()`, so it is the exception. For other lifecycle steps, `ActivityScenario` is the replacement for `Robolectric.buildActivity()`, and its tighter restrictions mean that invalid or incomplete transitions are not possible. See [test-doubles.md](../architecture/test-doubles.md#activity-lifecycle) for the `ActivityScenario` example.
 
 ### Simulating displays
 
@@ -228,3 +230,4 @@ Robolectric allows display properties to be changed during a test using setters 
 - https://robolectric.org/device-configuration/
 - https://robolectric.org/using-qualifiers/
 - https://robolectric.org/androidx_test/
+- https://robolectric.org/writing-a-test

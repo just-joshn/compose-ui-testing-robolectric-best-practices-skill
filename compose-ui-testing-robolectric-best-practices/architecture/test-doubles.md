@@ -50,9 +50,16 @@ You can also use Robolectric's fakes (called shadows) as dependencies for unit t
 
 Shadow classes always need a public no-arg constructor so that the Robolectric framework can instantiate them. They are associated to the class that they Shadow with an `@Implements` annotation on the class declaration. Shadow methods must be marked with the `@Implementation` annotation.
 
+This adapted Kotlin snippet calls the `ShadowView()` constructor in the supertype list, because Kotlin initializes a superclass there, and adds its imports.
+
 ```kotlin
+import android.widget.ImageView
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.shadows.ShadowView
+
 @Implements(ImageView::class)
-class ShadowImageView : ShadowView {
+class ShadowImageView : ShadowView() {
   @Implementation
   protected fun setImageResource(resId: Int) {
     // Implementation goes here
@@ -106,20 +113,35 @@ class MyComposeTest {
 
 Custom shadows are structured much the same as normal shadow classes. They must include the `@Implements` annotation on the class definition. Your shadow class may also extend one of the stock Robolectric shadows if you like.
 
+This adapted example is a small custom shadow that runs. It keeps the `@Implements`, `@RealObject`, and `@Implementation` pieces and the `shadows` array in `@Config`, but shadows `Point.set()` so it clamps negative coordinates. The test calls the framework class directly and asserts the behavior.
+
 ```kotlin
-@Implements(Bitmap::class)
-class MyShadowBitmap {
-  @RealObject private lateinit var realBitmap: Bitmap
-  private var bitmapQuality: Int = -1
+import android.graphics.Point
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.*
+
+@Implements(Point::class)
+class MyShadowPoint {
+  @RealObject private lateinit var realPoint: Point
 
   @Implementation
-  fun compress(format: Bitmap.CompressFormat, quality: Int, stream: OutputStream): Boolean {
-    bitmapQuality = quality
-    return realBitmap.compress(format, quality, stream)
+  protected fun set(x: Int, y: Int) {
+    realPoint.x = maxOf(x, 0)
+    realPoint.y = maxOf(y, 0)
   }
+}
 
-  fun getQuality(): Int {
-    return bitmapQuality
+@RunWith(AndroidJUnit4::class)
+@Config(shadows = [MyShadowPoint::class])
+class MyShadowPointTest {
+  @Test
+  fun set_clampsNegativeCoordinates() {
+    val point = Point()
+    point.set(-5, 7)
+    assertEquals(Point(0, 7), point)
   }
 }
 ```
@@ -156,7 +178,7 @@ DON'T mock or spy on Android classes that will be acted on by other Android code
 
 DO test layout inflation in your Robolectric test and ensure that click listeners are set up correctly by testing the Activity and layout interaction directly, rather than mocking the `LayoutInflater` or providing an abstraction over the `View`.
 
-DO use public lifecycle APIs (e.g., via `Robolectric.buildActivity()`), rather than exposing `@VisibleForTesting` methods when testing Android components such as Activitys and Services. Calling those methods directly makes it difficult to refactor the code under test later.
+This adapted note replaces the `Robolectric.buildActivity()` example in the best-practices guide. Use the public lifecycle API of `ActivityScenario`, which the AndroidX Test guide names as the replacement for `Robolectric.buildActivity()`, rather than exposing `@VisibleForTesting` methods.
 
 ## Activity Lifecycle
 
@@ -164,22 +186,29 @@ Robolectric provides `Robolectric.setupActivity()` for the coarse-grained use ca
 
 `ActivityScenario` provides a replacement for both of these use cases, but places tighter restrictions around lifecycle transitions, namely that invalid or incomplete transitions are not possible. If you'd like a Rule-based equivalent please use `ActivityScenarioRule` instead.
 
+This adapted Kotlin snippet launches the activity with `ActivityScenario.launch(LocationTrackerActivity::class.java)`, the `launch` form that takes a `Class`. It adds the runner and imports and asserts with JUnit's `assertTrue`.
+
 ```kotlin
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
 
+@RunWith(AndroidJUnit4::class)
 class LocationTrackerActivityTest {
     @Test
     fun locationListenerShouldBeUnregisteredInCreatedState() {
         // GIVEN
-        val scenario = ActivityScenario.launchActivity<LocationTrackerActivity>()
+        val scenario = ActivityScenario.launch(LocationTrackerActivity::class.java)
 
         // WHEN
         scenario.moveToState(Lifecycle.State.CREATED)
 
         // THEN
         scenario.onActivity { activity ->
-            assertThat(activity.locationListener).isNull()
+            assertTrue(activity.locationListener == null)
         }
     }
 }
@@ -207,6 +236,7 @@ If possible, mock dependent components that spawn threads, or use `MoreExecutors
 - https://robolectric.org
 - https://robolectric.org/best-practices
 - https://robolectric.org/extending
+- https://robolectric.org/javadoc/4.18/org/robolectric/shadows/ShadowView.html
 - https://robolectric.org/androidx_test
 - https://robolectric.org/writing-a-test
 - https://robolectric.org/configuring

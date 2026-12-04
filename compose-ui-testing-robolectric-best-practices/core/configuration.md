@@ -43,6 +43,8 @@ import org.robolectric.RobolectricTestRunner
 class SandwichTest
 ```
 
+This adapted note limits the dependencies above to the debug variant. `debugImplementation` adds `ui-test-manifest` to the `debug` variant only, and `createComposeRule()` needs that manifest to resolve its activity. Select the variant with the `./gradlew testVariantNameUnitTest` pattern, using `Debug` as the variant name. Another variant, such as `release`, needs a unit test task that is enabled for it and the same dependency in its own implementation configuration, which merges the test activity into that variant's manifest. A local check with AGP 9.5.3, Compose UI 1.13.0, and Robolectric 4.18.1 passed on the debug variant and failed on a release variant that had only `debugImplementation`.
+
 ### Instrumented Compose UI Test Dependencies
 
 First, add the following dependencies to the `build.gradle` file of the module containing your UI tests:
@@ -89,6 +91,19 @@ The `ComposeUiTestConfig` class is included, starting in version 1.13, in the `j
 
 Compose test v2 APIs use `ComposeUiTestConfig` to customize the test environment. This configuration object consolidates environmental related APIs like `effectContext`, `runTestContext`, and `testTimeout` into a single object.
 
+This adapted import list names the v2 packages. The v2 rule factories such as `createComposeRule` live in `androidx.compose.ui.test.junit4.v2`, `runComposeUiTest` lives in `androidx.compose.ui.test.v2`, and `ComposeUiTestConfig` stays in `androidx.compose.ui.test`.
+
+```kotlin
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.test.ComposeUiTestConfig
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.v2.runComposeUiTest
+import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.time.Duration.Companion.seconds
+import org.junit.Rule
+import org.junit.Test
+```
+
 ```kotlin
 val testConfig = ComposeUiTestConfig(
     effectContext = EmptyCoroutineContext,
@@ -105,6 +120,8 @@ runComposeUiTest(config = testConfig) {}
 ```
 
 ### Input Mode
+
+This adapted note scopes the input mode default to Compose UI 1.13 and higher. The 1.13.0-alpha01 release notes list the default `InputMode.Touch`, and `ComposeUiTestConfig` starts in version 1.13.
 
 Compose test v2 APIs enforce `InputMode.Touch` by default at the start of each test to ensure determinism and prevent input mode state from leaking between tests. Tests can fail during migration if they rely on non-touch input modes configured through instrumentation APIs before the test starts. To resolve this, specify the required input mode in `ComposeUiTestConfig`:
 
@@ -170,9 +187,14 @@ To configure Robolectric for a single test class or method, use the `@Config` an
 
 Base classes are also searched for annotations. So if you find yourself specifying the same values on a large number of tests, you can create a base class and move your `@Config` annotation to that class.
 
+This adapted Kotlin form wraps `sdk` in brackets, because the Config reference lists `sdk` as an array element, and adds the imports its names need.
+
 ```kotlin
+import android.os.Build
+import org.robolectric.annotation.Config
+
 @Config(
-  sdk = Build.VERSION_CODES.TIRAMISU,
+  sdk = [Build.VERSION_CODES.TIRAMISU],
   shadows = [ShadowFoo::class, ShadowBar::class]
 )
 class SandwichTest
@@ -193,7 +215,13 @@ If you wish to change the default for any configurable value for all your tests,
 
 By default, Robolectric will run your code against the `targetSdk` specified in your module's `build.gradle`/`build.gradle.kts` or `AndroidManifest.xml` file. If you want to test your code under a different SDK, you can specify the desired SDK(s) using the `sdk`, `minSdk` and `maxSdk` config properties:
 
+This adapted Kotlin snippet adds the imports for its SDK constants and wraps the single `sdk` value in brackets, because `sdk` is an array element and `minSdk` is a plain `int` element.
+
 ```kotlin
+import android.os.Build.VERSION_CODES.TIRAMISU
+import android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+import org.robolectric.annotation.Config
+
 @Config(sdk = [TIRAMISU, UPSIDE_DOWN_CAKE])
 class SandwichTest {
   @Test
@@ -202,7 +230,7 @@ class SandwichTest {
   }
 
   @Test
-  @Config(sdk = TIRAMISU)
+  @Config(sdk = [TIRAMISU])
   fun onTiramisu_getSandwich_shouldReturnChocolateWaferSandwich() {
     // will run on TIRAMISU
   }
@@ -281,6 +309,14 @@ android {
     unitTests.all {
       it.systemProperty("robolectric.dependency.repo.url", "https://local-mirror/repo")
       it.systemProperty("robolectric.dependency.repo.id", "local")
+
+      // Username and password only needed when the local repository needs account information.
+      it.systemProperty("robolectric.dependency.repo.username", "username")
+      it.systemProperty("robolectric.dependency.repo.password", "password")
+
+      // Since Robolectric 4.9.1, these are available
+      it.systemProperty("robolectric.dependency.proxy.host", project.findProperty("systemProp.https.proxyHost") ?: System.getenv("ROBOLECTRIC_PROXY_HOST"))
+      it.systemProperty("robolectric.dependency.proxy.port", project.findProperty("systemProp.https.proxyPort") ?: System.getenv("ROBOLECTRIC_PROXY_PORT"))
     }
   }
 }
@@ -330,6 +366,8 @@ To access merged Android resources, assets, manifests, and `R` classes, such as 
 - https://developer.android.com/training/testing/local-tests/robolectric
 - https://developer.android.com/studio/preview/unit-test-suites#include-android-resources-and-robolectric
 - https://developer.android.com/jetpack/androidx/releases/compose-ui
+- https://developer.android.com/studio/test/command-line
+- https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary
 - https://robolectric.org/getting-started/
 - https://robolectric.org/configuring/
 - https://robolectric.org/compatibility_table/

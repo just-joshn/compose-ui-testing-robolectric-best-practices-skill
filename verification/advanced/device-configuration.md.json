@@ -515,11 +515,30 @@
       ]
     },
     {
-      "text": "@Test\n@Config(qualifiers = \"+port\")\nfun testOrientationChange() {\n  val controller = Robolectric.buildActivity(MyActivity::class)\n  controller.setup()\n  // assert that activity is in portrait mode\n  RuntimeEnvironment.setQualifiers(\"+land\")\n  controller.configurationChange()\n  // assert that activity is in landscape mode\n}",
+      "text": "This adapted Kotlin snippet passes `MyActivity::class.java` to `Robolectric.buildActivity()`, because that method takes a Java `Class`, not a Kotlin `KClass`. It keeps the `ActivityController` for `configurationChange()`.",
+      "adapted": true,
       "quotes": [
         {
+          "url": "https://robolectric.org/writing-a-test",
+          "quote": "Robolectric.buildActivity(WelcomeActivity::class.java)"
+        },
+        {
           "url": "https://robolectric.org/device-configuration",
-          "quote": "@Test\n@Config(qualifiers = \"+port\")\nfun testOrientationChange() {\n  val controller = Robolectric.buildActivity(MyActivity::class)\n  controller.setup()\n  // assert that activity is in portrait mode\n  RuntimeEnvironment.setQualifiers(\"+land\")\n  controller.configurationChange()\n  // assert that activity is in landscape mode\n}"
+          "quote": "controller.configurationChange()"
+        }
+      ]
+    },
+    {
+      "text": "@Test\n@Config(qualifiers = \"+port\")\nfun testOrientationChange() {\n  val controller = Robolectric.buildActivity(MyActivity::class.java)\n  controller.setup()\n  // assert that activity is in portrait mode\n  RuntimeEnvironment.setQualifiers(\"+land\")\n  controller.configurationChange()\n  // assert that activity is in landscape mode\n}",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://robolectric.org/writing-a-test",
+          "quote": "Robolectric.buildActivity(WelcomeActivity::class.java)"
+        },
+        {
+          "url": "https://robolectric.org/device-configuration",
+          "quote": "controller.configurationChange()"
         }
       ]
     },
@@ -551,23 +570,16 @@
       ]
     },
     {
-      "text": "Robolectric provides `Robolectric.setupActivity()` for the coarse-grained use case where you require a launched activity in the resumed state and visible for the user to interact with. Robolectric also provides `Robolectric.buildActivity()`, which returns an `ActivityController` that allows the developer to step through the Activity lifecycle. This has proved problematic as it requires developers to fully understand valid lifecycle transitions and possible valid states. `ActivityScenario` provides a replacement for both of these use cases, but places tighter restrictions around lifecycle transitions, namely that invalid or incomplete transitions are not possible.",
+      "text": "This adapted note reconciles the lifecycle advice. The `ActivityController` above is the API that has `configurationChange()`, so it is the exception. For other lifecycle steps, `ActivityScenario` is the replacement for `Robolectric.buildActivity()`, and its tighter restrictions mean that invalid or incomplete transitions are not possible. See [test-doubles.md](../architecture/test-doubles.md#activity-lifecycle) for the `ActivityScenario` example.",
+      "adapted": true,
       "quotes": [
         {
           "url": "https://robolectric.org/androidx_test",
-          "quote": "Robolectric provides Robolectric.setupActivity() for the coarse-grained use case where you require a launched activity in the resumed state and visible for the user to interact with"
+          "quote": "ActivityScenario provides a replacement for both of these use cases"
         },
         {
-          "url": "https://robolectric.org/androidx_test",
-          "quote": "Robolectric also provides Robolectric.buildActivity(), which returns an ActivityController that allows the developer to step through the Activity lifecycle"
-        },
-        {
-          "url": "https://robolectric.org/androidx_test",
-          "quote": "This has proved problematic as it requires developers to fully understand valid lifecycle transitions and possible valid states"
-        },
-        {
-          "url": "https://robolectric.org/androidx_test",
-          "quote": "ActivityScenario provides a replacement for both of these use cases, but places tighter restrictions around lifecycle transitions, namely that invalid or incomplete transitions are not possible"
+          "url": "https://robolectric.org/device-configuration",
+          "quote": "ActivityController.configurationChange() can be used to simulate the sequence of events that take place on a device when its configuration changes."
         }
       ]
     },

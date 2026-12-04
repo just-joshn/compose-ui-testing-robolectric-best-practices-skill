@@ -55,6 +55,20 @@
       ]
     },
     {
+      "text": "This adapted note limits the dependencies above to the debug variant. `debugImplementation` adds `ui-test-manifest` to the `debug` variant only, and `createComposeRule()` needs that manifest to resolve its activity. Select the variant with the `./gradlew testVariantNameUnitTest` pattern, using `Debug` as the variant name. Another variant, such as `release`, needs a unit test task that is enabled for it and the same dependency in its own implementation configuration, which merges the test activity into that variant's manifest. A local check with AGP 9.5.3, Compose UI 1.13.0, and Robolectric 4.18.1 passed on the debug variant and failed on a release variant that had only `debugImplementation`.",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/testing",
+          "quote": "Needed for createComposeRule(), but not for createAndroidComposeRule<YourActivity>():"
+        },
+        {
+          "url": "https://developer.android.com/studio/test/command-line",
+          "quote": "The test and connectedAndroidTest tasks run tests on each build variant in your project."
+        }
+      ]
+    },
+    {
       "text": "First, add the following dependencies to the `build.gradle` file of the module containing your UI tests:",
       "quotes": [
         {
@@ -239,11 +253,61 @@
       ]
     },
     {
+      "text": "This adapted import list names the v2 packages. The v2 rule factories such as `createComposeRule` live in `androidx.compose.ui.test.junit4.v2`, `runComposeUiTest` lives in `androidx.compose.ui.test.v2`, and `ComposeUiTestConfig` stays in `androidx.compose.ui.test`.",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2",
+          "quote": "androidx.compose.ui.test.junit4.v2.createComposeRule"
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.test.ComposeUiTestConfig"
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.test.v2.runComposeUiTest"
+        }
+      ]
+    },
+    {
+      "text": "import androidx.compose.ui.input.InputMode\nimport androidx.compose.ui.test.ComposeUiTestConfig\nimport androidx.compose.ui.test.junit4.v2.createComposeRule\nimport androidx.compose.ui.test.v2.runComposeUiTest\nimport kotlin.coroutines.EmptyCoroutineContext\nimport kotlin.time.Duration.Companion.seconds\nimport org.junit.Rule\nimport org.junit.Test",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2",
+          "quote": "androidx.compose.ui.test.junit4.v2.createComposeRule"
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.test.ComposeUiTestConfig"
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.test.v2.runComposeUiTest"
+        }
+      ]
+    },
+    {
       "text": "val testConfig = ComposeUiTestConfig(\n    effectContext = EmptyCoroutineContext,\n    runTestContext = EmptyCoroutineContext,\n    testTimeout = 30.seconds\n)\n\n@get:Rule\nval rule = createComposeRule(config = testConfig)\n\n// OR\n\nrunComposeUiTest(config = testConfig) {}",
       "quotes": [
         {
           "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2",
           "quote": "val testConfig = ComposeUiTestConfig( effectContext = EmptyCoroutineContext, runTestContext = EmptyCoroutineContext, testTimeout = 30.seconds ) @get:Rule val rule = createComposeRule(config = testConfig) // OR runComposeUiTest(config = testConfig) {}"
+        }
+      ]
+    },
+    {
+      "text": "This adapted note scopes the input mode default to Compose UI 1.13 and higher. The 1.13.0-alpha01 release notes list the default `InputMode.Touch`, and `ComposeUiTestConfig` starts in version 1.13.",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2",
+          "quote": "The ComposeUiTestConfig class is included, starting in version 1.13"
+        },
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui",
+          "quote": "Note that a default ComposeUiTestConfig sets the initial input mode to InputMode.Touch at the start of each test."
         }
       ]
     },
@@ -337,11 +401,30 @@
       ]
     },
     {
-      "text": "@Config(\n  sdk = Build.VERSION_CODES.TIRAMISU,\n  shadows = [ShadowFoo::class, ShadowBar::class]\n)\nclass SandwichTest",
+      "text": "This adapted Kotlin form wraps `sdk` in brackets, because the Config reference lists `sdk` as an array element, and adds the imports its names need.",
+      "adapted": true,
       "quotes": [
         {
-          "url": "https://robolectric.org/configuring/",
-          "quote": "@Config( sdk = Build.VERSION_CODES.TIRAMISU, shadows = [ShadowFoo::class, ShadowBar::class] ) class SandwichTest"
+          "url": "https://robolectric.org/configuring",
+          "quote": "@Config( sdk = Build.VERSION_CODES.TIRAMISU, shadows = [ShadowFoo::class, ShadowBar::class] )"
+        },
+        {
+          "url": "https://robolectric.org/javadoc/4.18/org/robolectric/annotation/Config.html",
+          "quote": "@NonNull [] sdk The Android SDK level to emulate."
+        }
+      ]
+    },
+    {
+      "text": "import android.os.Build\nimport org.robolectric.annotation.Config\n\n@Config(\n  sdk = [Build.VERSION_CODES.TIRAMISU],\n  shadows = [ShadowFoo::class, ShadowBar::class]\n)\nclass SandwichTest",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://robolectric.org/configuring",
+          "quote": "@Config( sdk = Build.VERSION_CODES.TIRAMISU, shadows = [ShadowFoo::class, ShadowBar::class] )"
+        },
+        {
+          "url": "https://robolectric.org/javadoc/4.18/org/robolectric/annotation/Config.html",
+          "quote": "@NonNull [] sdk The Android SDK level to emulate."
         }
       ]
     },
@@ -382,11 +465,30 @@
       ]
     },
     {
-      "text": "@Config(sdk = [TIRAMISU, UPSIDE_DOWN_CAKE])\nclass SandwichTest {\n  @Test\n  fun getSandwich_shouldReturnHamSandwich() {\n    // will run on TIRAMISU and UPSIDE_DOWN_CAKE\n  }\n\n  @Test\n  @Config(sdk = TIRAMISU)\n  fun onTiramisu_getSandwich_shouldReturnChocolateWaferSandwich() {\n    // will run on TIRAMISU\n  }\n\n  @Test\n  @Config(minSdk = UPSIDE_DOWN_CAKE)\n  fun fromUpsideDownCakeOn_getSandwich_shouldReturnTunaSandwich() {\n    // will run on UPSIDE_DOWN_CAKE, VANILLA_ICE_CREAM, etc.\n  }\n}",
+      "text": "This adapted Kotlin snippet adds the imports for its SDK constants and wraps the single `sdk` value in brackets, because `sdk` is an array element and `minSdk` is a plain `int` element.",
+      "adapted": true,
       "quotes": [
         {
-          "url": "https://robolectric.org/configuring/",
-          "quote": "@Config(sdk = [TIRAMISU, UPSIDE_DOWN_CAKE]) class SandwichTest { @Test fun getSandwich_shouldReturnHamSandwich() { // will run on TIRAMISU and UPSIDE_DOWN_CAKE } @Test @Config(sdk = TIRAMISU) fun onTiramisu_getSandwich_shouldReturnChocolateWaferSandwich() { // will run on TIRAMISU } @Test @Config(minSdk = UPSIDE_DOWN_CAKE) fun fromUpsideDownCakeOn_getSandwich_shouldReturnTunaSandwich() { // will run on UPSIDE_DOWN_CAKE, VANILLA_ICE_CREAM, etc. } }"
+          "url": "https://robolectric.org/configuring",
+          "quote": "@Config(sdk = [TIRAMISU, UPSIDE_DOWN_CAKE])"
+        },
+        {
+          "url": "https://robolectric.org/javadoc/4.18/org/robolectric/annotation/Config.html",
+          "quote": "int minSdk The minimum Android SDK level to emulate when running tests on multiple API versions."
+        }
+      ]
+    },
+    {
+      "text": "import android.os.Build.VERSION_CODES.TIRAMISU\nimport android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE\nimport org.robolectric.annotation.Config\n\n@Config(sdk = [TIRAMISU, UPSIDE_DOWN_CAKE])\nclass SandwichTest {\n  @Test\n  fun getSandwich_shouldReturnHamSandwich() {\n    // will run on TIRAMISU and UPSIDE_DOWN_CAKE\n  }\n\n  @Test\n  @Config(sdk = [TIRAMISU])\n  fun onTiramisu_getSandwich_shouldReturnChocolateWaferSandwich() {\n    // will run on TIRAMISU\n  }\n\n  @Test\n  @Config(minSdk = UPSIDE_DOWN_CAKE)\n  fun fromUpsideDownCakeOn_getSandwich_shouldReturnTunaSandwich() {\n    // will run on UPSIDE_DOWN_CAKE, VANILLA_ICE_CREAM, etc.\n  }\n}",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://robolectric.org/configuring",
+          "quote": "@Config(sdk = [TIRAMISU, UPSIDE_DOWN_CAKE])"
+        },
+        {
+          "url": "https://robolectric.org/javadoc/4.18/org/robolectric/annotation/Config.html",
+          "quote": "int minSdk The minimum Android SDK level to emulate when running tests on multiple API versions."
         }
       ]
     },
@@ -593,11 +695,11 @@
       ]
     },
     {
-      "text": "android {\n  testOptions {\n    unitTests.all {\n      it.systemProperty(\"robolectric.dependency.repo.url\", \"https://local-mirror/repo\")\n      it.systemProperty(\"robolectric.dependency.repo.id\", \"local\")\n    }\n  }\n}",
+      "text": "android {\n  testOptions {\n    unitTests.all {\n      it.systemProperty(\"robolectric.dependency.repo.url\", \"https://local-mirror/repo\")\n      it.systemProperty(\"robolectric.dependency.repo.id\", \"local\")\n\n      // Username and password only needed when the local repository needs account information.\n      it.systemProperty(\"robolectric.dependency.repo.username\", \"username\")\n      it.systemProperty(\"robolectric.dependency.repo.password\", \"password\")\n\n      // Since Robolectric 4.9.1, these are available\n      it.systemProperty(\"robolectric.dependency.proxy.host\", project.findProperty(\"systemProp.https.proxyHost\") ?: System.getenv(\"ROBOLECTRIC_PROXY_HOST\"))\n      it.systemProperty(\"robolectric.dependency.proxy.port\", project.findProperty(\"systemProp.https.proxyPort\") ?: System.getenv(\"ROBOLECTRIC_PROXY_PORT\"))\n    }\n  }\n}",
       "quotes": [
         {
-          "url": "https://robolectric.org/configuring/",
-          "quote": "android { testOptions { unitTests.all { it.systemProperty(\"robolectric.dependency.repo.url\", \"https://local-mirror/repo\") it.systemProperty(\"robolectric.dependency.repo.id\", \"local\")"
+          "url": "https://robolectric.org/configuring",
+          "quote": "android { testOptions { unitTests.all { it.systemProperty(\"robolectric.dependency.repo.url\", \"https://local-mirror/repo\") it.systemProperty(\"robolectric.dependency.repo.id\", \"local\") // Username and password only needed when the local repository needs account information. it.systemProperty(\"robolectric.dependency.repo.username\", \"username\") it.systemProperty(\"robolectric.dependency.repo.password\", \"password\") // Since Robolectric 4.9.1, these are available it.systemProperty(\"robolectric.dependency.proxy.host\", project.findProperty(\"systemProp.https.proxyHost\") ?: System.getenv(\"ROBOLECTRIC_PROXY_HOST\")) it.systemProperty(\"robolectric.dependency.proxy.port\", project.findProperty(\"systemProp.https.proxyPort\") ?: System.getenv(\"ROBOLECTRIC_PROXY_PORT\")) } } }"
         }
       ]
     },

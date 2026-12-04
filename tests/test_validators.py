@@ -216,6 +216,9 @@ class VerbatimTests(unittest.TestCase):
         table = "| SDK | Java |\n| --- | --- |\n| API 37 | 21 |"
         self.assertAccepted(table, page)
         self.assertRejected(table.replace("API 37 | 21", "API | 37 21"), page)
+        row_headers = html_to_text("<table><tr><th>Fake</th><td>Preferred.</td></tr><tr><th>Mock</th><td>Strict.</td></tr></table>")
+        self.assertAccepted("|  |  |\n| --- | --- |\n| Fake | Preferred. |\n| Mock | Strict. |", row_headers)
+        self.assertRejected("| Fake | Preferred. |\n| --- | --- |\n| Mock | Strict. |", row_headers)
 
     def test_ledger_cannot_exempt_adapted_content(self):
         text = "Do not call idle in a loop."

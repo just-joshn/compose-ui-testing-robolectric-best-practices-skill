@@ -39,11 +39,14 @@ def heading_to_text(match):
 
 
 def table_to_text(match):
-    rows = [[" ".join(html_to_text(cell).split()) for cell in re.findall(r"(?is)<t[hd]\b[^>]*>(.*?)</t[hd]>", row)]
-            for row in re.findall(r"(?is)<tr\b[^>]*>(.*?)</tr>", match[0])]
-    rows = [row for row in rows if row]
-    if len(rows) > 1:
-        rows.insert(1, ["---"] * len(rows[0]))
+    cells = [re.findall(r"(?is)<(t[hd])\b[^>]*>(.*?)</t[hd]>", row) for row in re.findall(r"(?is)<tr\b[^>]*>(.*?)</tr>", match[0])]
+    cells = [row for row in cells if row]
+    if not cells:
+        return "\n\n"
+    rows = [[" ".join(html_to_text(text).split()) for _, text in row] for row in cells]
+    if not all(tag.lower() == "th" for tag, _ in cells[0]):
+        rows.insert(0, [""] * len(rows[0]))
+    rows.insert(1, ["---"] * len(rows[0]))
     return "\n\n" + html.escape("\n".join("| " + " | ".join(row) + " |" for row in rows)) + "\n\n"
 
 

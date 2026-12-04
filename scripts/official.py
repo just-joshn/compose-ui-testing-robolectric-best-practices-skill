@@ -8,13 +8,15 @@ ROOT = Path(__file__).resolve().parent.parent
 SKILL = ROOT / "compose-ui-testing-robolectric-best-practices"
 LEDGER = ROOT / "verification"
 CACHE = ROOT / ".cache" / "sources"
+FENCE = re.compile(r"^(```|~~~).*?^\1", re.M | re.S)
+H2 = re.compile(r"^##[ \t]+(.+)$", re.M)
 _LINES = [l.strip() for l in (ROOT / "sources.txt").read_text().splitlines() if l.strip() and not l.startswith("#")]
 PREFIXES = [l.rstrip("/") for l in _LINES if not l.startswith("!")]
 EXCLUDED = [l[1:].rstrip("/") for l in _LINES if l.startswith("!")]
 
 
 def canonical(url):
-    return url.split("#")[0].split("?")[0].rstrip("/.,;:").rstrip("/")
+    return url.split("#")[0].split("?")[0].rstrip("/.,;:")
 
 
 def is_allowed(url):
@@ -32,11 +34,6 @@ def rendered_file(url):
     return cache_file(url).with_suffix(".html.txt")
 
 
-def page_text(url):
-    path = cache_file(url)
-    return path.read_text() if path.exists() else None
-
-
 def page_texts(url):
     """The page as markdown source and, where saved, as rendered article text (keeps link words)."""
     return [p.read_text() for p in (cache_file(url), rendered_file(url)) if p.exists()]
@@ -52,7 +49,7 @@ def normalize(text):
 def cited_urls():
     urls = set()
     for md in SKILL.rglob("*.md"):
-        prose = re.sub(r"(?ms)^(```|~~~).*?^\1", "", md.read_text())
+        prose = FENCE.sub("", md.read_text())
         prose = re.sub(r"`[^`\n]*`", "", prose)
         urls.update(re.findall(r"https?://[^\s)>`\"']+", prose))
     for led in LEDGER.rglob("*.json"):

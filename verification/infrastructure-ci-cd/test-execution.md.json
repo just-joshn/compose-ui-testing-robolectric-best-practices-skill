@@ -1,0 +1,290 @@
+{
+  "units": [
+    {
+      "text": "The `test` and `connectedAndroidTest` tasks run tests on each module in your project. You can run tests on a specific module by prefixing the `test` or `connectedAndroidTest` task with the module name and a colon (:).",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/studio/test/command-line",
+          "quote": "The test and connectedAndroidTest tasks run tests on each module in your project. You can run tests on a specific module by prefixing the test or connectedAndroidTest task with the module name and a colon (:)."
+        }
+      ]
+    },
+    {
+      "text": "Run the `test` task: ./gradlew test",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/studio/test/command-line",
+          "quote": "Run the test task: ./gradlew test"
+        }
+      ]
+    },
+    {
+      "text": "The `test` and `connectedAndroidTest` tasks run tests on each build variant in your project.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/studio/test/command-line",
+          "quote": "The test and connectedAndroidTest tasks run tests on each build variant in your project."
+        }
+      ]
+    },
+    {
+      "text": "./gradlew testVariantNameUnitTest",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/studio/test/command-line",
+          "quote": "./gradlew testVariantNameUnitTest"
+        }
+      ]
+    },
+    {
+      "text": "Run your suite from the command line with the generated `test{Variant}{SuiteName}{Target}TestSuite` task:",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/studio/preview/unit-test-suites",
+          "quote": "Run your suite from the command line with the generated test{Variant}{SuiteName}{Target}TestSuite task:"
+        }
+      ]
+    },
+    {
+      "text": "./gradlew :app:testDebugUnitSuiteDefaultTestSuite",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/studio/preview/unit-test-suites",
+          "quote": "./gradlew :app:testDebugUnitSuiteDefaultTestSuite"
+        }
+      ]
+    },
+    {
+      "text": "To run a single test class or method, pass Gradle's `--tests` option:",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/studio/preview/unit-test-suites",
+          "quote": "To run a single test class or method, pass Gradle's --tests option:"
+        }
+      ]
+    },
+    {
+      "text": "./gradlew :app:testDebugUnitSuiteDefaultTestSuite \\\n    --tests \"com.example.myapp.CalculatorSuiteTest.addition_isCorrect\"",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/studio/preview/unit-test-suites",
+          "quote": "./gradlew :app:testDebugUnitSuiteDefaultTestSuite \\ --tests \"com.example.myapp.CalculatorSuiteTest.addition_isCorrect\""
+        }
+      ]
+    },
+    {
+      "text": "When running local unit tests, Gradle lets you target specific tests using the `--tests` flag.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/studio/test/command-line",
+          "quote": "When running local unit tests, Gradle lets you target specific tests using the --tests flag."
+        }
+      ]
+    },
+    {
+      "text": "./gradlew testVariantNameUnitTest --tests '*.sampleTestMethod'",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/studio/test/command-line",
+          "quote": "./gradlew testVariantNameUnitTest --tests '*.sampleTestMethod'"
+        }
+      ]
+    },
+    {
+      "text": "When you use `--tests`, be aware that the inclusions declared in the build script are still honored. It is also possible to supply multiple `--tests` options, all of whose patterns will take effect.",
+      "quotes": [
+        {
+          "url": "https://docs.gradle.org/current/userguide/java_testing.html",
+          "quote": "When you use --tests, be aware that the inclusions declared in the build script are still honored. It is also possible to supply multiple --tests options, all of whose patterns will take effect."
+        }
+      ]
+    },
+    {
+      "text": "JUnit 4.8 introduced the concept of categories for grouping JUnit 4 tests classes and methods.",
+      "quotes": [
+        {
+          "url": "https://docs.gradle.org/current/userguide/java_testing.html",
+          "quote": "JUnit 4.8 introduced the concept of categories for grouping JUnit 4 tests classes and methods."
+        }
+      ]
+    },
+    {
+      "text": "**Adapted example.** This Kotlin Gradle example applies Gradle's JUnit category filter to every Android local test task through `unitTests.all`.",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://docs.gradle.org/current/userguide/java_testing.html",
+          "quote": "JUnit 4.8 introduced the concept of categories for grouping JUnit 4 tests classes and methods."
+        },
+        {
+          "url": "https://docs.gradle.org/current/userguide/java_testing.html",
+          "quote": "includeCategories(\"org.gradle.junit.CategoryA\")"
+        },
+        {
+          "url": "https://robolectric.org/configuring",
+          "quote": "android.testOptions.unitTests.all block"
+        }
+      ]
+    },
+    {
+      "text": "android {\n  testOptions {\n    unitTests.all {\n      it.useJUnit {\n        includeCategories(\"org.gradle.junit.CategoryA\")\n        excludeCategories(\"org.gradle.junit.CategoryB\")\n      }\n    }\n  }\n}",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://docs.gradle.org/current/userguide/java_testing.html",
+          "quote": "JUnit 4.8 introduced the concept of categories for grouping JUnit 4 tests classes and methods."
+        },
+        {
+          "url": "https://docs.gradle.org/current/userguide/java_testing.html",
+          "quote": "includeCategories(\"org.gradle.junit.CategoryA\")"
+        },
+        {
+          "url": "https://robolectric.org/configuring",
+          "quote": "android.testOptions.unitTests.all block"
+        }
+      ]
+    },
+    {
+      "text": "Methods annotated with `Test` that are also annotated with `@Ignore` will not be executed as tests.",
+      "quotes": [
+        {
+          "url": "https://junit.org/junit4/javadoc/latest/org/junit/Ignore.html",
+          "quote": "Methods annotated with Test that are also annotated with @Ignore will not be executed as tests."
+        }
+      ]
+    },
+    {
+      "text": "`@Ignore` takes an optional default parameter if you want to record why a test is being ignored.",
+      "quotes": [
+        {
+          "url": "https://junit.org/junit4/javadoc/latest/org/junit/Ignore.html",
+          "quote": "@Ignore takes an optional default parameter if you want to record why a test is being ignored"
+        }
+      ]
+    },
+    {
+      "text": "You can always use the `--rerun` built-in task option to force a task to rerun.",
+      "quotes": [
+        {
+          "url": "https://docs.gradle.org/current/userguide/java_testing.html",
+          "quote": "You can always use the --rerun built-in task option to force a task to rerun."
+        }
+      ]
+    },
+    {
+      "text": "**Adapted example.** This command adds Gradle's `--rerun` option to the Android local test task for one build variant.",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://docs.gradle.org/current/userguide/java_testing.html",
+          "quote": "You can always use the --rerun built-in task option to force a task to rerun."
+        },
+        {
+          "url": "https://developer.android.com/studio/test/command-line",
+          "quote": "./gradlew testVariantNameUnitTest"
+        }
+      ]
+    },
+    {
+      "text": "./gradlew testVariantNameUnitTest --rerun",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://docs.gradle.org/current/userguide/java_testing.html",
+          "quote": "You can always use the --rerun built-in task option to force a task to rerun."
+        },
+        {
+          "url": "https://developer.android.com/studio/test/command-line",
+          "quote": "./gradlew testVariantNameUnitTest"
+        }
+      ]
+    },
+    {
+      "text": "| Local unit test | HTML test result files: `path_to_your_project/module_name/build/reports/tests/` directory. XML test result files: `path_to_your_project/module_name/build/test-results/` directory. |",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/studio/test/command-line",
+          "quote": "Local unit test"
+        },
+        {
+          "url": "https://developer.android.com/studio/test/command-line",
+          "quote": "HTML test result files:"
+        },
+        {
+          "url": "https://developer.android.com/studio/test/command-line",
+          "quote": "path_to_your_project/module_name/build/reports/tests/ directory."
+        },
+        {
+          "url": "https://developer.android.com/studio/test/command-line",
+          "quote": "XML test result files:"
+        },
+        {
+          "url": "https://developer.android.com/studio/test/command-line",
+          "quote": "path_to_your_project/module_name/build/test-results/ directory."
+        }
+      ]
+    },
+    {
+      "text": "By default, the files are written to `layout.buildDirectory.dir(\"test-results/$testTaskName\")` with a file per test class.",
+      "quotes": [
+        {
+          "url": "https://docs.gradle.org/current/userguide/java_testing.html",
+          "quote": "By default, the files are written to layout.buildDirectory.dir(\"test-results/$testTaskName\") with a file per test class."
+        }
+      ]
+    },
+    {
+      "text": "`maxParallelForks`: You can run your tests in parallel by setting this property to a value greater than 1. This may make your test suites complete faster, particularly if you run them on a multi-core CPU. When using parallel test execution, make sure your tests are properly isolated from one another.",
+      "quotes": [
+        {
+          "url": "https://docs.gradle.org/current/userguide/java_testing.html",
+          "quote": "You can run your tests in parallel by setting this property to a value greater than 1."
+        },
+        {
+          "url": "https://docs.gradle.org/current/userguide/java_testing.html",
+          "quote": "This may make your test suites complete faster, particularly if you run them on a multi-core CPU."
+        },
+        {
+          "url": "https://docs.gradle.org/current/userguide/java_testing.html",
+          "quote": "When using parallel test execution, make sure your tests are properly isolated from one another."
+        }
+      ]
+    },
+    {
+      "text": "The Android Gradle plugin can create code coverage reports that track the percentage of your code that your tests cover.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/studio/test/coverage-report",
+          "quote": "The Android Gradle plugin can create code coverage reports that track the percentage of your code that your tests cover."
+        }
+      ]
+    },
+    {
+      "text": "android {\n    // ...\n    buildTypes {\n        debug {\n            // Enable coverage for unit tests\n            enableUnitTestCoverage = true\n            // Enable coverage for instrumentation tests\n            enableAndroidTestCoverage = true\n        }\n    }\n}",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/studio/test/coverage-report",
+          "quote": "android { // ... buildTypes { debug { // Enable coverage for unit tests enableUnitTestCoverage = true // Enable coverage for instrumentation tests enableAndroidTestCoverage = true } } }"
+        }
+      ]
+    },
+    {
+      "text": "| Unit tests | `./gradlew :module-name:createVariantNameUnitTestCoverageReport` | `path-to-your-project/module-name/build/reports/coverage/test/variant/index.html` |",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/studio/test/coverage-report",
+          "quote": "| Unit tests | ./gradlew :module-name:createVariantNameUnitTestCoverageReport | path-to-your-project/module-name/build/reports/coverage/test/variant/index.html |"
+        }
+      ]
+    },
+    {
+      "text": "Coverage reports are not generated if any of the relevant tests fail.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/studio/test/coverage-report",
+          "quote": "Coverage reports are not generated if any of the relevant tests fail."
+        }
+      ]
+    }
+  ]
+}

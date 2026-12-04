@@ -2,56 +2,20 @@
 """Validate the skill: frontmatter, links, anchors, required sections, and official-only sources."""
 import re
 import sys
-from pathlib import Path
 
-from official import is_allowed
+from official import FENCE, H2, ROOT, SKILL, LEDGER, is_allowed
 
-ROOT = Path(__file__).resolve().parent.parent
-SKILL = ROOT / "compose-ui-testing-robolectric-best-practices"
-REQUIRED = ["## Table of Contents", "## Related References", "## Sources"]
-# The workflow's flow chart: SKILL.md has one "## " heading per node, in this order.
-FLOW = [
-    "Goal, constraints, and acceptance checks",
-    "Choose playbook; investigate and design",
-    "Implement and clean",
-    "Verify actual behavior",
-    "Evidence",
-    "Authorized endpoint",
-    "Deliver artifact and evidence",
-    "Meet independent shipping gates",
-    "Merge and confirm actual state",
-    "Report limits and remaining work",
-]
-# The flow chart's edges: (from, label, to). SKILL.md's Mermaid block must have exactly these.
-EDGES = {
-    ("Goal, constraints, and acceptance checks", "", "Choose playbook; investigate and design"),
-    ("Choose playbook; investigate and design", "", "Implement and clean"),
-    ("Implement and clean", "", "Verify actual behavior"),
-    ("Verify actual behavior", "", "Evidence"),
-    ("Evidence", "Correctable failure", "Choose playbook; investigate and design"),
-    ("Evidence", "Verified", "Authorized endpoint"),
-    ("Evidence", "Blocked or inconclusive", "Report limits and remaining work"),
-    ("Authorized endpoint", "Handoff", "Deliver artifact and evidence"),
-    ("Authorized endpoint", "Merge", "Meet independent shipping gates"),
-    ("Meet independent shipping gates", "", "Merge and confirm actual state"),
-    ("Meet independent shipping gates", "Gate cannot be met", "Report limits and remaining work"),
+UNVERIFIED_SECTION_LINE = {
+    "Table of Contents": re.compile(r"\d+\. \[[^\]]+\]\(#[\w-]+\)"),
+    "Related References": re.compile(r"- \[[^\]]+\]\((?!https?:)[^)\s]+\.md(?:#[\w-]+)?\)"),
+    "Sources": re.compile(r"- https?://\S+"),
 }
-# SKILL.md states how the agent works before the flow chart: its principles, defaults, and delegation rules.
-SKILL_REQUIRED = ["## Engineering Principles", "## Preferred and Rejected Practices", "## Delegation"]
-# Each playbook supplies the task-specific part of these workflow stages.
-PLAYBOOK_REQUIRED = [
-    "## When to use",
-    "## Delegate",
-    "## Investigate and design",
-    "## Implement and clean",
-    "## Verify actual behavior",
-    "## Deliver artifact and evidence",
-    "## Sources",
-]
+SKILL_REQUIRED = ["Activity-Based Reference Guide", "Quick Decision Tree",
+                  "Official Documentation", "Test Validation Loop"]
 
-LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+LINK = re.compile(r"\[([^\]]*)\]\(([^)\s]+)\)")
 URL = re.compile(r"https?://[^\s)>`\"']+")
-FENCE = re.compile(r"^(```|~~~).*?^\1", re.M | re.S)
+REFERENCE_PATH = re.compile(r"[\w-]+/[\w-]+\.md")
 
 
 def slug(heading):
@@ -60,27 +24,56 @@ def slug(heading):
     return s.replace(" ", "-")
 
 
+def reference_sections(text):
+    parts = H2.split(FENCE.sub("<code block>", text))
+    sections = {}
+    for heading, body in zip(parts[1::2], parts[2::2]):
+        sections.setdefault(heading.strip(), []).append(
+            [line for line in body.splitlines() if line.strip()]
+        )
+    return sections
+
+
 def anchors(path):
     text = FENCE.sub("", path.read_text())
-    return {slug(m.group(1)) for m in re.finditer(r"^#{1,6} (.+)$", text, re.M)}
+    return {slug(title): title for title in re.findall(r"^#{1,6} (.+)$", text, re.M)}
 
 
-def mermaid_edges(text):
-    block = re.search(r"```mermaid\n(.*?)```", text, re.S)
-    if not block:
-        return set()
-    names = dict(re.findall(r'(\w+)[\[{]"([^"]+)"[\]}]', block.group(1)))
-    body = re.sub(r'(\w+)[\[{]"[^"]+"[\]}]', r"\1", block.group(1))
-    edges = set()
-    for src, label, dst in re.findall(r'^\s*(\w+)\s*(?:-- "([^"]+)" )?-->\s*(\w+)', body, re.M):
-        edges.add((names.get(src, src), label, names.get(dst, dst)))
-    return edges
+def section_errors(md, text):
+    sections = reference_sections(text)
+    for section, shape in UNVERIFIED_SECTION_LINE.items():
+        bodies = sections.get(section, [])
+        if not bodies:
+            yield f"missing '## {section}'"
+            continue
+        if len(bodies) > 1:
+            yield f"duplicate '## {section}'"
+        for body in bodies:
+            if not body:
+                yield f"empty '## {section}'"
+            for line in body:
+                if not shape.fullmatch(line):
+                    yield f"'## {section}' may only hold links, not: {line[:80]}"
+                    continue
+                if section == "Sources":
+                    continue
+                label, target = LINK.search(line).groups()
+                file_part, _, fragment = target.partition("#")
+                dest = (md.parent / file_part).resolve() if file_part else md
+                if not dest.is_relative_to(SKILL) or not dest.is_file():
+                    yield f"'## {section}' must link to a skill reference: {target}"
+                    continue
+                headings = anchors(dest)
+                title = headings.get(fragment) if fragment else next(iter(headings.values()), None)
+                if not title or label.casefold() != title.casefold():
+                    yield f"'## {section}' link label must match its heading: {line[:80]}"
 
 
 def main():
     errors = []
     skill_md = SKILL / "SKILL.md"
-    head = re.match(r"---\n(.*?)\n---\n", skill_md.read_text(), re.S)
+    skill_text = skill_md.read_text()
+    head = re.match(r"---\n(.*?)\n---\n", skill_text, re.S)
     if not head:
         errors.append("SKILL.md: missing frontmatter")
     else:
@@ -91,29 +84,34 @@ def main():
         if not re.search(r"^description: .+", fm, re.M):
             errors.append("SKILL.md: missing description")
 
-    headings = re.findall(r"^## (.+)$", FENCE.sub("", skill_md.read_text()), re.M)
-    for section in SKILL_REQUIRED:
-        if section[3:] not in headings:
-            errors.append(f"SKILL.md: missing '{section}'")
-    if mermaid_edges(skill_md.read_text()) != EDGES:
-        errors.append("SKILL.md: Mermaid edges do not match the flow chart")
-    flow = [h for h in headings if h in FLOW]
-    if flow != FLOW:
-        errors.append(f"SKILL.md: flow chart headings missing or out of order: {[h for h in FLOW if h not in flow] or flow}")
-    entry_points = skill_md.read_text() + "".join(p.read_text() for p in (SKILL / "playbooks").glob("*.md"))
+    headings = re.findall(r"^## (.+)$", FENCE.sub("", skill_text), re.M)
+    if headings != SKILL_REQUIRED:
+        errors.append("SKILL.md: activity guide, decision tree, sources, or validation loop missing or out of order")
+    activity_guide, _, decision_tree = skill_text.partition("## Quick Decision Tree")
+    routes = {target.partition("#")[0] for _, target in LINK.findall(activity_guide)}
+    tree_paths = set(REFERENCE_PATH.findall(decision_tree.split("## ", 1)[0]))
+    if not tree_paths:
+        errors.append("SKILL.md: quick decision tree has no reference paths")
+    for path in sorted(tree_paths - routes):
+        errors.append(f"SKILL.md: decision tree path is not in the activity guide: {path}")
 
-    for md in sorted(SKILL.rglob("*.md")):
-        rel = md.relative_to(SKILL)
+    references = set(SKILL.rglob("*.md")) - {skill_md}
+    expected_ledgers = {LEDGER / (md.relative_to(SKILL).as_posix() + ".json") for md in references}
+    actual_ledgers = set(LEDGER.rglob("*.json"))
+    for missing in sorted(expected_ledgers - actual_ledgers):
+        errors.append(f"missing ledger {missing.relative_to(ROOT)}")
+    for stale in sorted(actual_ledgers - expected_ledgers):
+        errors.append(f"stale ledger {stale.relative_to(ROOT)}")
+
+    for md in sorted(references | {skill_md, ROOT / "README.md"}):
+        rel = md.relative_to(ROOT)
         text = md.read_text()
         prose = FENCE.sub("", text)
-        if md != skill_md:
-            required = PLAYBOOK_REQUIRED if rel.parts[0] == "playbooks" else REQUIRED
-            for section in required:
-                if section not in text:
-                    errors.append(f"{rel}: missing '{section}'")
-            if not re.search(r"^## Sources\n(?:\s*\n)*- https?://", text, re.M):
-                errors.append(f"{rel}: Sources section lists no URLs")
-        for target in LINK.findall(prose):
+        if md in references:
+            errors.extend(f"{rel}: {error}" for error in section_errors(md, text))
+            if md.relative_to(SKILL).as_posix() not in routes:
+                errors.append(f"{rel}: not linked from the activity guide")
+        for _, target in LINK.findall(prose):
             if target.startswith(("http://", "https://")):
                 continue
             file_part, _, frag = target.partition("#")
@@ -122,11 +120,10 @@ def main():
                 errors.append(f"{rel}: broken link {target}")
             elif frag and dest.suffix == ".md" and frag not in anchors(dest):
                 errors.append(f"{rel}: missing anchor {target}")
-        for url in URL.findall(re.sub(r"`[^`\n]*`", "", prose)):
-            if not is_allowed(url):
-                errors.append(f"{rel}: URL is not an official source (sources.txt): {url}")
-        if md != skill_md and rel.name not in entry_points:
-            errors.append(f"{rel}: not linked from SKILL.md or any playbook")
+        if md.is_relative_to(SKILL):
+            for url in URL.findall(re.sub(r"`[^`\n]*`", "", prose)):
+                if not is_allowed(url):
+                    errors.append(f"{rel}: URL is not an official source (sources.txt): {url}")
 
     for e in errors:
         print(e)

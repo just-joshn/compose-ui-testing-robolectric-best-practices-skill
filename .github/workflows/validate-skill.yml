@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
 
 jobs:
   agnix:
@@ -24,6 +27,37 @@ jobs:
 
       - name: Check skill
         run: python3 scripts/check_skill.py
+
+      - name: Validator regression tests
+        run: python3 -m unittest discover -s tests
+
+  gradle-doc-smoke:
+    name: Gradle examples run
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          gradle-version: "9.8.0"
+
+      - name: Install Android SDK 37.2
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: "platforms;android-37.2"
+
+      - name: Run documented Gradle and Robolectric examples
+        run: python3 tests/gradle_doc_smoke.py
 
   verify-claims:
     name: Claims match official docs

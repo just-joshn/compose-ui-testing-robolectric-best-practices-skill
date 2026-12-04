@@ -1,7 +1,7 @@
 {
   "name": "@justjoshn/compose-ui-testing-robolectric-best-practices-skill",
-  "version": "1.0.1",
-  "description": "Opinionated agent skill workflow for Jetpack Compose UI tests that run on Robolectric",
+  "version": "2.0.0",
+  "description": "Activity-based best practices for Jetpack Compose UI testing with Robolectric",
   "keywords": [
     "agent-skill",
     "jetpack-compose",

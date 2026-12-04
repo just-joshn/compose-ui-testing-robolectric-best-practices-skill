@@ -33,11 +33,11 @@
       "url": "https://robolectric.org/architecture"
     },
     {
-      "text": "These pre-instrumented Android-all jars are published on MavenCentral.",
+      "text": "However, the pristine android-all jars are not the ones used during tests. Instead, Robolectric modifies the pristine android-all jars using bytecode instrumentation (see ClassInstrumentor).",
       "url": "https://robolectric.org/architecture"
     },
     {
-      "text": "They are lazily downloaded and during tests runtime using `MavenArtifactFetcher`.",
+      "text": "This instrumentation is typically performed when a new release of Robolectric is made. These pre-instrumented Android-all jars are published on MavenCentral. See the android-all-instrumented path. They are lazily downloaded and during tests runtime using `MavenArtifactFetcher`.",
       "url": "https://robolectric.org/architecture"
     },
     {
@@ -45,31 +45,7 @@
       "url": "https://robolectric.org/configuring"
     },
     {
-      "text": "Comma-separated list of SDK levels or names (e.g. 33, 34 or TIRAMISU, UPSIDE_DOWN_CAKE) which are enabled for this process. Only tests targeting a listed SDKs will be run.",
-      "url": "https://robolectric.org/configuring"
-    },
-    {
-      "text": "Set to true to disable runtime fetching of jars.",
-      "url": "https://robolectric.org/configuring"
-    },
-    {
-      "text": "Specifies a folder containing runtime dependencies.",
-      "url": "https://robolectric.org/configuring"
-    },
-    {
-      "text": "Set the ID of the Maven repository to use for the runtime dependencies.",
-      "url": "https://robolectric.org/configuring"
-    },
-    {
-      "text": "Set the URL of the Maven repository to use for the runtime dependencies.",
-      "url": "https://robolectric.org/configuring"
-    },
-    {
-      "text": "Username of the repository that you defined in robolectric.dependency.repo.url.",
-      "url": "https://robolectric.org/configuring"
-    },
-    {
-      "text": "Password of the repository that you defined in robolectric.dependency.repo.url.",
+      "text": "| Property name | Description | Default value |\n| --- | --- | --- |\n| robolectric.enabledSdks | Comma-separated list of SDK levels or names (e.g. 33, 34 or TIRAMISU, UPSIDE_DOWN_CAKE) which are enabled for this process. Only tests targeting a listed SDKs will be run. | All SDKs |\n| robolectric.offline | Set to true to disable runtime fetching of jars. | false |\n| robolectric.dependency.dir | Specifies a folder containing runtime dependencies. | null |\n| robolectric.dependency.repo.id | Set the ID of the Maven repository to use for the runtime dependencies. | mavenCentral |\n| robolectric.dependency.repo.username | Username of the repository that you defined in robolectric.dependency.repo.url. | null |\n| robolectric.dependency.repo.password | Password of the repository that you defined in robolectric.dependency.repo.url. | null |",
       "url": "https://robolectric.org/configuring"
     },
     {
@@ -77,19 +53,11 @@
       "url": "https://robolectric.org/configuring"
     },
     {
-      "text": "Set the host of the proxy to use for the runtime dependencies.",
+      "text": "| Property name | Description | Default value |\n| --- | --- | --- |\n| robolectric.dependency.proxy.host | Set the host of the proxy to use for the runtime dependencies. | null |\n| robolectric.dependency.proxy.port | Set the port number of the proxy to use for the runtime dependencies. | 0 |",
       "url": "https://robolectric.org/configuring"
     },
     {
-      "text": "Set the port number of the proxy to use for the runtime dependencies.",
-      "url": "https://robolectric.org/configuring"
-    },
-    {
-      "text": "When using Gradle, you can configure the System Properties for unit tests with the `android.testOptions.unitTests.all` block",
-      "url": "https://robolectric.org/configuring"
-    },
-    {
-      "text": "For example, to override the Maven repository URL and ID to download the runtime dependencies from a repository other than Maven Central:",
+      "text": "When using Gradle, you can configure the System Properties for unit tests with the `android.testOptions.unitTests.all` block (see here). For example, to override the Maven repository URL and ID to download the runtime dependencies from a repository other than Maven Central:",
       "url": "https://robolectric.org/configuring"
     },
     {
@@ -97,27 +65,15 @@
       "url": "https://robolectric.org/configuring"
     },
     {
-      "text": "Robolectric 4.18 adds Linux arm64 support to the native runtime, supports native resources on SDK 36 and above, and contains many performance improvements and bug fixes.",
+      "text": "Robolectric's native runtime now includes Linux arm64 (aarch64) native libraries, so tests that use native SQLite (the default) and native graphics (`@GraphicsMode(NATIVE)`) can run on Linux arm64 environments, such as GitHub's `ubuntu-24.04-arm` runners, AWS Graviton machines, and arm64 Docker containers on Apple silicon. No configuration is needed (#11625, #11633). As on Apple silicon, the legacy SQLite mode (`SQLiteMode.Mode.LEGACY`) isn't supported on Linux arm64.",
       "url": "https://github.com/robolectric/robolectric/releases/tag/robolectric-4.18"
     },
     {
-      "text": "Robolectric's native runtime now includes Linux arm64 (aarch64) native libraries, so tests that use native SQLite (the default) and native graphics (`@GraphicsMode(NATIVE)`) can run on Linux arm64 environments, such as GitHub's `ubuntu-24.04-arm` runners, AWS Graviton machines, and arm64 Docker containers on Apple silicon. No configuration is needed",
-      "url": "https://github.com/robolectric/robolectric/releases/tag/robolectric-4.18"
-    },
-    {
-      "text": "As on Apple silicon, the legacy SQLite mode (`SQLiteMode.Mode.LEGACY`) isn't supported on Linux arm64.",
-      "url": "https://github.com/robolectric/robolectric/releases/tag/robolectric-4.18"
-    },
-    {
-      "text": "Android libcore and OpenJDK have different implementations",
+      "text": "Android libcore is a collection of Java libraries specifically designed for the Android platform. It provides essential functionalities for Android apps like networking, security, and file I/O. While libcore shares similarities with OpenJDK, it has its own implementation for some components, optimised for Android's resource constraints and security considerations.",
       "url": "https://robolectric.org/best-practices"
     },
     {
       "text": "Because of that, you may notice different behaviours when running your app on a device or emulator, and running your tests on the JVM with Robolectric.",
-      "url": "https://robolectric.org/best-practices"
-    },
-    {
-      "text": "Below is an incomplete list of differences you may encounter:",
       "url": "https://robolectric.org/best-practices"
     },
     {
@@ -141,15 +97,7 @@
       "url": "https://robolectric.org/best-practices"
     },
     {
-      "text": "When using `DateTimeFormatter.ofPattern(String)` to create a formatter displaying a short month name (using the `MMM` pattern), Android will use three-characters names (i.e.",
-      "url": "https://robolectric.org/best-practices"
-    },
-    {
-      "text": "Jan), while OpenJDK will use three-characters names followed by a period (i.e.",
-      "url": "https://robolectric.org/best-practices"
-    },
-    {
-      "text": "Jan.).",
+      "text": "When using `DateTimeFormatter.ofPattern(String)` to create a formatter displaying a short month name (using the `MMM` pattern), Android will use three-characters names (i.e. Jan), while OpenJDK will use three-characters names followed by a period (i.e. Jan.).",
       "url": "https://robolectric.org/best-practices"
     },
     {

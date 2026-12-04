@@ -53,10 +53,6 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
-      "text": "Max depth of the nodes in hierarchy to print. Zero will print just this node.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
-    },
-    {
       "text": "Some nodes merge the semantics information of their children. For example, a button with two text elements merges the text element labels:",
       "url": "https://developer.android.com/develop/ui/compose/testing/apis"
     },
@@ -165,15 +161,19 @@
       "url": "https://developer.android.com/develop/ui/compose/testing/common-patterns"
     },
     {
-      "text": "If you are not sure if resources are being loaded for a particular library, enable debug logging by setting the system property `robolectric.logging.enabled = true` and run your tests. You should see lots of output",
+      "text": "If you are not sure if resources are being loaded for a particular library, enable debug logging by setting the system property `robolectric.logging.enabled = true` and run your tests. You should see lots of output like:",
       "url": "https://robolectric.org/getting-started"
     },
     {
-      "text": "When using Gradle, you can configure the System Properties for unit tests with the `android.testOptions.unitTests.all` block",
-      "url": "https://robolectric.org/configuring"
+      "text": "Loading resources for 'com.foo' from build/unpacked-libraries/library1...",
+      "url": "https://robolectric.org/getting-started"
     },
     {
       "text": "Starting with Robolectric 4.15, it's possible to launch an interactive preview of your app or tests in a Robolectric environment.",
+      "url": "https://robolectric.org/simulator"
+    },
+    {
+      "text": "Note that the Robolectric simulator is highly experimental and is still largely in the proof-of-concept stage.",
       "url": "https://robolectric.org/simulator"
     },
     {
@@ -185,11 +185,7 @@
       "url": "https://robolectric.org/simulator"
     },
     {
-      "text": "Note that the Robolectric simulator is highly experimental and is still largely in the proof-of-concept stage.",
-      "url": "https://robolectric.org/simulator"
-    },
-    {
-      "text": "UI rendered in the Robolectric simulator may not match an Android emulator or device 100%.",
+      "text": "Also note that UI rendered in the Robolectric simulator may not match an Android emulator or device 100%.",
       "url": "https://robolectric.org/simulator"
     },
     {
@@ -249,10 +245,6 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/MainTestClock"
     },
     {
-      "text": "The maximum time (in ms) to wait for the drawing to complete. Default is 2000 ms.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
-    },
-    {
       "text": "Robolectric can take screenshots natively, but you need a third-party library to perform screenshot testing with it.",
       "url": "https://developer.android.com/training/testing/local-tests/robolectric"
     },
@@ -277,7 +269,15 @@
       "url": "https://developer.android.com/develop/ui/compose/testing/synchronization"
     },
     {
+      "text": "When a test is synchronized, your Compose app is advanced in time using a virtual clock. This means Compose tests don't run in real time, so they can pass as fast as possible.",
+      "url": "https://developer.android.com/develop/ui/compose/testing/synchronization"
+    },
+    {
       "text": "However, if you don't use the methods that synchronize your tests, no recomposition will occur and the UI will appear to be paused.",
+      "url": "https://developer.android.com/develop/ui/compose/testing/synchronization"
+    },
+    {
+      "text": "@Test\nfun counterTest() {\n    val myCounter = mutableStateOf(0) // State that can cause recompositions.\n    var lastSeenValue = 0 // Used to track recompositions.\n    composeTestRule.setContent {\n        Text(myCounter.value.toString())\n        lastSeenValue = myCounter.value\n    }\n    myCounter.value = 1 // The state changes, but there is no recomposition.\n\n    // Fails because nothing triggered a recomposition.\n    assertTrue(lastSeenValue == 1)\n\n    // Passes because the assertion triggers recomposition.\n    composeTestRule.onNodeWithText(\"1\").assertExists()\n}",
       "url": "https://developer.android.com/develop/ui/compose/testing/synchronization"
     },
     {
@@ -293,19 +293,15 @@
       "url": "https://developer.android.com/develop/ui/compose/testing/interoperability"
     },
     {
-      "text": "This API is experimental and subject to change.",
+      "text": "The `onRootWithViewInteraction` API is included in `androidx.compose.ui:ui-test-junit4:1.12.0-alpha01+` and `androidx.compose.ui:ui-test:1.12.0-alpha01+`. This API is experimental and subject to change.",
       "url": "https://developer.android.com/develop/ui/compose/testing/interoperability"
     },
     {
-      "text": "Android libcore and OpenJDK have different implementations",
+      "text": "Android libcore is a collection of Java libraries specifically designed for the Android platform. It provides essential functionalities for Android apps like networking, security, and file I/O. While libcore shares similarities with OpenJDK, it has its own implementation for some components, optimised for Android's resource constraints and security considerations.",
       "url": "https://robolectric.org/best-practices"
     },
     {
       "text": "Because of that, you may notice different behaviours when running your app on a device or emulator, and running your tests on the JVM with Robolectric.",
-      "url": "https://robolectric.org/best-practices"
-    },
-    {
-      "text": "Below is an incomplete list of differences you may encounter:",
       "url": "https://robolectric.org/best-practices"
     },
     {
@@ -317,15 +313,11 @@
       "url": "https://robolectric.org/best-practices"
     },
     {
-      "text": "Robolectric provides enough fidelity to run most UI tests but some cases will still require device tests, for example those related to system UI like edge-to-edge or picture-in-picture, or when relying on unsupported features, like `WebView`.",
+      "text": "In summary, Robolectric provides enough fidelity to run most UI tests but some cases will still require device tests, for example those related to system UI like edge-to-edge or picture-in-picture, or when relying on unsupported features, like `WebView`.",
       "url": "https://developer.android.com/training/testing/local-tests/robolectric"
     },
     {
       "text": "- Warning: In some cases, using mechanisms in a test like an external `CountDownLatch` instead of the `waitUntil` APIs could behave unexpectedly, since the test clock won't be advanced.",
-      "url": "https://developer.android.com/develop/ui/compose/testing/synchronization"
-    },
-    {
-      "text": "- Any condition that depends on external work, such as data loading or Android's measure or draw (that is, measure or draw external to Compose), should use a more general concept such as `waitUntil()`",
       "url": "https://developer.android.com/develop/ui/compose/testing/synchronization"
     },
     {

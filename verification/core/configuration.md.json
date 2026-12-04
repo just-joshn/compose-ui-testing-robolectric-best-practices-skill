@@ -5,12 +5,12 @@
       "url": "https://developer.android.com/agents/skills/testing/testing-setup/skill"
     },
     {
-      "text": "android {\n  testOptions {\n    unitTests {\n      isIncludeAndroidResources = true\n    }\n  }\n}\n\ndependencies {\n  testImplementation(\"junit:junit:4.13.2\")\n  testImplementation(\"org.robolectric:robolectric:4.18\")\n}",
+      "text": "Start by adding the following to your module's `build.gradle`/`build.gradle.kts` file:",
       "url": "https://robolectric.org/getting-started"
     },
     {
-      "text": "`testImplementation` adds dependencies for local tests and `androidTestImplementation` adds dependencies for Instrumented tests.",
-      "url": "https://developer.android.com/training/testing/local-tests"
+      "text": "android {\n  testOptions {\n    unitTests {\n      isIncludeAndroidResources = true\n    }\n  }\n}\n\ndependencies {\n  testImplementation(\"junit:junit:4.13.2\")\n  testImplementation(\"org.robolectric:robolectric:4.18\")\n}",
+      "url": "https://robolectric.org/getting-started"
     },
     {
       "text": "Then, mark your test to run with `RobolectricTestRunner`:",
@@ -23,6 +23,10 @@
     {
       "text": "If you instead want to declare a dependency for only a specific build variant source set or for a testing source set, you must capitalize the configuration name and prefix it with the name of the build variant or testing source set.",
       "url": "https://developer.android.com/build/dependencies"
+    },
+    {
+      "text": "`testImplementation` adds dependencies for local tests and `androidTestImplementation` adds dependencies for Instrumented tests.",
+      "url": "https://developer.android.com/training/testing/local-tests"
     },
     {
       "text": "First, add the following dependencies to the `build.gradle` file of the module containing your UI tests:",
@@ -45,7 +49,7 @@
       "url": "https://robolectric.org/compatibility_table"
     },
     {
-      "text": "The `ComposeUiTestConfig` class is included, starting in version 1.13, in the `junit4` and `ui-test` parts of the `androidx.compose.ui` AndroidX artifact",
+      "text": "The `ComposeUiTestConfig` class is included, starting in version 1.13, in the `junit4` and `ui-test` parts of the `androidx.compose.ui` AndroidX artifact (`androidx.compose.ui:ui-test-junit4:1.13.0-alpha01+` and `androidx.compose.ui:ui-test:1.13.0-alpha01+`).",
       "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2"
     },
     {
@@ -53,7 +57,11 @@
       "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2"
     },
     {
-      "text": "val testConfig = ComposeUiTestConfig(\n    effectContext = EmptyCoroutineContext,\n    runTestContext = EmptyCoroutineContext,\n    testTimeout = 30.seconds\n)\n\n@get:Rule\nval rule = createComposeRule(config = testConfig)\n\n// OR\n\n    runComposeUiTest(config = testConfig) {}",
+      "text": "val testConfig = ComposeUiTestConfig(\n    effectContext = EmptyCoroutineContext,\n    runTestContext = EmptyCoroutineContext,\n    testTimeout = 30.seconds\n)\n\n@get:Rule\nval rule = createComposeRule(config = testConfig)",
+      "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2"
+    },
+    {
+      "text": "runComposeUiTest(config = testConfig) {}",
       "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2"
     },
     {
@@ -181,35 +189,11 @@
       "url": "https://robolectric.org/configuring"
     },
     {
-      "text": "Comma-separated list of SDK levels or names (e.g. 33, 34 or TIRAMISU, UPSIDE_DOWN_CAKE) which are enabled for this process. Only tests targeting a listed SDKs will be run.",
+      "text": "| Property name | Description | Default value |\n| --- | --- | --- |\n| robolectric.enabledSdks | Comma-separated list of SDK levels or names (e.g. 33, 34 or TIRAMISU, UPSIDE_DOWN_CAKE) which are enabled for this process. Only tests targeting a listed SDKs will be run. | All SDKs |\n| robolectric.offline | Set to true to disable runtime fetching of jars. | false |\n| robolectric.dependency.dir | Specifies a folder containing runtime dependencies. | null |\n| robolectric.dependency.repo.id | Set the ID of the Maven repository to use for the runtime dependencies. | mavenCentral |\n| robolectric.logging.enabled | Set to true to enable debug logging. | false |",
       "url": "https://robolectric.org/configuring"
     },
     {
-      "text": "Set to true to disable runtime fetching of jars.",
-      "url": "https://robolectric.org/configuring"
-    },
-    {
-      "text": "Specifies a folder containing runtime dependencies.",
-      "url": "https://robolectric.org/configuring"
-    },
-    {
-      "text": "Set the ID of the Maven repository to use for the runtime dependencies.",
-      "url": "https://robolectric.org/configuring"
-    },
-    {
-      "text": "Set the URL of the Maven repository to use for the runtime dependencies.",
-      "url": "https://robolectric.org/configuring"
-    },
-    {
-      "text": "Set to true to enable debug logging.",
-      "url": "https://robolectric.org/configuring"
-    },
-    {
-      "text": "When using Gradle, you can configure the System Properties for unit tests with the `android.testOptions.unitTests.all` block",
-      "url": "https://robolectric.org/configuring"
-    },
-    {
-      "text": "For example, to override the Maven repository URL and ID to download the runtime dependencies from a repository other than Maven Central:",
+      "text": "When using Gradle, you can configure the System Properties for unit tests with the `android.testOptions.unitTests.all` block (see here). For example, to override the Maven repository URL and ID to download the runtime dependencies from a repository other than Maven Central:",
       "url": "https://robolectric.org/configuring"
     },
     {
@@ -253,6 +237,14 @@
       "url": "https://developer.android.com/studio/preview/unit-test-suites"
     },
     {
+      "text": "In your module's `build.gradle.kts` file, create a suite inside the `testOptions.customSuites` block with the `hostJar` and `useJunitEngine` blocks:",
+      "url": "https://developer.android.com/studio/preview/unit-test-suites"
+    },
+    {
+      "text": "android {\n    testOptions {\n        customSuites {\n            create(\"unitSuite\") {\n                // Exact variant names to test, such as \"debug\" or \"demoDebug\".\n                targetVariants += listOf(\"debug\")\n\n                hostJar {\n                    dependencies {\n                        // JUnit 5 API for @org.junit.jupiter.api.Test.\n                        implementation(\n                            \"org.junit.jupiter:junit-jupiter-api:5.10.2\"\n                        )\n                        // Optional: JUnit 4 API for @org.junit.Test.\n                        implementation(\"junit:junit:4.13.2\")\n                    }\n                }\n\n                useJunitEngine {\n                    // Add \"junit-jupiter\" (JUnit 5), \"junit-vintage\" (JUnit 4),\n                    // or both.\n                    includeEngines += listOf(\"junit-jupiter\", \"junit-vintage\")\n                    enginesDependencies.add(\n                        \"org.junit.jupiter:junit-jupiter-engine:5.10.2\"\n                    )\n                    enginesDependencies.add(\n                        \"org.junit.vintage:junit-vintage-engine:5.10.2\"\n                    )\n                    enginesDependencies.add(\n                        \"org.junit.platform:junit-platform-launcher:1.10.2\"\n                    )\n                }\n\n                targets {\n                    create(\"default\")\n                }\n            }\n        }\n    }\n}",
+      "url": "https://developer.android.com/studio/preview/unit-test-suites"
+    },
+    {
       "text": "Your suite accesses the target variant's classes and dependencies automatically without inheriting dependencies from the `testImplementation` configuration.",
       "url": "https://developer.android.com/studio/preview/unit-test-suites"
     },
@@ -261,7 +253,7 @@
       "url": "https://developer.android.com/studio/preview/unit-test-suites"
     },
     {
-      "text": "enableAndroidResources = true",
+      "text": "android {\n    testOptions {\n        customSuites {\n            create(\"roboSuite\") {\n                targetVariants += listOf(\"debug\")\n\n                hostJar {\n                    enableAndroidResources = true\n                    dependencies {\n                        implementation(\"junit:junit:4.13.2\")\n                        implementation(\"org.robolectric:robolectric:4.14.1\")\n                        implementation(\"androidx.test:core-ktx:1.6.1\")\n                    }\n                }\n\n                useJunitEngine {\n                    includeEngines += listOf(\"junit-vintage\")\n                    enginesDependencies.add(\n                        \"org.junit.vintage:junit-vintage-engine:5.10.2\"\n                    )\n                    enginesDependencies.add(\n                        \"org.junit.platform:junit-platform-launcher:1.10.2\"\n                    )\n                }\n\n                targets {\n                    create(\"default\")\n                }\n            }\n        }\n    }\n}",
       "url": "https://developer.android.com/studio/preview/unit-test-suites"
     },
     {

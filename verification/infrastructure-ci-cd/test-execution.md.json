@@ -5,7 +5,7 @@
       "url": "https://developer.android.com/studio/test/command-line"
     },
     {
-      "text": "Run the `test` task: ./gradlew test",
+      "text": "| Unit test type | Command to run | Test result location |\n| --- | --- | --- |\n| Local unit test | Run the test task: ./gradlew test | HTML test result files: path_to_your_project/module_name/build/reports/tests/ directory. XML test result files: path_to_your_project/module_name/build/test-results/ directory. |",
       "url": "https://developer.android.com/studio/test/command-line"
     },
     {
@@ -13,8 +13,28 @@
       "url": "https://developer.android.com/studio/test/command-line"
     },
     {
+      "text": "For local unit tests:",
+      "url": "https://developer.android.com/studio/test/command-line"
+    },
+    {
       "text": "./gradlew testVariantNameUnitTest",
       "url": "https://developer.android.com/studio/test/command-line"
+    },
+    {
+      "text": "In your module's `build.gradle.kts` file, create a suite inside the `testOptions.customSuites` block with the `hostJar` and `useJunitEngine` blocks:",
+      "url": "https://developer.android.com/studio/preview/unit-test-suites"
+    },
+    {
+      "text": "android {\n    testOptions {\n        customSuites {\n            create(\"unitSuite\") {\n                // Exact variant names to test, such as \"debug\" or \"demoDebug\".\n                targetVariants += listOf(\"debug\")\n\n                hostJar {\n                    dependencies {\n                        // JUnit 5 API for @org.junit.jupiter.api.Test.\n                        implementation(\n                            \"org.junit.jupiter:junit-jupiter-api:5.10.2\"\n                        )\n                        // Optional: JUnit 4 API for @org.junit.Test.\n                        implementation(\"junit:junit:4.13.2\")\n                    }\n                }\n\n                useJunitEngine {\n                    // Add \"junit-jupiter\" (JUnit 5), \"junit-vintage\" (JUnit 4),\n                    // or both.\n                    includeEngines += listOf(\"junit-jupiter\", \"junit-vintage\")\n                    enginesDependencies.add(\n                        \"org.junit.jupiter:junit-jupiter-engine:5.10.2\"\n                    )\n                    enginesDependencies.add(\n                        \"org.junit.vintage:junit-vintage-engine:5.10.2\"\n                    )\n                    enginesDependencies.add(\n                        \"org.junit.platform:junit-platform-launcher:1.10.2\"\n                    )\n                }\n\n                targets {\n                    create(\"default\")\n                }\n            }\n        }\n    }\n}",
+      "url": "https://developer.android.com/studio/preview/unit-test-suites"
+    },
+    {
+      "text": "Put your unit tests in the `{module}/src/{suiteName}/kotlin/` or `java/` directory and Java test resources in the `{module}/src/{suiteName}/resources/` directory. For example, create the `app/src/unitSuite/kotlin/com/example/myapp/CalculatorSuiteTest.kt` file:",
+      "url": "https://developer.android.com/studio/preview/unit-test-suites"
+    },
+    {
+      "text": "package com.example.myapp\n\nimport org.junit.jupiter.api.Assertions.assertEquals\nimport org.junit.jupiter.api.Test\n\nclass CalculatorSuiteTest {\n    @Test\n    fun addition_isCorrect() {\n        assertEquals(4, 2 + 2)\n    }\n}",
+      "url": "https://developer.android.com/studio/preview/unit-test-suites"
     },
     {
       "text": "Run your suite from the command line with the generated `test{Variant}{SuiteName}{Target}TestSuite` task:",
@@ -45,19 +65,15 @@
       "url": "https://docs.gradle.org/current/userguide/java_testing.html"
     },
     {
-      "text": "JUnit 4.8 introduced the concept of categories for grouping JUnit 4 tests classes and methods.",
+      "text": "`Test.useJUnit(org.gradle.api.Action)` allows you to specify the JUnit categories you want to include and exclude. For example, the following configuration includes tests in CategoryA and excludes those in CategoryB for the `test` task:",
       "url": "https://docs.gradle.org/current/userguide/java_testing.html"
     },
     {
-      "text": "`Test.useJUnit(org.gradle.api.Action)` allows you to specify the JUnit categories you want to include and exclude.",
+      "text": "tasks.test {\n    useJUnit {\n        includeCategories(\"org.gradle.junit.CategoryA\")\n        excludeCategories(\"org.gradle.junit.CategoryB\")\n    }\n}",
       "url": "https://docs.gradle.org/current/userguide/java_testing.html"
     },
     {
-      "text": "Methods annotated with `Test` that are also annotated with `@Ignore` will not be executed as tests.",
-      "url": "https://junit.org/junit4/javadoc/latest/org/junit/Ignore.html"
-    },
-    {
-      "text": "`@Ignore` takes an optional default parameter if you want to record why a test is being ignored",
+      "text": "Methods annotated with `Test` that are also annotated with `@Ignore` will not be executed as tests. Also, you can annotate a class containing test methods with `@Ignore` and none of the containing tests will be executed.",
       "url": "https://junit.org/junit4/javadoc/latest/org/junit/Ignore.html"
     },
     {
@@ -65,7 +81,7 @@
       "url": "https://docs.gradle.org/current/userguide/java_testing.html"
     },
     {
-      "text": "HTML test result files: `path_to_your_project/module_name/build/reports/tests/` directory. XML test result files: `path_to_your_project/module_name/build/test-results/` directory.",
+      "text": "| Unit test type | Command to run | Test result location |\n| --- | --- | --- |\n| Local unit test | Run the test task: ./gradlew test | HTML test result files: path_to_your_project/module_name/build/reports/tests/ directory. XML test result files: path_to_your_project/module_name/build/test-results/ directory. |",
       "url": "https://developer.android.com/studio/test/command-line"
     },
     {

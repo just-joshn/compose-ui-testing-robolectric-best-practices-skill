@@ -17,6 +17,8 @@
 
 Espresso or Compose UI tests live in the `test` sourceset because they will be run with Robolectric. If instrumented (emulator or device) tests are requested, put them in the `androidTest` sourceset.
 
+Start by adding the following to your module's `build.gradle`/`build.gradle.kts` file:
+
 ```kotlin
 android {
   testOptions {
@@ -32,8 +34,6 @@ dependencies {
 }
 ```
 
-`testImplementation` adds dependencies for local tests and `androidTestImplementation` adds dependencies for Instrumented tests.
-
 Then, mark your test to run with `RobolectricTestRunner`:
 
 ```kotlin
@@ -46,6 +46,8 @@ class SandwichTest
 ### Variant Dependencies
 
 If you instead want to declare a dependency for only a specific build variant source set or for a testing source set, you must capitalize the configuration name and prefix it with the name of the build variant or testing source set.
+
+`testImplementation` adds dependencies for local tests and `androidTestImplementation` adds dependencies for Instrumented tests.
 
 ### Instrumented Compose UI Test Dependencies
 
@@ -90,7 +92,7 @@ This table shows the minimum Java version required to run Robolectric tests agai
 
 ### Compose Test Environment
 
-The `ComposeUiTestConfig` class is included, starting in version 1.13, in the `junit4` and `ui-test` parts of the `androidx.compose.ui` AndroidX artifact
+The `ComposeUiTestConfig` class is included, starting in version 1.13, in the `junit4` and `ui-test` parts of the `androidx.compose.ui` AndroidX artifact (`androidx.compose.ui:ui-test-junit4:1.13.0-alpha01+` and `androidx.compose.ui:ui-test:1.13.0-alpha01+`).
 
 Compose test v2 APIs use `ComposeUiTestConfig` to customize the test environment. APIs that create setup functions for tests, such as `createComposeRule`, `runComposeUiTest`, and other related APIs, accept `ComposeUiTestConfig`. This configuration object consolidates environmental related APIs like `effectContext`, `runTestContext`, and `testTimeout` into a single object.
 
@@ -103,10 +105,10 @@ val testConfig = ComposeUiTestConfig(
 
 @get:Rule
 val rule = createComposeRule(config = testConfig)
+```
 
-// OR
-
-    runComposeUiTest(config = testConfig) {}
+```kotlin
+runComposeUiTest(config = testConfig) {}
 ```
 
 ### Input Mode
@@ -270,33 +272,15 @@ A list of instrumented packages, in addition to those that are already instrumen
 
 Some additional options can be configured globally by setting these system properties:
 
-#### `robolectric.enabledSdks`
+| Property name | Description | Default value |
+| --- | --- | --- |
+| robolectric.enabledSdks | Comma-separated list of SDK levels or names (e.g. 33, 34 or TIRAMISU, UPSIDE_DOWN_CAKE) which are enabled for this process. Only tests targeting a listed SDKs will be run. | All SDKs |
+| robolectric.offline | Set to true to disable runtime fetching of jars. | false |
+| robolectric.dependency.dir | Specifies a folder containing runtime dependencies. | null |
+| robolectric.dependency.repo.id | Set the ID of the Maven repository to use for the runtime dependencies. | mavenCentral |
+| robolectric.logging.enabled | Set to true to enable debug logging. | false |
 
-Comma-separated list of SDK levels or names (e.g. 33, 34 or TIRAMISU, UPSIDE_DOWN_CAKE) which are enabled for this process. Only tests targeting a listed SDKs will be run.
-
-#### `robolectric.offline`
-
-Set to true to disable runtime fetching of jars.
-
-#### `robolectric.dependency.dir`
-
-Specifies a folder containing runtime dependencies.
-
-#### `robolectric.dependency.repo.id`
-
-Set the ID of the Maven repository to use for the runtime dependencies.
-
-#### `robolectric.dependency.repo.url`
-
-Set the URL of the Maven repository to use for the runtime dependencies.
-
-#### `robolectric.logging.enabled`
-
-Set to true to enable debug logging.
-
-When using Gradle, you can configure the System Properties for unit tests with the `android.testOptions.unitTests.all` block
-
-For example, to override the Maven repository URL and ID to download the runtime dependencies from a repository other than Maven Central:
+When using Gradle, you can configure the System Properties for unit tests with the `android.testOptions.unitTests.all` block (see here). For example, to override the Maven repository URL and ID to download the runtime dependencies from a repository other than Maven Central:
 
 ```kotlin
 android {
@@ -339,12 +323,88 @@ To use unit test suites, make sure that your project meets the following require
 
 Unit test suites run local JVM tests in isolated `hostJar` source sets outside your module's default `src/test/` directory.
 
+In your module's `build.gradle.kts` file, create a suite inside the `testOptions.customSuites` block with the `hostJar` and `useJunitEngine` blocks:
+
+```kotlin
+android {
+    testOptions {
+        customSuites {
+            create("unitSuite") {
+                // Exact variant names to test, such as "debug" or "demoDebug".
+                targetVariants += listOf("debug")
+
+                hostJar {
+                    dependencies {
+                        // JUnit 5 API for @org.junit.jupiter.api.Test.
+                        implementation(
+                            "org.junit.jupiter:junit-jupiter-api:5.10.2"
+                        )
+                        // Optional: JUnit 4 API for @org.junit.Test.
+                        implementation("junit:junit:4.13.2")
+                    }
+                }
+
+                useJunitEngine {
+                    // Add "junit-jupiter" (JUnit 5), "junit-vintage" (JUnit 4),
+                    // or both.
+                    includeEngines += listOf("junit-jupiter", "junit-vintage")
+                    enginesDependencies.add(
+                        "org.junit.jupiter:junit-jupiter-engine:5.10.2"
+                    )
+                    enginesDependencies.add(
+                        "org.junit.vintage:junit-vintage-engine:5.10.2"
+                    )
+                    enginesDependencies.add(
+                        "org.junit.platform:junit-platform-launcher:1.10.2"
+                    )
+                }
+
+                targets {
+                    create("default")
+                }
+            }
+        }
+    }
+}
+```
+
 Your suite accesses the target variant's classes and dependencies automatically without inheriting dependencies from the `testImplementation` configuration.
 
 To access merged Android resources, assets, manifests, and `R` classes, such as for Robolectric tests, set the `enableAndroidResources` property of the `TestSuiteHostJarSpec` interface to `true`:
 
 ```kotlin
-enableAndroidResources = true
+android {
+    testOptions {
+        customSuites {
+            create("roboSuite") {
+                targetVariants += listOf("debug")
+
+                hostJar {
+                    enableAndroidResources = true
+                    dependencies {
+                        implementation("junit:junit:4.13.2")
+                        implementation("org.robolectric:robolectric:4.14.1")
+                        implementation("androidx.test:core-ktx:1.6.1")
+                    }
+                }
+
+                useJunitEngine {
+                    includeEngines += listOf("junit-vintage")
+                    enginesDependencies.add(
+                        "org.junit.vintage:junit-vintage-engine:5.10.2"
+                    )
+                    enginesDependencies.add(
+                        "org.junit.platform:junit-platform-launcher:1.10.2"
+                    )
+                }
+
+                targets {
+                    create("default")
+                }
+            }
+        }
+    }
+}
 ```
 
 ## Deprecations

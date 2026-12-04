@@ -53,8 +53,6 @@ Note that this will fetch the latest snapshot of nodes it sees in the hierarchy 
 
 So the output can change over time if the tree changes.
 
-Max depth of the nodes in hierarchy to print. Zero will print just this node.
-
 ## Merged vs Unmerged Tree
 
 Some nodes merge the semantics information of their children. For example, a button with two text elements merges the text element labels:
@@ -195,21 +193,23 @@ The framework evaluates both the local `TestFailurePolicy` and the suite-level r
 
 ### Debug Logging
 
-If you are not sure if resources are being loaded for a particular library, enable debug logging by setting the system property `robolectric.logging.enabled = true` and run your tests. You should see lots of output
+If you are not sure if resources are being loaded for a particular library, enable debug logging by setting the system property `robolectric.logging.enabled = true` and run your tests. You should see lots of output like:
 
-When using Gradle, you can configure the System Properties for unit tests with the `android.testOptions.unitTests.all` block
+```
+Loading resources for 'com.foo' from build/unpacked-libraries/library1...
+```
 
 ### Robolectric Simulator
 
 Starting with Robolectric 4.15, it's possible to launch an interactive preview of your app or tests in a Robolectric environment.
 
+Note that the Robolectric simulator is highly experimental and is still largely in the proof-of-concept stage.
+
 The Robolectric simulator can be a useful way to preview how your UI would look in a Robolectric environment.
 
 This can be helpful, for instance, when debugging failing Robolectric tests.
 
-Note that the Robolectric simulator is highly experimental and is still largely in the proof-of-concept stage.
-
-UI rendered in the Robolectric simulator may not match an Android emulator or device 100%.
+Also note that UI rendered in the Robolectric simulator may not match an Android emulator or device 100%.
 
 There are two ways to launch the simulator: with the simulator Gradle plugin or by invoking the simulator APIs from tests.
 
@@ -269,8 +269,6 @@ If, after any call to `advanceTimeBy`, you want to assert anything related to re
 
 If you change a state variable that is read during draw, calling `advanceTimeBy` will not produce the desired update to the UI. Use `androidx.compose.ui.test.junit4.ComposeTestRule.waitForIdle` for this case.
 
-The maximum time (in ms) to wait for the drawing to complete. Default is 2000 ms.
-
 ### Robolectric Screenshots
 
 Robolectric can take screenshots natively, but you need a third-party library to perform screenshot testing with it.
@@ -295,7 +293,28 @@ composeTestRule.waitUntil(timeoutMs) { condition }
 
 ### UI Appears Paused
 
+When a test is synchronized, your Compose app is advanced in time using a virtual clock. This means Compose tests don't run in real time, so they can pass as fast as possible.
+
 However, if you don't use the methods that synchronize your tests, no recomposition will occur and the UI will appear to be paused.
+
+```kotlin
+@Test
+fun counterTest() {
+    val myCounter = mutableStateOf(0) // State that can cause recompositions.
+    var lastSeenValue = 0 // Used to track recompositions.
+    composeTestRule.setContent {
+        Text(myCounter.value.toString())
+        lastSeenValue = myCounter.value
+    }
+    myCounter.value = 1 // The state changes, but there is no recomposition.
+
+    // Fails because nothing triggered a recomposition.
+    assertTrue(lastSeenValue == 1)
+
+    // Passes because the assertion triggers recomposition.
+    composeTestRule.onNodeWithText("1").assertExists()
+}
+```
 
 ### Multiple Nodes Found Inside Android Views
 
@@ -319,15 +338,13 @@ fun testComposeButtonInsideViewPagerItem() = runComposeUiTest {
 }
 ```
 
-This API is experimental and subject to change.
+The `onRootWithViewInteraction` API is included in `androidx.compose.ui:ui-test-junit4:1.12.0-alpha01+` and `androidx.compose.ui:ui-test:1.12.0-alpha01+`. This API is experimental and subject to change.
 
 ### Android libcore and OpenJDK Differences
 
-Android libcore and OpenJDK have different implementations
+Android libcore is a collection of Java libraries specifically designed for the Android platform. It provides essential functionalities for Android apps like networking, security, and file I/O. While libcore shares similarities with OpenJDK, it has its own implementation for some components, optimised for Android's resource constraints and security considerations.
 
 Because of that, you may notice different behaviours when running your app on a device or emulator, and running your tests on the JVM with Robolectric.
-
-Below is an incomplete list of differences you may encounter:
 
 #### Timezone handling
 
@@ -339,13 +356,11 @@ When using `DateTimeFormatter.ofPattern(String)` to create a formatter displayin
 
 ### Fidelity Limits
 
-Robolectric provides enough fidelity to run most UI tests but some cases will still require device tests, for example those related to system UI like edge-to-edge or picture-in-picture, or when relying on unsupported features, like `WebView`.
+In summary, Robolectric provides enough fidelity to run most UI tests but some cases will still require device tests, for example those related to system UI like edge-to-edge or picture-in-picture, or when relying on unsupported features, like `WebView`.
 
 ## Anti-Patterns to Avoid
 
 - Warning: In some cases, using mechanisms in a test like an external `CountDownLatch` instead of the `waitUntil` APIs could behave unexpectedly, since the test clock won't be advanced.
-
-- Any condition that depends on external work, such as data loading or Android's measure or draw (that is, measure or draw external to Compose), should use a more general concept such as `waitUntil()`
 
 - DON'T mock or spy on Android classes that will be acted on by other Android code (e.g. `Context`, `SharedPreferences`, and many others). Stubbing is very brittle and can lead to breakages on Robolectric or Android Platform upgrades. The small exceptions to this rule are classes with very narrow responsibilities, such as event listeners.
 

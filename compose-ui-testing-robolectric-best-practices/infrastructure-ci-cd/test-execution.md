@@ -17,15 +17,80 @@
 
 The `test` and `connectedAndroidTest` tasks run tests on each module in your project. You can run tests on a specific module by prefixing the `test` or `connectedAndroidTest` task with the module name and a colon (:).
 
-Run the `test` task: ./gradlew test
+| Unit test type | Command to run | Test result location |
+| --- | --- | --- |
+| Local unit test | Run the test task: ./gradlew test | HTML test result files: path_to_your_project/module_name/build/reports/tests/ directory. XML test result files: path_to_your_project/module_name/build/test-results/ directory. |
 
 The `test` and `connectedAndroidTest` tasks run tests on each build variant in your project.
+
+For local unit tests:
 
 ```bash
 ./gradlew testVariantNameUnitTest
 ```
 
 ## Run experimental AGP unit test suites
+
+In your module's `build.gradle.kts` file, create a suite inside the `testOptions.customSuites` block with the `hostJar` and `useJunitEngine` blocks:
+
+```kotlin
+android {
+    testOptions {
+        customSuites {
+            create("unitSuite") {
+                // Exact variant names to test, such as "debug" or "demoDebug".
+                targetVariants += listOf("debug")
+
+                hostJar {
+                    dependencies {
+                        // JUnit 5 API for @org.junit.jupiter.api.Test.
+                        implementation(
+                            "org.junit.jupiter:junit-jupiter-api:5.10.2"
+                        )
+                        // Optional: JUnit 4 API for @org.junit.Test.
+                        implementation("junit:junit:4.13.2")
+                    }
+                }
+
+                useJunitEngine {
+                    // Add "junit-jupiter" (JUnit 5), "junit-vintage" (JUnit 4),
+                    // or both.
+                    includeEngines += listOf("junit-jupiter", "junit-vintage")
+                    enginesDependencies.add(
+                        "org.junit.jupiter:junit-jupiter-engine:5.10.2"
+                    )
+                    enginesDependencies.add(
+                        "org.junit.vintage:junit-vintage-engine:5.10.2"
+                    )
+                    enginesDependencies.add(
+                        "org.junit.platform:junit-platform-launcher:1.10.2"
+                    )
+                }
+
+                targets {
+                    create("default")
+                }
+            }
+        }
+    }
+}
+```
+
+Put your unit tests in the `{module}/src/{suiteName}/kotlin/` or `java/` directory and Java test resources in the `{module}/src/{suiteName}/resources/` directory. For example, create the `app/src/unitSuite/kotlin/com/example/myapp/CalculatorSuiteTest.kt` file:
+
+```kotlin
+package com.example.myapp
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+class CalculatorSuiteTest {
+    @Test
+    fun addition_isCorrect() {
+        assertEquals(4, 2 + 2)
+    }
+}
+```
 
 Run your suite from the command line with the generated `test{Variant}{SuiteName}{Target}TestSuite` task:
 
@@ -52,13 +117,18 @@ When you use `--tests`, be aware that the inclusions declared in the build scrip
 
 ## Group and skip tests
 
-JUnit 4.8 introduced the concept of categories for grouping JUnit 4 tests classes and methods.
+`Test.useJUnit(org.gradle.api.Action)` allows you to specify the JUnit categories you want to include and exclude. For example, the following configuration includes tests in CategoryA and excludes those in CategoryB for the `test` task:
 
-`Test.useJUnit(org.gradle.api.Action)` allows you to specify the JUnit categories you want to include and exclude.
+```kotlin
+tasks.test {
+    useJUnit {
+        includeCategories("org.gradle.junit.CategoryA")
+        excludeCategories("org.gradle.junit.CategoryB")
+    }
+}
+```
 
-Methods annotated with `Test` that are also annotated with `@Ignore` will not be executed as tests.
-
-`@Ignore` takes an optional default parameter if you want to record why a test is being ignored
+Methods annotated with `Test` that are also annotated with `@Ignore` will not be executed as tests. Also, you can annotate a class containing test methods with `@Ignore` and none of the containing tests will be executed.
 
 ## Force tests to run
 
@@ -66,13 +136,15 @@ You can always use the `--rerun` built-in task option to force a task to rerun.
 
 ## Test reports
 
-#### Local unit test
-
-HTML test result files: `path_to_your_project/module_name/build/reports/tests/` directory. XML test result files: `path_to_your_project/module_name/build/test-results/` directory.
+| Unit test type | Command to run | Test result location |
+| --- | --- | --- |
+| Local unit test | Run the test task: ./gradlew test | HTML test result files: path_to_your_project/module_name/build/reports/tests/ directory. XML test result files: path_to_your_project/module_name/build/test-results/ directory. |
 
 By default, the files are written to `layout.buildDirectory.dir("test-results/$testTaskName")` with a file per test class.
 
 ## Parallel execution
+
+### `maxParallelForks`
 
 You can run your tests in parallel by setting this property to a value greater than 1. This may make your test suites complete faster, particularly if you run them on a multi-core CPU. When using parallel test execution, make sure your tests are properly isolated from one another.
 

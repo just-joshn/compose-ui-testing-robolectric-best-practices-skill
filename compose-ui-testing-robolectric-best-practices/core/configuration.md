@@ -351,13 +351,11 @@ enableAndroidResources = true
 
 - Within the overloads for creating setup functions in tests, several overloads that accept individual configuration parameters -- such as `effectContext`, `runTestContext`, or `testTimeout` -- are deprecated.
 
-- Alternatively, you can set `AndroidComposeUiTestFlags.isInputModeSetForDeviceTests = false` to temporarily disable setting the default input mode at the start of each test and retain legacy behavior while migrating your tests. This flag will be removed in the future, so if only a small number of tests fail, it is recommended to resolve the tests directly by changing their configuration instead.
-
 ## Troubleshooting
 
 ### Resource Loading
 
-enable debug logging by setting the system property `robolectric.logging.enabled = true` and run your tests.
+If you are not sure if resources are being loaded for a particular library, enable debug logging by setting the system property `robolectric.logging.enabled = true` and run your tests.
 
 ## Related References
 

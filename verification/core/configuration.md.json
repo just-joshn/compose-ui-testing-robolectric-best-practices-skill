@@ -269,11 +269,7 @@
       "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2"
     },
     {
-      "text": "- Alternatively, you can set `AndroidComposeUiTestFlags.isInputModeSetForDeviceTests = false` to temporarily disable setting the default input mode at the start of each test and retain legacy behavior while migrating your tests. This flag will be removed in the future, so if only a small number of tests fail, it is recommended to resolve the tests directly by changing their configuration instead.",
-      "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui"
-    },
-    {
-      "text": "enable debug logging by setting the system property `robolectric.logging.enabled = true` and run your tests.",
+      "text": "If you are not sure if resources are being loaded for a particular library, enable debug logging by setting the system property `robolectric.logging.enabled = true` and run your tests.",
       "url": "https://robolectric.org/getting-started"
     }
   ]

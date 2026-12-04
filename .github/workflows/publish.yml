@@ -1,0 +1,64 @@
+name: Publish npm package
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  # Every push to main runs all the validation jobs, from this commit.
+  validate:
+    name: Validate
+    uses: ./.github/workflows/validate-skill.yml
+
+  # An administrator can push straight to main. Only the merge commit of a merged pull request releases.
+  merged-pr:
+    name: Merged pull request
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      merged: ${{ steps.gate.outputs.merged }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - id: gate
+        run: python3 scripts/release.py --check-merged-pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  release:
+    name: Publish release
+    needs: [validate, merged-pr]
+    if: needs.merged-pr.outputs.merged == 'true'
+    runs-on: ubuntu-latest
+    environment: npm-publish
+    timeout-minutes: 15
+    permissions:
+      contents: write # tag and GitHub release
+      id-token: write # Required for OIDC
+    # One release at a time, in arrival order. Validation of later pushes is not queued behind this.
+    concurrency:
+      group: npm-release
+      queue: max
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false  # never use caching in release builds
+
+      # Packs the commit at its computed version, publishes that exact archive with `npm publish`,
+      # waits for npm to list it, then tags and releases the same commit.
+      - run: python3 scripts/release.py
+        env:
+          GH_TOKEN: ${{ github.token }}

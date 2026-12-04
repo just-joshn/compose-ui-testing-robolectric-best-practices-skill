@@ -1,13 +1,22 @@
 name: Validate AI Skill
 
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
   schedule:
     - cron: "0 6 * * 1"
   workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# Only a newer push to the same pull request cancels a run. Every other invocation, including the
+# call from publish.yml, gets a group of its own. github.workflow is the caller's name in a called
+# workflow, so the group is spelled out here and cannot match a caller's group.
+concurrency:
+  group: validate-skill-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   agnix:

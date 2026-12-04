@@ -13,17 +13,6 @@
 
 ## Setup
 
-### Add the Dependencies
-
-First, add the following dependencies to the `build.gradle` file of the module containing your UI tests:
-
-```groovy
-// Test rules and transitive dependencies:
-androidTestImplementation("androidx.compose.ui:ui-test-junit4:$compose_version")
-// Needed for createComposeRule(), but not for createAndroidComposeRule<YourActivity>():
-debugImplementation("androidx.compose.ui:ui-test-manifest:$compose_version")
-```
-
 This module includes a `ComposeTestRule` and an implementation for Android called `AndroidComposeTestRule`. Through this rule you can set Compose content or access the activity.
 
 ### Write a Test
@@ -164,6 +153,7 @@ DON'T mock or spy on Android classes that will be acted on by other Android code
 
 ## Related References
 
+- **Dependencies**: See [configuration.md](../core/configuration.md#robolectric-compose-ui-test-dependencies) for the Robolectric `testImplementation` setup
 - **Setup**: See [test-suite-structure.md](../core/test-suite-structure.md) for rules and test anatomy
 - **Selectors**: See [semantics-finders.md](../core/semantics-finders.md) for finders and custom semantics keys
 - **Assertions**: See [assertions-actions.md](../core/assertions-actions.md) for assertions and actions

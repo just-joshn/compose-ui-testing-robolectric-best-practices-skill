@@ -73,11 +73,38 @@
       ]
     },
     {
-      "text": "useJUnit {\n    includeCategories(\"org.gradle.junit.CategoryA\")\n    excludeCategories(\"org.gradle.junit.CategoryB\")\n}",
+      "text": "This Kotlin Gradle example applies Gradle's JUnit category filter to every Android local test task through `unitTests.all`.",
+      "adapted": true,
       "quotes": [
         {
           "url": "https://docs.gradle.org/current/userguide/java_testing.html",
-          "quote": "useJUnit { includeCategories(\"org.gradle.junit.CategoryA\") excludeCategories(\"org.gradle.junit.CategoryB\") }"
+          "quote": "JUnit 4.8 introduced the concept of categories for grouping JUnit 4 tests classes and methods."
+        },
+        {
+          "url": "https://docs.gradle.org/current/userguide/java_testing.html",
+          "quote": "includeCategories(\"org.gradle.junit.CategoryA\")"
+        },
+        {
+          "url": "https://robolectric.org/configuring",
+          "quote": "android.testOptions.unitTests.all block"
+        }
+      ]
+    },
+    {
+      "text": "android {\n  testOptions {\n    unitTests.all {\n      it.useJUnit {\n        includeCategories(\"org.gradle.junit.CategoryA\")\n        excludeCategories(\"org.gradle.junit.CategoryB\")\n      }\n    }\n  }\n}",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://docs.gradle.org/current/userguide/java_testing.html",
+          "quote": "JUnit 4.8 introduced the concept of categories for grouping JUnit 4 tests classes and methods."
+        },
+        {
+          "url": "https://docs.gradle.org/current/userguide/java_testing.html",
+          "quote": "includeCategories(\"org.gradle.junit.CategoryA\")"
+        },
+        {
+          "url": "https://robolectric.org/configuring",
+          "quote": "android.testOptions.unitTests.all block"
         }
       ]
     },
@@ -109,11 +136,30 @@
       ]
     },
     {
-      "text": "$ ./gradlew test --rerun",
+      "text": "This example adds Gradle's `--rerun` option to the Android local test task for one build variant.",
+      "adapted": true,
       "quotes": [
         {
           "url": "https://docs.gradle.org/current/userguide/java_testing.html",
-          "quote": "$ ./gradlew test --rerun"
+          "quote": "You can always use the --rerun built-in task option to force a task to rerun."
+        },
+        {
+          "url": "https://developer.android.com/studio/test/command-line",
+          "quote": "./gradlew testVariantNameUnitTest"
+        }
+      ]
+    },
+    {
+      "text": "./gradlew testVariantNameUnitTest --rerun",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://docs.gradle.org/current/userguide/java_testing.html",
+          "quote": "You can always use the --rerun built-in task option to force a task to rerun."
+        },
+        {
+          "url": "https://developer.android.com/studio/test/command-line",
+          "quote": "./gradlew testVariantNameUnitTest"
         }
       ]
     },

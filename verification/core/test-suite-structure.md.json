@@ -471,19 +471,6 @@
           "quote": "Unlike production behavior, this immediate execution could inadvertently mask real timing issues or race conditions that would occur in a live application"
         }
       ]
-    },
-    {
-      "text": "- In most cases, only use Robolectric for unit testing as a last resort: with legacy code or when using APIs that depend on Android classes. When possible, refactor your code so that it's testable without Robolectric shadows, or test the feature using a different type of test, such as a UI test.",
-      "quotes": [
-        {
-          "url": "https://developer.android.com/training/testing/local-tests/robolectric",
-          "quote": "In most cases, only use Robolectric for unit testing as a last resort: with legacy code or when using APIs that depend on Android classes"
-        },
-        {
-          "url": "https://developer.android.com/training/testing/local-tests/robolectric",
-          "quote": "When possible, refactor your code so that it's testable without Robolectric shadows, or test the feature using a different type of test, such as a UI test"
-        }
-      ]
     }
   ]
 }

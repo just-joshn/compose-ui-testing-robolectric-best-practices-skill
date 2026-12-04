@@ -205,8 +205,14 @@ To write focus tests, use `createComposeRule()` from the Compose testing library
 @RunWith(AndroidJUnit4::class)
 class FocusNavigationTest {
     @get:Rule
-    val composeTestRule = createComposeRule()
+    val composeTestRule = createComposeRule(
+        config = ComposeUiTestConfig(inputMode = InputMode.Keyboard)
+    )
 ```
+
+This focus test setup adds the keyboard input mode configuration from the Compose testing v2 migration guide. The focus examples focus each starting element with `requestFocus()`.
+
+The `ComposeUiTestConfig` class is included, starting in version 1.13, in the `junit4` and `ui-test` parts of the `androidx.compose.ui` AndroidX artifact.
 
 ### Verify Focus Targets
 
@@ -225,7 +231,7 @@ fun interactiveElement_isFocusTarget() {
     val secondCard = composeTestRule.onNodeWithTag("card_2")
 
     // Focus the first element
-    firstCard.performClick()
+    firstCard.requestFocus()
     firstCard.assertIsFocused()
     secondCard.assertIsNotFocused()
 }
@@ -248,7 +254,7 @@ fun tabKey_navigatesInAppearanceOrder() {
     val secondCard = composeTestRule.onNodeWithTag("card_2")
     val thirdCard = composeTestRule.onNodeWithTag("card_3")
 
-    firstCard.performClick()
+    firstCard.requestFocus()
     firstCard.assertIsFocused()
 
     // Press Tab -> Moves to second card

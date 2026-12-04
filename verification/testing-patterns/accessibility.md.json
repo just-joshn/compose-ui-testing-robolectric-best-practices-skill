@@ -235,11 +235,47 @@
       ]
     },
     {
-      "text": "@RunWith(AndroidJUnit4::class)\nclass FocusNavigationTest {\n    @get:Rule\n    val composeTestRule = createComposeRule()",
+      "text": "@RunWith(AndroidJUnit4::class)\nclass FocusNavigationTest {\n    @get:Rule\n    val composeTestRule = createComposeRule(\n        config = ComposeUiTestConfig(inputMode = InputMode.Keyboard)\n    )",
+      "adapted": true,
       "quotes": [
         {
           "url": "https://developer.android.com/develop/ui/compose/touch-input/focus/testing-focus",
-          "quote": "@RunWith(AndroidJUnit4::class)\nclass FocusNavigationTest {\n    @get:Rule\n    val composeTestRule = createComposeRule()"
+          "quote": "You can verify whether a UI element can receive focus by performing a click or requesting focus"
+        },
+        {
+          "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2",
+          "quote": "config = ComposeUiTestConfig(inputMode = InputMode.Keyboard)"
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary",
+          "quote": "SemanticsNodeInteraction.requestFocus()"
+        }
+      ]
+    },
+    {
+      "text": "This focus test setup adds the keyboard input mode configuration from the Compose testing v2 migration guide. The focus examples focus each starting element with `requestFocus()`.",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/touch-input/focus/testing-focus",
+          "quote": "You can verify whether a UI element can receive focus by performing a click or requesting focus"
+        },
+        {
+          "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2",
+          "quote": "config = ComposeUiTestConfig(inputMode = InputMode.Keyboard)"
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary",
+          "quote": "SemanticsNodeInteraction.requestFocus()"
+        }
+      ]
+    },
+    {
+      "text": "The `ComposeUiTestConfig` class is included, starting in version 1.13, in the `junit4` and `ui-test` parts of the `androidx.compose.ui` AndroidX artifact.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2",
+          "quote": "The ComposeUiTestConfig class is included, starting in version 1.13, in the junit4 and ui-test parts of the androidx.compose.ui AndroidX artifact"
         }
       ]
     },
@@ -270,11 +306,20 @@
       ]
     },
     {
-      "text": "@Test\nfun interactiveElement_isFocusTarget() {\n    composeTestRule.setContent {\n        AppTheme {\n            CardListScreen()\n        }\n    }\n\n    val firstCard = composeTestRule.onNodeWithTag(\"card_1\")\n    val secondCard = composeTestRule.onNodeWithTag(\"card_2\")\n\n    // Focus the first element\n    firstCard.performClick()\n    firstCard.assertIsFocused()\n    secondCard.assertIsNotFocused()\n}",
+      "text": "@Test\nfun interactiveElement_isFocusTarget() {\n    composeTestRule.setContent {\n        AppTheme {\n            CardListScreen()\n        }\n    }\n\n    val firstCard = composeTestRule.onNodeWithTag(\"card_1\")\n    val secondCard = composeTestRule.onNodeWithTag(\"card_2\")\n\n    // Focus the first element\n    firstCard.requestFocus()\n    firstCard.assertIsFocused()\n    secondCard.assertIsNotFocused()\n}",
+      "adapted": true,
       "quotes": [
         {
           "url": "https://developer.android.com/develop/ui/compose/touch-input/focus/testing-focus",
-          "quote": "@Test\nfun interactiveElement_isFocusTarget() {\n    composeTestRule.setContent {\n        AppTheme {\n            CardListScreen()\n        }\n    }\n\n    val firstCard = composeTestRule.onNodeWithTag(\"card_1\")\n    val secondCard = composeTestRule.onNodeWithTag(\"card_2\")\n\n    // Focus the first element\n    firstCard.performClick()\n    firstCard.assertIsFocused()\n    secondCard.assertIsNotFocused()\n}"
+          "quote": "You can verify whether a UI element can receive focus by performing a click or requesting focus"
+        },
+        {
+          "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2",
+          "quote": "config = ComposeUiTestConfig(inputMode = InputMode.Keyboard)"
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary",
+          "quote": "SemanticsNodeInteraction.requestFocus()"
         }
       ]
     },
@@ -296,11 +341,20 @@
       ]
     },
     {
-      "text": "@Test\nfun tabKey_navigatesInAppearanceOrder() {\n    composeTestRule.setContent {\n        AppTheme {\n            CardListScreen()\n        }\n    }\n\n    val firstCard = composeTestRule.onNodeWithTag(\"card_1\")\n    val secondCard = composeTestRule.onNodeWithTag(\"card_2\")\n    val thirdCard = composeTestRule.onNodeWithTag(\"card_3\")\n\n    firstCard.performClick()\n    firstCard.assertIsFocused()\n\n    // Press Tab -> Moves to second card\n    firstCard.performKeyInput {\n        pressKey(Key.Tab)\n    }\n    secondCard.assertIsFocused()\n    firstCard.assertIsNotFocused()\n\n    // Press Tab -> Moves to third card\n    secondCard.performKeyInput {\n        pressKey(Key.Tab)\n    }\n    thirdCard.assertIsFocused()\n\n    // Press Shift + Tab -> Moves backward to second card\n    thirdCard.performKeyInput {\n        withKeyDown(Key.ShiftLeft) {\n            pressKey(Key.Tab)\n        }\n    }\n    secondCard.assertIsFocused()\n}",
+      "text": "@Test\nfun tabKey_navigatesInAppearanceOrder() {\n    composeTestRule.setContent {\n        AppTheme {\n            CardListScreen()\n        }\n    }\n\n    val firstCard = composeTestRule.onNodeWithTag(\"card_1\")\n    val secondCard = composeTestRule.onNodeWithTag(\"card_2\")\n    val thirdCard = composeTestRule.onNodeWithTag(\"card_3\")\n\n    firstCard.requestFocus()\n    firstCard.assertIsFocused()\n\n    // Press Tab -> Moves to second card\n    firstCard.performKeyInput {\n        pressKey(Key.Tab)\n    }\n    secondCard.assertIsFocused()\n    firstCard.assertIsNotFocused()\n\n    // Press Tab -> Moves to third card\n    secondCard.performKeyInput {\n        pressKey(Key.Tab)\n    }\n    thirdCard.assertIsFocused()\n\n    // Press Shift + Tab -> Moves backward to second card\n    thirdCard.performKeyInput {\n        withKeyDown(Key.ShiftLeft) {\n            pressKey(Key.Tab)\n        }\n    }\n    secondCard.assertIsFocused()\n}",
+      "adapted": true,
       "quotes": [
         {
           "url": "https://developer.android.com/develop/ui/compose/touch-input/focus/testing-focus",
-          "quote": "@Test\nfun tabKey_navigatesInAppearanceOrder() {\n    composeTestRule.setContent {\n        AppTheme {\n            CardListScreen()\n        }\n    }\n\n    val firstCard = composeTestRule.onNodeWithTag(\"card_1\")\n    val secondCard = composeTestRule.onNodeWithTag(\"card_2\")\n    val thirdCard = composeTestRule.onNodeWithTag(\"card_3\")\n\n    firstCard.performClick()\n    firstCard.assertIsFocused()\n\n    // Press Tab -> Moves to second card\n    firstCard.performKeyInput {\n        pressKey(Key.Tab)\n    }\n    secondCard.assertIsFocused()\n    firstCard.assertIsNotFocused()\n\n    // Press Tab -> Moves to third card\n    secondCard.performKeyInput {\n        pressKey(Key.Tab)\n    }\n    thirdCard.assertIsFocused()\n\n    // Press Shift + Tab -> Moves backward to second card\n    thirdCard.performKeyInput {\n        withKeyDown(Key.ShiftLeft) {\n            pressKey(Key.Tab)\n        }\n    }\n    secondCard.assertIsFocused()\n}"
+          "quote": "You can verify whether a UI element can receive focus by performing a click or requesting focus"
+        },
+        {
+          "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2",
+          "quote": "config = ComposeUiTestConfig(inputMode = InputMode.Keyboard)"
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary",
+          "quote": "SemanticsNodeInteraction.requestFocus()"
         }
       ]
     },
@@ -330,11 +384,20 @@
       ]
     },
     {
-      "text": "@Test\nfun arrowKeys_moveFocusTwoDimensionallyWithoutWrap() {\n    composeTestRule.setContent {\n        AppTheme {\n            GridLayoutScreen()\n        }\n    }\n\n    val topLeftButton = composeTestRule.onNodeWithTag(\"btn_top_left\")\n    val bottomLeftButton = composeTestRule.onNodeWithTag(\"btn_bottom_left\")\n\n    topLeftButton.performClick()\n    topLeftButton.assertIsFocused()\n\n    // Down arrow moves focus downward to bottom-left button\n    topLeftButton.performKeyInput {\n        pressKey(Key.DirectionDown)\n    }\n    bottomLeftButton.assertIsFocused()\n\n    // Directional keys do not wrap around: pressing Down on bottom element stays focused\n    bottomLeftButton.performKeyInput {\n        pressKey(Key.DirectionDown)\n    }\n    bottomLeftButton.assertIsFocused()\n}",
+      "text": "@Test\nfun arrowKeys_moveFocusTwoDimensionallyWithoutWrap() {\n    composeTestRule.setContent {\n        AppTheme {\n            GridLayoutScreen()\n        }\n    }\n\n    val topLeftButton = composeTestRule.onNodeWithTag(\"btn_top_left\")\n    val bottomLeftButton = composeTestRule.onNodeWithTag(\"btn_bottom_left\")\n\n    topLeftButton.requestFocus()\n    topLeftButton.assertIsFocused()\n\n    // Down arrow moves focus downward to bottom-left button\n    topLeftButton.performKeyInput {\n        pressKey(Key.DirectionDown)\n    }\n    bottomLeftButton.assertIsFocused()\n\n    // Directional keys do not wrap around: pressing Down on bottom element stays focused\n    bottomLeftButton.performKeyInput {\n        pressKey(Key.DirectionDown)\n    }\n    bottomLeftButton.assertIsFocused()\n}",
+      "adapted": true,
       "quotes": [
         {
           "url": "https://developer.android.com/develop/ui/compose/touch-input/focus/testing-focus",
-          "quote": "@Test\nfun arrowKeys_moveFocusTwoDimensionallyWithoutWrap() {\n    composeTestRule.setContent {\n        AppTheme {\n            GridLayoutScreen()\n        }\n    }\n\n    val topLeftButton = composeTestRule.onNodeWithTag(\"btn_top_left\")\n    val bottomLeftButton = composeTestRule.onNodeWithTag(\"btn_bottom_left\")\n\n    topLeftButton.performClick()\n    topLeftButton.assertIsFocused()\n\n    // Down arrow moves focus downward to bottom-left button\n    topLeftButton.performKeyInput {\n        pressKey(Key.DirectionDown)\n    }\n    bottomLeftButton.assertIsFocused()\n\n    // Directional keys do not wrap around: pressing Down on bottom element stays focused\n    bottomLeftButton.performKeyInput {\n        pressKey(Key.DirectionDown)\n    }\n    bottomLeftButton.assertIsFocused()\n}"
+          "quote": "You can verify whether a UI element can receive focus by performing a click or requesting focus"
+        },
+        {
+          "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2",
+          "quote": "config = ComposeUiTestConfig(inputMode = InputMode.Keyboard)"
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary",
+          "quote": "SemanticsNodeInteraction.requestFocus()"
         }
       ]
     },

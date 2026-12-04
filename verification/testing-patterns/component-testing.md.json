@@ -1,24 +1,6 @@
 {
   "units": [
     {
-      "text": "First, add the following dependencies to the `build.gradle` file of the module containing your UI tests:",
-      "quotes": [
-        {
-          "url": "https://developer.android.com/develop/ui/compose/testing",
-          "quote": "First, add the following dependencies to the build.gradle file of the module containing your UI tests"
-        }
-      ]
-    },
-    {
-      "text": "// Test rules and transitive dependencies:\nandroidTestImplementation(\"androidx.compose.ui:ui-test-junit4:$compose_version\")\n// Needed for createComposeRule(), but not for createAndroidComposeRule<YourActivity>():\ndebugImplementation(\"androidx.compose.ui:ui-test-manifest:$compose_version\")",
-      "quotes": [
-        {
-          "url": "https://developer.android.com/develop/ui/compose/testing",
-          "quote": "// Test rules and transitive dependencies:\nandroidTestImplementation(\"androidx.compose.ui:ui-test-junit4:$compose_version\")\n// Needed for createComposeRule(), but not for createAndroidComposeRule<YourActivity>():\ndebugImplementation(\"androidx.compose.ui:ui-test-manifest:$compose_version\")"
-        }
-      ]
-    },
-    {
       "text": "This module includes a `ComposeTestRule` and an implementation for Android called `AndroidComposeTestRule`. Through this rule you can set Compose content or access the activity.",
       "quotes": [
         {

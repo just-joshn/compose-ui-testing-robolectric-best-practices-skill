@@ -173,7 +173,6 @@ This doesn't mean you should *only* create unit UI tests. UI tests scoping large
 - Avoid using `androidx.compose.ui.test.junit4.ComposeTestRule` (e.g., `createComposeRule`) inside `runAndroidComposeUiTest` or any of their respective variants. Since these APIs independently manage the test environment, mixing them may lead to unexpected behavior.
 - Avoid using `androidx.compose.ui.test.junit4.ComposeTestRule` (e.g., `createComposeRule`) inside `runEmptyComposeUiTest` or any of their respective variants. Since these APIs independently manage the test environment, mixing them may lead to unexpected behavior.
 - v1 APIs (`UnconfinedTestDispatcher`): When a coroutine was launched, it executed immediately on the current thread, often finishing before the next line of test code ran. Unlike production behavior, this immediate execution could inadvertently mask real timing issues or race conditions that would occur in a live application.
-- In most cases, only use Robolectric for unit testing as a last resort: with legacy code or when using APIs that depend on Android classes. When possible, refactor your code so that it's testable without Robolectric shadows, or test the feature using a different type of test, such as a UI test.
 
 ## Related References
 

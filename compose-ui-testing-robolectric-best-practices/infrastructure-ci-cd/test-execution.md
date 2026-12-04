@@ -38,10 +38,18 @@ When you use `--tests`, be aware that the inclusions declared in the build scrip
 
 JUnit 4.8 introduced the concept of categories for grouping JUnit 4 tests classes and methods.
 
+This Kotlin Gradle example applies Gradle's JUnit category filter to every Android local test task through `unitTests.all`.
+
 ```kotlin
-useJUnit {
-    includeCategories("org.gradle.junit.CategoryA")
-    excludeCategories("org.gradle.junit.CategoryB")
+android {
+  testOptions {
+    unitTests.all {
+      it.useJUnit {
+        includeCategories("org.gradle.junit.CategoryA")
+        excludeCategories("org.gradle.junit.CategoryB")
+      }
+    }
+  }
 }
 ```
 
@@ -53,8 +61,10 @@ Methods annotated with `Test` that are also annotated with `@Ignore` will not be
 
 You can always use the `--rerun` built-in task option to force a task to rerun.
 
+This example adds Gradle's `--rerun` option to the Android local test task for one build variant.
+
 ```bash
-$ ./gradlew test --rerun
+./gradlew testVariantNameUnitTest --rerun
 ```
 
 ## Test reports
@@ -105,3 +115,4 @@ Coverage reports are not generated if any of the relevant tests fail.
 - https://docs.gradle.org/current/userguide/java_testing.html
 - https://junit.org/junit4/javadoc/latest/org/junit/Ignore.html
 - https://developer.android.com/studio/test/coverage-report
+- https://robolectric.org/configuring

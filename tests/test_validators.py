@@ -77,6 +77,12 @@ If the activity handles the change, it is notified. If not, the activity is recr
 
 Use the rule. Observe the clock. Then assert the result.
 
+This table lists the levels.
+
+| Level | Name |
+| --- | --- |
+| 33 | TIRAMISU |
+
 ### advanceTimeBy
 
 ```
@@ -84,6 +90,8 @@ fun advanceTimeBy(milliseconds: Long): Unit
 ```
 
 Advances the clock by the given duration.
+
+This function is deprecated.
 
 ### advanceTimeByFrame
 
@@ -113,7 +121,7 @@ def problems(markdown, page=PAGE):
         root = Path(directory)
         text = f"# Reference\n\n{markdown}\n\n## Sources\n\n- {URL}\n"
         (root / "ref.md").write_text(text)
-        entries = [{"text": excerpt[1], "url": URL} for excerpt in verify_claims.units(text)]
+        entries = [{"text": excerpt.text, "url": URL} for excerpt in verify_claims.units(text)]
         (root / "ref.md.json").write_text(json.dumps({"units": entries}))
         verify_claims.official_pages.cache_clear()
         with patch.multiple(verify_claims, SKILL=root, LEDGER=root, page_texts=lambda url: [page]):
@@ -157,6 +165,13 @@ class VerbatimTests(unittest.TestCase):
     def test_connective_needs_its_antecedent(self):
         self.assertRejected("If not, the activity is recreated.")
         self.assertAccepted("If the activity handles the change, it is notified.\n\nIf not, the activity is recreated.")
+
+    def test_pronoun_needs_a_named_subject(self):
+        self.assertRejected("This function is deprecated.")
+        self.assertAccepted("#### `advanceTimeBy`\n\nThis function is deprecated.")
+        self.assertRejected("#### `advanceTimeByFrame`\n\nThis function is deprecated.")
+        self.assertAccepted("This table lists the levels.\n\n| Level | Name |\n| --- | --- |\n| 33 | TIRAMISU |")
+        self.assertRejected("This table lists the levels.")
 
     def test_table_cell_is_not_prose(self):
         self.assertRejected("#### `robolectric.offline`\n\nSet to true to disable runtime fetching of jars.")

@@ -244,11 +244,11 @@ Depending on the platform, measure, layout or draw passes might not happen in be
 
 ## Related References
 
-- **Clock control and animations**: See [clock-control.md](../advanced/clock-control.md)
-- **Looper and graphics modes**: See [runtime-modes.md](runtime-modes.md)
-- **Flaky tests**: See [flaky-tests.md](../debugging/flaky-tests.md)
-- **Coroutines and queued work**: See [coroutines.md](../testing-patterns/coroutines.md)
-- **Assertions**: See [assertions-actions.md](assertions-actions.md)
+- [Clock Control](../advanced/clock-control.md)
+- [Runtime Modes](runtime-modes.md)
+- [Debugging and Managing Flaky Tests](../debugging/flaky-tests.md)
+- [Coroutines in Compose Tests](../testing-patterns/coroutines.md)
+- [Assertions & Actions](assertions-actions.md)
 
 ## Sources
 

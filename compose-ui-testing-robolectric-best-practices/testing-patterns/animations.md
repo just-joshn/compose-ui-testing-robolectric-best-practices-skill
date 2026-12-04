@@ -145,11 +145,11 @@ Warning: You should only use custom Semantics properties when it's hard to match
 
 ## Related References
 
-- **Clock control**: See [clock-control.md](../advanced/clock-control.md) for `MainTestClock` in depth
-- **Synchronization**: See [synchronization.md](../core/synchronization.md) for `waitForIdle` and `waitUntil*`
-- **Visual testing**: See [visual-regression.md](visual-regression.md) for screenshot concepts and tools
-- **Runtime modes**: See [runtime-modes.md](../core/runtime-modes.md) for `GraphicsMode`
-- **Flaky tests**: See [flaky-tests.md](../debugging/flaky-tests.md) for timing causes
+- [Clock Control](../advanced/clock-control.md)
+- [Synchronization & Waiting](../core/synchronization.md)
+- [Visual Regression Testing](visual-regression.md)
+- [Runtime Modes](../core/runtime-modes.md)
+- [Debugging and Managing Flaky Tests](../debugging/flaky-tests.md)
 
 ## Sources
 

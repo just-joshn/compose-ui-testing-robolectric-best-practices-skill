@@ -96,10 +96,10 @@ class AddContactActivityTest {
 
 ## Related References
 
-- [test-suite-structure.md](../core/test-suite-structure.md) - rules and `setContent`
-- [component-testing.md](component-testing.md) - testing composables in isolation
-- [coroutines.md](coroutines.md) - coroutine setup
-- [device-configuration.md](../advanced/device-configuration.md) - device configuration overrides
+- [Test Suite Structure](../core/test-suite-structure.md)
+- [Component Testing](component-testing.md)
+- [Coroutines in Compose Tests](coroutines.md)
+- [Device Configuration](../advanced/device-configuration.md)
 
 ## Sources
 

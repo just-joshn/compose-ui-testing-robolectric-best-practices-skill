@@ -71,11 +71,11 @@ android {
 
 ## Related References
 
-- **Gradle and Robolectric setup**: See [configuration.md](../core/configuration.md)
-- **Shadows and mocks**: See [test-doubles.md](test-doubles.md)
-- **Screenshot testing**: See [visual-regression.md](../testing-patterns/visual-regression.md)
-- **Accessibility**: See [accessibility.md](../testing-patterns/accessibility.md)
-- **CI**: See [ci-cd.md](../infrastructure-ci-cd/ci-cd.md)
+- [Configuration](../core/configuration.md)
+- [Test Doubles: Shadows and Mocks](test-doubles.md)
+- [Visual Regression Testing](../testing-patterns/visual-regression.md)
+- [Accessibility Testing](../testing-patterns/accessibility.md)
+- [CI/CD Integration](../infrastructure-ci-cd/ci-cd.md)
 
 ## Sources
 

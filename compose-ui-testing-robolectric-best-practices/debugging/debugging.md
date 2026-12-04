@@ -324,11 +324,11 @@ Robolectric provides enough fidelity to run most UI tests but some cases will st
 
 ## Related References
 
-- **Flaky tests**: See [flaky-tests.md](flaky-tests.md) for synchronization, coroutine, and thread causes
-- **Synchronization**: See [synchronization.md](../core/synchronization.md) for `waitForIdle`, `waitUntil*`, idling resources
-- **Selectors**: See [semantics-finders.md](../core/semantics-finders.md) for merged vs unmerged trees and finders
-- **Runtime modes**: See [runtime-modes.md](../core/runtime-modes.md) for `LooperMode` and `GraphicsMode`
-- **Visual testing**: See [visual-regression.md](../testing-patterns/visual-regression.md) for `GraphicsMode` and `captureToImage`
+- [Debugging and Managing Flaky Tests](flaky-tests.md)
+- [Synchronization & Waiting](../core/synchronization.md)
+- [Semantics & Finders](../core/semantics-finders.md)
+- [Runtime Modes](../core/runtime-modes.md)
+- [Visual Regression Testing](../testing-patterns/visual-regression.md)
 
 ## Sources
 

@@ -187,6 +187,7 @@ To begin using the modern UI Automator APIs, update your project's `build.gradle
 
 ```kotlin
 dependencies {
+  ...
   androidTestImplementation("androidx.test.uiautomator:uiautomator:2.4.0-alpha05")
 }
 ```
@@ -226,10 +227,10 @@ val lazyColumn: UiObject2 = device.findObject(By.res("myLazyColumn"))
 
 ## Related References
 
-- [test-suite-structure.md](../core/test-suite-structure.md) for rule choice and `ComponentActivity`
-- [synchronization.md](../core/synchronization.md) for idling, `waitUntil`, and main-thread sync
-- [semantics-finders.md](../core/semantics-finders.md) for matchers and `testTag`
-- [runtime-modes.md](../core/runtime-modes.md) for the Looper mode
+- [Test Suite Structure](../core/test-suite-structure.md)
+- [Synchronization & Waiting](../core/synchronization.md)
+- [Semantics & Finders](../core/semantics-finders.md)
+- [Runtime Modes](../core/runtime-modes.md)
 
 ## Sources
 

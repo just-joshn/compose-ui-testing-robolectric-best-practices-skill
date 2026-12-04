@@ -357,10 +357,10 @@ composeTestRule.onNode(isToggleable()).performClick().assertIsOn()
 
 ## Related References
 
-- **Finding nodes**: See [semantics-finders.md](semantics-finders.md)
-- **Waiting and clock**: See [synchronization.md](synchronization.md)
-- **Clock control for scroll and animation**: See [clock-control.md](../advanced/clock-control.md)
-- **Focus and accessibility tests**: See [accessibility.md](../testing-patterns/accessibility.md)
+- [Semantics & Finders](semantics-finders.md)
+- [Synchronization & Waiting](synchronization.md)
+- [Clock Control](../advanced/clock-control.md)
+- [Accessibility Testing](../testing-patterns/accessibility.md)
 
 ## Sources
 

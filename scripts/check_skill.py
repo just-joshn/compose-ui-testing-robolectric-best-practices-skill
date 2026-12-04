@@ -3,21 +3,19 @@
 import re
 import sys
 
-from official import ROOT, SKILL, LEDGER, is_allowed
+from official import FENCE, H2, ROOT, SKILL, LEDGER, is_allowed
 
-REQUIRED = ["Table of Contents", "Related References", "Sources"]
 UNVERIFIED_SECTION_LINE = {
     "Table of Contents": re.compile(r"\d+\. \[[^\]]+\]\(#[\w-]+\)"),
-    "Related References": re.compile(r"- .*\]\((?!https?:)[^)\s]+\.md(?:#[\w-]+)?\).*"),
+    "Related References": re.compile(r"- \[[^\]]+\]\((?!https?:)[^)\s]+\.md(?:#[\w-]+)?\)"),
     "Sources": re.compile(r"- https?://\S+"),
 }
 SKILL_REQUIRED = ["Activity-Based Reference Guide", "Quick Decision Tree",
                   "Official Documentation", "Test Validation Loop"]
 
-LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+LINK = re.compile(r"\[([^\]]*)\]\(([^)\s]+)\)")
 URL = re.compile(r"https?://[^\s)>`\"']+")
 REFERENCE_PATH = re.compile(r"[\w-]+/[\w-]+\.md")
-FENCE = re.compile(r"^(```|~~~).*?^\1", re.M | re.S)
 
 
 def slug(heading):
@@ -26,19 +24,49 @@ def slug(heading):
     return s.replace(" ", "-")
 
 
-def section_lines(text, heading):
-    match = re.search(rf"^## {heading}\n(.*?)(?=^## |\Z)", text, re.M | re.S)
-    return [line for line in match.group(1).splitlines() if line.strip()] if match else []
-
-
-def is_claim(line):
-    rest = re.sub(r"`[^`\n]*`", "", LINK.sub("", line))
-    return len(rest) > 90 or bool(re.search(r"[.!?]", rest))
+def reference_sections(text):
+    parts = H2.split(FENCE.sub("<code block>", text))
+    sections = {}
+    for heading, body in zip(parts[1::2], parts[2::2]):
+        sections.setdefault(heading.strip(), []).append(
+            [line for line in body.splitlines() if line.strip()]
+        )
+    return sections
 
 
 def anchors(path):
     text = FENCE.sub("", path.read_text())
-    return {slug(m.group(1)) for m in re.finditer(r"^#{1,6} (.+)$", text, re.M)}
+    return {slug(title): title for title in re.findall(r"^#{1,6} (.+)$", text, re.M)}
+
+
+def section_errors(md, text):
+    sections = reference_sections(text)
+    for section, shape in UNVERIFIED_SECTION_LINE.items():
+        bodies = sections.get(section, [])
+        if not bodies:
+            yield f"missing '## {section}'"
+            continue
+        if len(bodies) > 1:
+            yield f"duplicate '## {section}'"
+        for body in bodies:
+            if not body:
+                yield f"empty '## {section}'"
+            for line in body:
+                if not shape.fullmatch(line):
+                    yield f"'## {section}' may only hold links, not: {line[:80]}"
+                    continue
+                if section == "Sources":
+                    continue
+                label, target = LINK.search(line).groups()
+                file_part, _, fragment = target.partition("#")
+                dest = (md.parent / file_part).resolve() if file_part else md
+                if not dest.is_relative_to(SKILL) or not dest.is_file():
+                    yield f"'## {section}' must link to a skill reference: {target}"
+                    continue
+                headings = anchors(dest)
+                title = headings.get(fragment) if fragment else next(iter(headings.values()), None)
+                if not title or label.casefold() != title.casefold():
+                    yield f"'## {section}' link label must match its heading: {line[:80]}"
 
 
 def main():
@@ -60,7 +88,7 @@ def main():
     if headings != SKILL_REQUIRED:
         errors.append("SKILL.md: activity guide, decision tree, sources, or validation loop missing or out of order")
     activity_guide, _, decision_tree = skill_text.partition("## Quick Decision Tree")
-    routes = {target.partition("#")[0] for target in LINK.findall(activity_guide)}
+    routes = {target.partition("#")[0] for _, target in LINK.findall(activity_guide)}
     tree_paths = set(REFERENCE_PATH.findall(decision_tree.split("## ", 1)[0]))
     if not tree_paths:
         errors.append("SKILL.md: quick decision tree has no reference paths")
@@ -80,18 +108,10 @@ def main():
         text = md.read_text()
         prose = FENCE.sub("", text)
         if md in references:
-            for section in REQUIRED:
-                if not re.search(rf"^## {section}$", prose, re.M):
-                    errors.append(f"{rel}: missing '## {section}'")
-            if not section_lines(text, "Sources"):
-                errors.append(f"{rel}: Sources section lists no URLs")
-            for section, shape in UNVERIFIED_SECTION_LINE.items():
-                for line in section_lines(text, section):
-                    if not shape.fullmatch(line) or (section == "Related References" and is_claim(line)):
-                        errors.append(f"{rel}: '## {section}' may only hold links, not: {line[:80]}")
+            errors.extend(f"{rel}: {error}" for error in section_errors(md, text))
             if md.relative_to(SKILL).as_posix() not in routes:
                 errors.append(f"{rel}: not linked from the activity guide")
-        for target in LINK.findall(prose):
+        for _, target in LINK.findall(prose):
             if target.startswith(("http://", "https://")):
                 continue
             file_part, _, frag = target.partition("#")

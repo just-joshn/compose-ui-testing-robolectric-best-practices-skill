@@ -317,10 +317,10 @@ To access merged Android resources, assets, manifests, and `R` classes, such as 
 
 ## Related References
 
-- **Test anatomy and rules**: See [test-suite-structure.md](test-suite-structure.md)
-- **Runtime modes**: See [runtime-modes.md](runtime-modes.md)
-- **Screen sizes and locales**: See [device-configuration.md](../advanced/device-configuration.md)
-- **CI downloads and JDK**: See [ci-cd.md](../infrastructure-ci-cd/ci-cd.md)
+- [Test Suite Structure](test-suite-structure.md)
+- [Runtime Modes](runtime-modes.md)
+- [Device Configuration](../advanced/device-configuration.md)
+- [CI/CD Integration](../infrastructure-ci-cd/ci-cd.md)
 
 ## Sources
 

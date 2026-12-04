@@ -19,39 +19,11 @@
       ]
     },
     {
-      "text": "class MyComposeTest {\n\n    @get:Rule val composeTestRule = createComposeRule()\n    // use createAndroidComposeRule<YourActivity>() if you need access to\n    // an activity\n\n    @Test\n    fun myTest() {\n        // Start the app.\n        composeTestRule.setContent {\n            MyAppTheme {\n                MainScreen(uiState = fakeUiState, /*...*/)\n            }\n        }\n\n        composeTestRule.onNodeWithText(\"Continue\").performClick()\n\n        composeTestRule.onNodeWithText(\"Welcome\").assertIsDisplayed()\n    }\n}",
+      "text": "class MyComposeTest {\n\n    @get:Rule val composeTestRule = createComposeRule()\n    // use createAndroidComposeRule<YourActivity>() if you need access to\n    // an activity\n\n    @Test\n    fun myTest() {\n        // Start the app\n        composeTestRule.setContent {\n            MyAppTheme {\n                MainScreen(uiState = fakeUiState, /*...*/)\n            }\n        }\n\n        composeTestRule.onNodeWithText(\"Continue\").performClick()\n\n        composeTestRule.onNodeWithText(\"Welcome\").assertIsDisplayed()\n    }\n}",
       "quotes": [
         {
           "url": "https://developer.android.com/develop/ui/compose/testing",
-          "quote": "class MyComposeTest {"
-        },
-        {
-          "url": "https://developer.android.com/develop/ui/compose/testing",
-          "quote": "@get:Rule val composeTestRule = createComposeRule()"
-        },
-        {
-          "url": "https://developer.android.com/develop/ui/compose/testing",
-          "quote": "// use createAndroidComposeRule<YourActivity>() if you need access to"
-        },
-        {
-          "url": "https://developer.android.com/develop/ui/compose/testing/common-patterns",
-          "quote": "// Start the app."
-        },
-        {
-          "url": "https://developer.android.com/develop/ui/compose/testing",
-          "quote": "composeTestRule.setContent {"
-        },
-        {
-          "url": "https://developer.android.com/develop/ui/compose/testing",
-          "quote": "MainScreen(uiState = fakeUiState, /*...*/)"
-        },
-        {
-          "url": "https://developer.android.com/develop/ui/compose/testing",
-          "quote": "composeTestRule.onNodeWithText(\"Continue\").performClick()"
-        },
-        {
-          "url": "https://developer.android.com/develop/ui/compose/testing",
-          "quote": "composeTestRule.onNodeWithText(\"Welcome\").assertIsDisplayed()"
+          "quote": "class MyComposeTest { @get:Rule val composeTestRule = createComposeRule() // use createAndroidComposeRule<YourActivity>() if you need access to // an activity @Test fun myTest() { // Start the app composeTestRule.setContent { MyAppTheme { MainScreen(uiState = fakeUiState, /*...*/) } } composeTestRule.onNodeWithText(\"Continue\").performClick() composeTestRule.onNodeWithText(\"Welcome\").assertIsDisplayed() } }"
         }
       ]
     },
@@ -105,53 +77,20 @@
       ]
     },
     {
-      "text": "class MyComposeTest {\n\n    @get:Rule\n    val composeTestRule = createAndroidComposeRule<ComponentActivity>()\n\n    @Test\n    fun myTest() {\n        // Start the app\n        composeTestRule.setContent {\n            MyAppTheme {\n                MainScreen(uiState = exampleUiState, /*...*/)\n            }\n        }\n        val continueLabel = composeTestRule.activity.getString(R.string.next)\n        composeTestRule.onNodeWithText(continueLabel).performClick()\n    }\n}",
+      "text": "class MyComposeTest {\n\n    @get:Rule\n    val composeTestRule = createAndroidComposeRule<ComponentActivity>()\n\n    @Test\n    fun myTest() {\n        // Start the app.\n        composeTestRule.setContent {\n            MyAppTheme {\n                MainScreen(uiState = exampleUiState, /*...*/)\n            }\n        }\n        val continueLabel = composeTestRule.activity.getString(R.string.next)\n        composeTestRule.onNodeWithText(continueLabel).performClick()\n    }\n}",
       "quotes": [
         {
           "url": "https://developer.android.com/develop/ui/compose/testing/common-patterns",
-          "quote": "class MyComposeTest {"
-        },
-        {
-          "url": "https://developer.android.com/develop/ui/compose/testing/common-patterns",
-          "quote": "val composeTestRule = createAndroidComposeRule<ComponentActivity>()"
-        },
-        {
-          "url": "https://developer.android.com/develop/ui/compose/testing/common-patterns",
-          "quote": "// Start the app"
-        },
-        {
-          "url": "https://developer.android.com/develop/ui/compose/testing/common-patterns",
-          "quote": "composeTestRule.setContent {"
-        },
-        {
-          "url": "https://developer.android.com/develop/ui/compose/testing/common-patterns",
-          "quote": "MainScreen(uiState = exampleUiState, /*...*/)"
-        },
-        {
-          "url": "https://developer.android.com/develop/ui/compose/testing/common-patterns",
-          "quote": "val continueLabel = composeTestRule.activity.getString(R.string.next)"
-        },
-        {
-          "url": "https://developer.android.com/develop/ui/compose/testing/common-patterns",
-          "quote": "composeTestRule.onNodeWithText(continueLabel).performClick()"
+          "quote": "class MyComposeTest { @get:Rule val composeTestRule = createAndroidComposeRule<ComponentActivity>() @Test fun myTest() { // Start the app. composeTestRule.setContent { MyAppTheme { MainScreen(uiState = exampleUiState, /*...*/) } } val continueLabel = composeTestRule.activity.getString(R.string.next) composeTestRule.onNodeWithText(continueLabel).performClick() } }"
         }
       ]
     },
     {
-      "text": "`ComponentActivity` needs to be added to your app's `AndroidManifest.xml` file. Enable that by adding this dependency to your module:",
+      "text": "`ComponentActivity` needs to be added to your app's `AndroidManifest.xml` file.",
       "quotes": [
         {
           "url": "https://developer.android.com/develop/ui/compose/testing/common-patterns",
-          "quote": "Note that ComponentActivity needs to be added to your app's AndroidManifest.xml file. Enable that by adding this dependency to your module:"
-        }
-      ]
-    },
-    {
-      "text": "debugImplementation(\"androidx.compose.ui:ui-test-manifest:$compose_version\")",
-      "quotes": [
-        {
-          "url": "https://developer.android.com/develop/ui/compose/testing/common-patterns",
-          "quote": "debugImplementation(\"androidx.compose.ui:ui-test-manifest:$compose_version\")"
+          "quote": "ComponentActivity needs to be added to your app's AndroidManifest.xml file."
         }
       ]
     },

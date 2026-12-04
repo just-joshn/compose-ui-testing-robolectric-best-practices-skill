@@ -113,7 +113,7 @@ Consult these references based on what you're doing. Read the references for the
 | --- | --- |
 | **Setting up Robolectric and Compose test dependencies** | [Configuration](core/configuration.md), [test suite structure](core/test-suite-structure.md) |
 | **Configuring SDKs, test resources, or the JDK** | [Configuration](core/configuration.md), [CI/CD](infrastructure-ci-cd/ci-cd.md) |
-| **Configuring an experimental AGP test suite** | [Configuration](core/configuration.md#experimental-agp-unit-test-suites) |
+| **Configuring an experimental AGP test suite** | [Configuration](core/configuration.md#experimental-agp-unit-test-suites), [running the suite](infrastructure-ci-cd/test-execution.md#run-experimental-agp-unit-test-suites) |
 | **Setting up CI, mirrors, or offline SDK dependencies** | [CI/CD](infrastructure-ci-cd/ci-cd.md) |
 | **Filtering tests by variant, class, or method** | [Running tests](infrastructure-ci-cd/test-execution.md) |
 | **Grouping, skipping, or running tests across SDKs** | [JUnit 4 categories and annotations](infrastructure-ci-cd/test-execution.md#group-and-skip-tests), [Robolectric SDK configuration](core/configuration.md#sdk-level), [`robolectric.enabledSdks`](infrastructure-ci-cd/ci-cd.md#system-properties) |
@@ -187,7 +187,7 @@ Use official documentation for API and setup guidance. If you cannot substantiat
 
 After writing or modifying tests:
 
-1. **Run tests**: For a Gradle Robolectric project, use `./gradlew testVariantNameUnitTest` with the actual module and variant. Use the project's device test task when the scenario requires a device. See [running tests](infrastructure-ci-cd/test-execution.md) to filter by class or method.
+1. **Run tests**: Use the project's actual module and variant. For traditional Robolectric tests, run `./gradlew testVariantNameUnitTest`. For an [experimental AGP unit test suite](infrastructure-ci-cd/test-execution.md#run-experimental-agp-unit-test-suites), run its generated `test{Variant}{SuiteName}{Target}TestSuite` task. Use the project's device test task when the scenario requires a device. See [running tests](infrastructure-ci-cd/test-execution.md) to filter by class or method.
 2. **If tests fail**:
    - Review the failure output and [test reports](infrastructure-ci-cd/test-execution.md#test-reports). Inspect the [semantics tree and diagnostics](debugging/debugging.md) when applicable.
    - Fix the cause in the test, implementation, or test configuration.

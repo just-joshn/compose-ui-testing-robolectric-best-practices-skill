@@ -176,10 +176,10 @@ This doesn't mean you should *only* create unit UI tests. UI tests scoping large
 
 ## Related References
 
-- **Dependencies and `@Config`**: See [configuration.md](configuration.md)
-- **Finding nodes**: See [semantics-finders.md](semantics-finders.md)
-- **Waiting and the test clock**: See [synchronization.md](synchronization.md)
-- **Robolectric runtime modes**: See [runtime-modes.md](runtime-modes.md)
+- [Configuration](configuration.md)
+- [Semantics & Finders](semantics-finders.md)
+- [Synchronization & Waiting](synchronization.md)
+- [Runtime Modes](runtime-modes.md)
 
 ## Sources
 

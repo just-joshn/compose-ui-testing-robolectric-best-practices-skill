@@ -228,9 +228,9 @@ fun button_resolvesStubChildAndDispatchesAction() = runComposeUiTest {
 
 ## Related References
 
-- [Component testing](../testing-patterns/component-testing.md)
-- [Robolectric configuration](../core/configuration.md)
-- [Test doubles](../architecture/test-doubles.md)
+- [Component Testing](../testing-patterns/component-testing.md)
+- [Configuration](../core/configuration.md)
+- [Test Doubles: Shadows and Mocks](../architecture/test-doubles.md)
 
 ## Sources
 

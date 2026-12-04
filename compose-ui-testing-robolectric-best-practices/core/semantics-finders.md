@@ -112,8 +112,17 @@ composeTestRule.onNode(hasParent(hasText("Button")))
 
 ```kotlin
 SemanticsMatcher(description: String, matcher: (SemanticsNode) -> Boolean)
+```
+
+```kotlin
 infix fun and(other: SemanticsMatcher): SemanticsMatcher
+```
+
+```kotlin
 operator fun not(): SemanticsMatcher
+```
+
+```kotlin
 infix fun or(other: SemanticsMatcher): SemanticsMatcher
 ```
 
@@ -294,9 +303,9 @@ composeTestRule
 
 ## Related References
 
-- **Assertions and actions**: See [assertions-actions.md](assertions-actions.md)
-- **Debugging the tree**: See [debugging.md](../debugging/debugging.md)
-- **Compose inside Views**: See [interoperability.md](../advanced/interoperability.md)
+- [Assertions & Actions](assertions-actions.md)
+- [Debugging & Troubleshooting](../debugging/debugging.md)
+- [Views, Espresso & UiAutomator Interoperability](../advanced/interoperability.md)
 
 ## Sources
 

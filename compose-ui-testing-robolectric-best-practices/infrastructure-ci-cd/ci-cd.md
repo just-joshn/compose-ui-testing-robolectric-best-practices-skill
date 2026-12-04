@@ -143,9 +143,9 @@ When using `DateTimeFormatter.ofPattern(String)` to create a formatter displayin
 
 ## Related References
 
-- **Gradle and Robolectric setup**: See [configuration.md](../core/configuration.md)
-- **Running tests and reading reports**: See [test-execution.md](test-execution.md)
-- **Choosing test types**: See [test-architecture.md](../architecture/test-architecture.md)
+- [Configuration](../core/configuration.md)
+- [Running and Reporting Tests](test-execution.md)
+- [Choosing Test Types: Robolectric or Device](../architecture/test-architecture.md)
 
 ## Sources
 

@@ -321,23 +321,38 @@
       ]
     },
     {
-      "text": "SemanticsMatcher(description: String, matcher: (SemanticsNode) -> Boolean)\ninfix fun and(other: SemanticsMatcher): SemanticsMatcher\noperator fun not(): SemanticsMatcher\ninfix fun or(other: SemanticsMatcher): SemanticsMatcher",
+      "text": "SemanticsMatcher(description: String, matcher: (SemanticsNode) -> Boolean)",
       "quotes": [
         {
           "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsMatcher",
           "quote": "SemanticsMatcher(description: String, matcher: (SemanticsNode) -> Boolean)"
-        },
+        }
+      ]
+    },
+    {
+      "text": "infix fun and(other: SemanticsMatcher): SemanticsMatcher",
+      "quotes": [
         {
           "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsMatcher",
           "quote": "infix fun and(other: SemanticsMatcher): SemanticsMatcher"
-        },
-        {
-          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsMatcher",
-          "quote": "infix fun or(other: SemanticsMatcher): SemanticsMatcher"
-        },
+        }
+      ]
+    },
+    {
+      "text": "operator fun not(): SemanticsMatcher",
+      "quotes": [
         {
           "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsMatcher",
           "quote": "operator fun not(): SemanticsMatcher"
+        }
+      ]
+    },
+    {
+      "text": "infix fun or(other: SemanticsMatcher): SemanticsMatcher",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsMatcher",
+          "quote": "infix fun or(other: SemanticsMatcher): SemanticsMatcher"
         }
       ]
     },

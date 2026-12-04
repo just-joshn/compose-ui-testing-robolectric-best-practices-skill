@@ -37,6 +37,42 @@
       ]
     },
     {
+      "text": "Run your suite from the command line with the generated `test{Variant}{SuiteName}{Target}TestSuite` task:",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/studio/preview/unit-test-suites",
+          "quote": "Run your suite from the command line with the generated test{Variant}{SuiteName}{Target}TestSuite task:"
+        }
+      ]
+    },
+    {
+      "text": "./gradlew :app:testDebugUnitSuiteDefaultTestSuite",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/studio/preview/unit-test-suites",
+          "quote": "./gradlew :app:testDebugUnitSuiteDefaultTestSuite"
+        }
+      ]
+    },
+    {
+      "text": "To run a single test class or method, pass Gradle's `--tests` option:",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/studio/preview/unit-test-suites",
+          "quote": "To run a single test class or method, pass Gradle's --tests option:"
+        }
+      ]
+    },
+    {
+      "text": "./gradlew :app:testDebugUnitSuiteDefaultTestSuite \\\n    --tests \"com.example.myapp.CalculatorSuiteTest.addition_isCorrect\"",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/studio/preview/unit-test-suites",
+          "quote": "./gradlew :app:testDebugUnitSuiteDefaultTestSuite \\ --tests \"com.example.myapp.CalculatorSuiteTest.addition_isCorrect\""
+        }
+      ]
+    },
+    {
       "text": "When running local unit tests, Gradle lets you target specific tests using the `--tests` flag.",
       "quotes": [
         {

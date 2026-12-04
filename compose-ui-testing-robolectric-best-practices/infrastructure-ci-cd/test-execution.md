@@ -3,14 +3,15 @@
 ## Table of Contents
 
 1. [Run local tests](#run-local-tests)
-2. [Select tests](#select-tests)
-3. [Group and skip tests](#group-and-skip-tests)
-4. [Force tests to run](#force-tests-to-run)
-5. [Test reports](#test-reports)
-6. [Parallel execution](#parallel-execution)
-7. [Code coverage](#code-coverage)
-8. [Related References](#related-references)
-9. [Sources](#sources)
+2. [Run experimental AGP unit test suites](#run-experimental-agp-unit-test-suites)
+3. [Select tests](#select-tests)
+4. [Group and skip tests](#group-and-skip-tests)
+5. [Force tests to run](#force-tests-to-run)
+6. [Test reports](#test-reports)
+7. [Parallel execution](#parallel-execution)
+8. [Code coverage](#code-coverage)
+9. [Related References](#related-references)
+10. [Sources](#sources)
 
 ## Run local tests
 
@@ -22,6 +23,21 @@ The `test` and `connectedAndroidTest` tasks run tests on each build variant in y
 
 ```bash
 ./gradlew testVariantNameUnitTest
+```
+
+## Run experimental AGP unit test suites
+
+Run your suite from the command line with the generated `test{Variant}{SuiteName}{Target}TestSuite` task:
+
+```bash
+./gradlew :app:testDebugUnitSuiteDefaultTestSuite
+```
+
+To run a single test class or method, pass Gradle's `--tests` option:
+
+```bash
+./gradlew :app:testDebugUnitSuiteDefaultTestSuite \
+    --tests "com.example.myapp.CalculatorSuiteTest.addition_isCorrect"
 ```
 
 ## Select tests
@@ -105,13 +121,14 @@ Coverage reports are not generated if any of the relevant tests fail.
 
 ## Related References
 
-- [CI/CD configuration](ci-cd.md)
-- [Debugging and failure artifacts](../debugging/debugging.md)
-- [Local and device test setup](../core/configuration.md)
+- [CI/CD Integration](ci-cd.md)
+- [Debugging & Troubleshooting](../debugging/debugging.md)
+- [Configuration](../core/configuration.md)
 
 ## Sources
 
 - https://developer.android.com/studio/test/command-line
+- https://developer.android.com/studio/preview/unit-test-suites#run-tests-and-inspect-reports
 - https://docs.gradle.org/current/userguide/java_testing.html
 - https://junit.org/junit4/javadoc/latest/org/junit/Ignore.html
 - https://developer.android.com/studio/test/coverage-report

@@ -34,8 +34,8 @@ Be sure to test all of your app's screens and experiences. Test on devices with 
 
 ## Related References
 
-- [Compose configuration overrides](../advanced/device-configuration.md)
-- [Espresso and UiAutomator interoperability](../advanced/interoperability.md)
+- [Device Configuration](../advanced/device-configuration.md)
+- [Views, Espresso & UiAutomator Interoperability](../advanced/interoperability.md)
 
 ## Sources
 

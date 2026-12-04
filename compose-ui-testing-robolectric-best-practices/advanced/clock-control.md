@@ -168,10 +168,10 @@ fun runWithoutImplicitWaitSample() = runComposeUiTest {
 
 ## Related References
 
-- **Idle and waiting**: See [synchronization.md](../core/synchronization.md)
-- **Animation test patterns**: See [animations.md](../testing-patterns/animations.md)
-- **Coroutines and queued work**: See [coroutines.md](../testing-patterns/coroutines.md)
-- **Runtime modes**: See [runtime-modes.md](../core/runtime-modes.md)
+- [Synchronization & Waiting](../core/synchronization.md)
+- [Testing Animations](../testing-patterns/animations.md)
+- [Coroutines in Compose Tests](../testing-patterns/coroutines.md)
+- [Runtime Modes](../core/runtime-modes.md)
 
 ## Sources
 

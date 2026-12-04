@@ -216,12 +216,12 @@ class FocusTest {
 
 ## Related References
 
-- **Debugging**: See [debugging.md](debugging.md) for printing the semantics tree and failure artifacts
-- **Synchronization**: See [synchronization.md](../core/synchronization.md) for `waitForIdle`, `waitUntil*`, idling resources
-- **Clock control**: See [clock-control.md](../advanced/clock-control.md) for `MainTestClock`
-- **Runtime modes**: See [runtime-modes.md](../core/runtime-modes.md) for `LooperMode.PAUSED`
-- **Coroutines**: See [coroutines.md](../testing-patterns/coroutines.md) for test dispatchers
-- **Test doubles**: See [test-doubles.md](../architecture/test-doubles.md) for shadows and mocks
+- [Debugging & Troubleshooting](debugging.md)
+- [Synchronization & Waiting](../core/synchronization.md)
+- [Clock Control](../advanced/clock-control.md)
+- [Runtime Modes](../core/runtime-modes.md)
+- [Coroutines in Compose Tests](../testing-patterns/coroutines.md)
+- [Test Doubles: Shadows and Mocks](../architecture/test-doubles.md)
 
 ## Sources
 

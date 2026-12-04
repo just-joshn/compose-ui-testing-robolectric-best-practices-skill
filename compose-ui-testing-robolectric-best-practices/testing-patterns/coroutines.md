@@ -153,9 +153,9 @@ runComposeUiTest(config = testConfig) {}
 
 ## Related References
 
-- **Synchronization**: See [synchronization.md](../core/synchronization.md)
-- **Clock control**: See [clock-control.md](../advanced/clock-control.md)
-- **Configuration**: See [configuration.md](../core/configuration.md)
+- [Synchronization & Waiting](../core/synchronization.md)
+- [Clock Control](../advanced/clock-control.md)
+- [Configuration](../core/configuration.md)
 
 ## Sources
 

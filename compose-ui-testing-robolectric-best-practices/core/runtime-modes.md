@@ -112,10 +112,10 @@ Deprecated. This annotation will be deleted in a forthcoming Robolectric release
 
 ## Related References
 
-- **Compose idling and the clock**: See [synchronization.md](synchronization.md)
-- **`@Config` and JDK**: See [configuration.md](configuration.md)
-- **Screenshots**: See [visual-regression.md](../testing-patterns/visual-regression.md)
-- **Animations**: See [clock-control.md](../advanced/clock-control.md)
+- [Synchronization & Waiting](synchronization.md)
+- [Configuration](configuration.md)
+- [Visual Regression Testing](../testing-patterns/visual-regression.md)
+- [Clock Control](../advanced/clock-control.md)
 
 ## Sources
 

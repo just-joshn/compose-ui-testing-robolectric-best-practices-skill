@@ -28,7 +28,7 @@ class MyComposeTest {
 
     @Test
     fun myTest() {
-        // Start the app.
+        // Start the app
         composeTestRule.setContent {
             MyAppTheme {
                 MainScreen(uiState = fakeUiState, /*...*/)
@@ -64,7 +64,7 @@ class MyComposeTest {
 
     @Test
     fun myTest() {
-        // Start the app
+        // Start the app.
         composeTestRule.setContent {
             MyAppTheme {
                 MainScreen(uiState = exampleUiState, /*...*/)
@@ -76,11 +76,7 @@ class MyComposeTest {
 }
 ```
 
-`ComponentActivity` needs to be added to your app's `AndroidManifest.xml` file. Enable that by adding this dependency to your module:
-
-```kotlin
-debugImplementation("androidx.compose.ui:ui-test-manifest:$compose_version")
-```
+`ComponentActivity` needs to be added to your app's `AndroidManifest.xml` file.
 
 ## Custom Semantics Properties
 
@@ -153,13 +149,13 @@ DON'T mock or spy on Android classes that will be acted on by other Android code
 
 ## Related References
 
-- **Dependencies**: See [configuration.md](../core/configuration.md#robolectric-compose-ui-test-dependencies) for the Robolectric `testImplementation` setup
-- **Setup**: See [test-suite-structure.md](../core/test-suite-structure.md) for rules and test anatomy
-- **Selectors**: See [semantics-finders.md](../core/semantics-finders.md) for finders and custom semantics keys
-- **Assertions**: See [assertions-actions.md](../core/assertions-actions.md) for assertions and actions
-- **State restoration**: See [state-restoration.md](state-restoration.md) for `StateRestorationTester`
-- **Accessibility**: See [accessibility.md](accessibility.md) for focus and accessibility checks
-- **Device configuration**: See [device-configuration.md](../advanced/device-configuration.md) for `DeviceConfigurationOverride`
+- [Robolectric Compose UI Test Dependencies](../core/configuration.md#robolectric-compose-ui-test-dependencies)
+- [Test Suite Structure](../core/test-suite-structure.md)
+- [Semantics & Finders](../core/semantics-finders.md)
+- [Assertions & Actions](../core/assertions-actions.md)
+- [State Restoration Testing](state-restoration.md)
+- [Accessibility Testing](accessibility.md)
+- [Device Configuration](../advanced/device-configuration.md)
 
 ## Sources
 

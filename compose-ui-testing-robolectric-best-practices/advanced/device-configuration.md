@@ -214,10 +214,10 @@ Robolectric allows display properties to be changed during a test using setters 
 
 ## Related References
 
-- [configuration.md](../core/configuration.md) for `@Config`
-- [state-restoration.md](../testing-patterns/state-restoration.md) for `StateRestorationTester`
-- [visual-regression.md](../testing-patterns/visual-regression.md) for screenshots on Robolectric
-- [runtime-modes.md](../core/runtime-modes.md) for Robolectric runtime modes
+- [Configuration](../core/configuration.md)
+- [State Restoration Testing](../testing-patterns/state-restoration.md)
+- [Visual Regression Testing](../testing-patterns/visual-regression.md)
+- [Runtime Modes](../core/runtime-modes.md)
 
 ## Sources
 

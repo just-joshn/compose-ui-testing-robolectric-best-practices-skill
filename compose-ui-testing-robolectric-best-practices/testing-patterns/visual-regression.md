@@ -105,10 +105,10 @@ Using custom Semantics properties to expose visual properties such as colors, fo
 
 ## Related References
 
-- [animations.md](animations.md) — driving the clock before a capture
-- [clock-control.md](../advanced/clock-control.md) — `autoAdvance` and `advanceTimeBy`
-- [runtime-modes.md](../core/runtime-modes.md) — `@GraphicsMode` and `@LooperMode`
-- [device-configuration.md](../advanced/device-configuration.md) — font scale, dark mode, window size
+- [Testing Animations](animations.md)
+- [Clock Control](../advanced/clock-control.md)
+- [Runtime Modes](../core/runtime-modes.md)
+- [Device Configuration](../advanced/device-configuration.md)
 
 ## Sources
 

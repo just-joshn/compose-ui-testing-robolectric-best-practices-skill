@@ -340,11 +340,11 @@
       ]
     },
     {
-      "text": "dependencies {\n  androidTestImplementation(\"androidx.test.uiautomator:uiautomator:2.4.0-alpha05\")\n}",
+      "text": "dependencies {\n  ...\n  androidTestImplementation(\"androidx.test.uiautomator:uiautomator:2.4.0-alpha05\")\n}",
       "quotes": [
         {
           "url": "https://developer.android.com/training/testing/other-components/ui-automator",
-          "quote": "androidTestImplementation(\"androidx.test.uiautomator:uiautomator:2.4.0-alpha05\")"
+          "quote": "dependencies { ... androidTestImplementation(\"androidx.test.uiautomator:uiautomator:2.4.0-alpha05\") }"
         }
       ]
     },

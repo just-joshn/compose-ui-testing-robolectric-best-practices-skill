@@ -8,6 +8,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SKILL = ROOT / "compose-ui-testing-robolectric-best-practices"
 LEDGER = ROOT / "verification"
 CACHE = ROOT / ".cache" / "sources"
+FENCE = re.compile(r"^(```|~~~).*?^\1", re.M | re.S)
+H2 = re.compile(r"^##[ \t]+(.+)$", re.M)
 _LINES = [l.strip() for l in (ROOT / "sources.txt").read_text().splitlines() if l.strip() and not l.startswith("#")]
 PREFIXES = [l.rstrip("/") for l in _LINES if not l.startswith("!")]
 EXCLUDED = [l[1:].rstrip("/") for l in _LINES if l.startswith("!")]
@@ -47,7 +49,7 @@ def normalize(text):
 def cited_urls():
     urls = set()
     for md in SKILL.rglob("*.md"):
-        prose = re.sub(r"(?ms)^(```|~~~).*?^\1", "", md.read_text())
+        prose = FENCE.sub("", md.read_text())
         prose = re.sub(r"`[^`\n]*`", "", prose)
         urls.update(re.findall(r"https?://[^\s)>`\"']+", prose))
     for led in LEDGER.rglob("*.json"):

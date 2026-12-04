@@ -195,8 +195,8 @@ If possible, mock dependent components that spawn threads, or use `MoreExecutors
 
 ## Related References
 
-- **Choosing test types**: See [test-architecture.md](test-architecture.md)
-- **Coroutine tests**: See [coroutines.md](../testing-patterns/coroutines.md)
+- [Choosing Test Types: Robolectric or Device](test-architecture.md)
+- [Coroutines in Compose Tests](../testing-patterns/coroutines.md)
 
 ## Sources
 

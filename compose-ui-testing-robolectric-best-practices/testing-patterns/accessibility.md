@@ -330,10 +330,10 @@ class FocusTest {
 
 ## Related References
 
-- **Selectors**: See [semantics-finders.md](../core/semantics-finders.md) for `contentDescription` finders and merged trees
-- **Component tests**: See [component-testing.md](component-testing.md) for isolating composables
-- **Debugging**: See [debugging.md](../debugging/debugging.md) for printing the semantics tree
-- **Device configuration**: See [device-configuration.md](../advanced/device-configuration.md) for font scale and other settings
+- [Semantics & Finders](../core/semantics-finders.md)
+- [Component Testing](component-testing.md)
+- [Debugging & Troubleshooting](../debugging/debugging.md)
+- [Device Configuration](../advanced/device-configuration.md)
 
 ## Sources
 

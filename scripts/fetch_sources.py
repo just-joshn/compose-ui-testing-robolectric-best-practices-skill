@@ -61,7 +61,7 @@ def main(argv):
             cache_file(url).write_text(fetch(url))
             if url.startswith("https://developer.android.com/"):
                 rendered_file(url).write_text(article_text(get(url)))
-        except Exception as exc:  # report every failed page, then exit non-zero
+        except Exception as exc:
             failed.append(f"{url}: {exc}")
     for line in failed:
         print(line)

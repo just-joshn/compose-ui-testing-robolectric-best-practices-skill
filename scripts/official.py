@@ -14,7 +14,7 @@ EXCLUDED = [l[1:].rstrip("/") for l in _LINES if l.startswith("!")]
 
 
 def canonical(url):
-    return url.split("#")[0].split("?")[0].rstrip("/.,;:").rstrip("/")
+    return url.split("#")[0].split("?")[0].rstrip("/.,;:")
 
 
 def is_allowed(url):
@@ -30,11 +30,6 @@ def cache_file(url):
 
 def rendered_file(url):
     return cache_file(url).with_suffix(".html.txt")
-
-
-def page_text(url):
-    path = cache_file(url)
-    return path.read_text() if path.exists() else None
 
 
 def page_texts(url):

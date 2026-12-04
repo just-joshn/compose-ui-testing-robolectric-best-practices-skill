@@ -12,7 +12,7 @@ import json
 import re
 import sys
 
-from official import LEDGER, SKILL, cache_file, canonical, is_allowed, normalize, page_texts
+from official import CACHE, LEDGER, SKILL, canonical, is_allowed, normalize, page_texts
 
 EXEMPT_SECTIONS = {"Table of Contents", "Related References", "Sources"}
 MIN_QUOTE = 15
@@ -167,7 +167,7 @@ def check_file(rel, corpus):
 def main(argv):
     files = argv or sorted(p.relative_to(SKILL).as_posix()
                            for p in SKILL.rglob("*.md") if p != SKILL / "SKILL.md")
-    corpus = "\n".join(p.read_text() for p in cache_file("x").parent.glob("*.txt"))  # includes rendered text
+    corpus = "\n".join(p.read_text() for p in CACHE.glob("*.txt"))
     problems = []
     for rel in files:
         problems += check_file(rel, corpus)

@@ -48,18 +48,30 @@ class Registry(http.server.BaseHTTPRequestHandler):
         status = registry["statuses"].pop(0) if registry["statuses"] else 200
         if status == 200 and not registry["exists"]:
             status = 404
-        hidden = {v for v, polls in registry["hidden"].items() if polls > 0}
-        versions = {v: {"dist": {"integrity": i}} for v, i in registry["versions"].items() if v not in hidden}
-        for version in hidden:
-            registry["hidden"][version] -= 1
-        latest = registry["previous_latest"] if registry["latest"] in hidden else registry["latest"]
+        escaped = NAME.replace("/", "%2f")
+        if self.path == f"/{escaped}":
+            snapshot = registry.get("packument")
+            hidden = {v for v, polls in registry["hidden"].items() if polls > 0}
+            versions = snapshot["versions"] if snapshot else {v: i for v, i in registry["versions"].items() if v not in hidden}
+            for version in hidden:
+                registry["hidden"][version] -= 1
+            latest = snapshot["latest"] if snapshot else (
+                registry["previous_latest"] if registry["latest"] in hidden else registry["latest"])
+            body = {"dist-tags": {"latest": latest} if latest else {},
+                    "versions": {v: {"dist": {"integrity": i}} for v, i in versions.items()}}
+        elif self.path == f"/-/package/{escaped}/dist-tags":
+            body = {"latest": registry["latest"]} if registry["latest"] else {}
+        else:
+            version = self.path.removeprefix(f"/{escaped}/")
+            assert self.path == f"/{escaped}/{version}", self.path
+            integrity = registry["versions"].get(version)
+            status = 404 if integrity is None else status
+            body = {"name": NAME, "version": version, "dist": {"integrity": integrity}}
         self.state_file.write_text(json.dumps(state))
-        assert self.path == "/" + NAME.replace("/", "%2f"), self.path
-        body = json.dumps({"dist-tags": {"latest": latest} if latest else {}, "versions": versions}).encode()
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
-        self.wfile.write(body if status == 200 else b"{}")
+        self.wfile.write(json.dumps(body).encode() if status == 200 else b"{}")
 
 
 @unittest.skipUnless(REAL_NPM, "npm is required to build a real archive")
@@ -237,6 +249,12 @@ class ReleaseTests(unittest.TestCase):
                              s["github"]["tags"].clear(), s.update(hidden_polls=1000)))
         self.fails("does not list", GITHUB_RUN_NUMBER="1")
         self.assertEqual(self.state()["github"]["tags"], {})
+
+    def test_publication_is_confirmed_while_the_full_package_metadata_is_stale(self):
+        self.edit(lambda s: s["registry"].update(packument={"latest": "1.0.1", "versions": {"1.0.1": OLD_INTEGRITY}}))
+        self.succeeds()
+        self.assertIn("v2.0.0", self.state()["github"]["releases"])
+        self.assertEqual(len(self.publishes()), 1)
 
     def test_transient_registry_and_github_errors_are_retried(self):
         self.edit(lambda s: (s["registry"].update(statuses=[503, 503]),

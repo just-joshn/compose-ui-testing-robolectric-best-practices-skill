@@ -44,6 +44,15 @@ class MyComposeTest {
 
 Compose provides a set of testing APIs to find elements, verify their attributes, and perform user actions.
 
+First, add the following dependencies to the build.gradle file of the module containing your UI tests:
+
+```groovy
+// Test rules and transitive dependencies:
+androidTestImplementation("androidx.compose.ui:ui-test-junit4:$compose_version")
+// Needed for createComposeRule(), but not for createAndroidComposeRule<YourActivity>():
+debugImplementation("androidx.compose.ui:ui-test-manifest:$compose_version")
+```
+
 This module includes a `ComposeTestRule` and an implementation for Android called `AndroidComposeTestRule`. Through this rule you can set Compose content or access the activity. You construct the rules using factory functions, either `createComposeRule` or, if you need access to an activity, `createAndroidComposeRule`.
 
 ## Rule and Test Functions (v2)
@@ -178,7 +187,7 @@ class SandwichTest
 
 - You can run behavior tests on Robolectric as the fidelity needed for it is more than enough. For example, when a Compose test verifies that the UI has changed after clicking a button.
 
-- Robolectric provides enough fidelity to run most UI tests but some cases will still require device tests, for example those related to system UI like edge-to-edge or picture-in-picture, or when relying on unsupported features, like `WebView`.
+- In summary, Robolectric provides enough fidelity to run most UI tests but some cases will still require device tests, for example those related to system UI like edge-to-edge or picture-in-picture, or when relying on unsupported features, like `WebView`.
 
 - Most UI tests don't interact with the framework and you can run them on Robolectric.
 

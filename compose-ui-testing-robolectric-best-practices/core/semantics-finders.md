@@ -73,7 +73,10 @@ composeTestRule
 
 Finds a semantics node identified by the given tag.
 
-Looks for an exact match only.
+| Parameters |
+| --- |
+| testTag: String | The tag to search for. Looks for an exact match only. |
+| useUnmergedTree: Boolean = false | If true, searches the unmerged semantics tree instead of the merged semantics tree. |
 
 #### `onRoot`
 
@@ -97,7 +100,7 @@ Returns the first node in this collection.
 
 Returns the last node in this collection.
 
-#### `get(index)`
+#### `get`
 
 Retrieve node at the given index of this collection.
 
@@ -127,11 +130,11 @@ Returns whether the node's text contains the given text.
 
 Note that in merged semantics tree there can be a list of text items that got merged from the child nodes.
 
-Value to match as one of the items in the list of text values.
-
-Whether to use substring matching.
-
-Whether case should be ignored.
+| Parameters |
+| --- |
+| text: String | Value to match as one of the items in the list of text values. |
+| substring: Boolean = false | Whether to use substring matching. |
+| ignoreCase: Boolean = false | Whether case should be ignored. |
 
 #### `hasTextExactly`
 
@@ -327,7 +330,11 @@ You should only use custom Semantics properties when it's hard to match a specif
 
 UI Automator lets you test an app from outside of the app's process.
 
-By default, composables are accessible from UiAutomator only by their convenient descriptors (displayed text, content description, etc.). If you want to access any composable that uses `Modifier.testTag`, you need to enable the semantic property `testTagsAsResourceId` for the particular composable's subtree.
+### `testTagsAsResourceId`
+
+By default, composables are accessible from UiAutomator only by their convenient descriptors (displayed text, content description, etc.). If you want to access any composable that uses `Modifier.testTag`, you need to enable the semantic property `testTagsAsResourceId` for the particular composable's subtree. Enabling this behavior is useful for composables that don't have any other unique handle, such as scrollable composables (for example, `LazyColumn`).
+
+This feature is available in Jetpack Compose version 1.2.0-alpha08 and higher.
 
 Enable the semantic property only once high in your composables hierarchy to ensure all nested composables with `Modifier.testTag` are accessible from UiAutomator.
 
@@ -347,11 +354,11 @@ Scaffold(
 }
 ```
 
-This feature is available in Jetpack Compose version 1.2.0-alpha08 and higher.
-
 Any composable with the `Modifier.testTag(tag)` can be accessible with the use of `By.res(resourceName)` using the same `tag` as the `resourceName`.
 
 ## Scope Compose Searches to Views
+
+### `onRootWithViewInteraction`
 
 The `onRootWithViewInteraction` API is included in `androidx.compose.ui:ui-test-junit4:1.12.0-alpha01+` and `androidx.compose.ui:ui-test:1.12.0-alpha01+`. This API is experimental and subject to change.
 
@@ -375,10 +382,6 @@ composeTestRule
 ## Anti-Patterns to Avoid
 
 - Using custom Semantics properties to expose visual properties such as colors, font size or rounded corner radius is not recommended, as it can pollute production code and wrong implementations can lead to bugs that are hard to find.
-
-Use this only if this node has exactly one child.
-
-Use this only if this node has exactly one sibling.
 
 - Caution: Make sure you don't use `By.res(resourcePackage, resourceId)` as this formats the argument as `$resourcePackage:id/$resourceId`, which is different from `Modifier.testTag`.
 

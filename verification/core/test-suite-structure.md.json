@@ -9,6 +9,14 @@
       "url": "https://developer.android.com/develop/ui/compose/testing"
     },
     {
+      "text": "First, add the following dependencies to the build.gradle file of the module containing your UI tests:",
+      "url": "https://developer.android.com/develop/ui/compose/testing"
+    },
+    {
+      "text": "// Test rules and transitive dependencies:\nandroidTestImplementation(\"androidx.compose.ui:ui-test-junit4:$compose_version\")\n// Needed for createComposeRule(), but not for createAndroidComposeRule<YourActivity>():\ndebugImplementation(\"androidx.compose.ui:ui-test-manifest:$compose_version\")",
+      "url": "https://developer.android.com/develop/ui/compose/testing"
+    },
+    {
       "text": "This module includes a `ComposeTestRule` and an implementation for Android called `AndroidComposeTestRule`. Through this rule you can set Compose content or access the activity. You construct the rules using factory functions, either `createComposeRule` or, if you need access to an activity, `createAndroidComposeRule`.",
       "url": "https://developer.android.com/develop/ui/compose/testing"
     },
@@ -121,7 +129,7 @@
       "url": "https://developer.android.com/training/testing/local-tests/robolectric"
     },
     {
-      "text": "- Robolectric provides enough fidelity to run most UI tests but some cases will still require device tests, for example those related to system UI like edge-to-edge or picture-in-picture, or when relying on unsupported features, like `WebView`.",
+      "text": "- In summary, Robolectric provides enough fidelity to run most UI tests but some cases will still require device tests, for example those related to system UI like edge-to-edge or picture-in-picture, or when relying on unsupported features, like `WebView`.",
       "url": "https://developer.android.com/training/testing/local-tests/robolectric"
     },
     {

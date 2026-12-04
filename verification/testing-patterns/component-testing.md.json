@@ -1,6 +1,14 @@
 {
   "units": [
     {
+      "text": "First, add the following dependencies to the build.gradle file of the module containing your UI tests:",
+      "url": "https://developer.android.com/develop/ui/compose/testing"
+    },
+    {
+      "text": "// Test rules and transitive dependencies:\nandroidTestImplementation(\"androidx.compose.ui:ui-test-junit4:$compose_version\")\n// Needed for createComposeRule(), but not for createAndroidComposeRule<YourActivity>():\ndebugImplementation(\"androidx.compose.ui:ui-test-manifest:$compose_version\")",
+      "url": "https://developer.android.com/develop/ui/compose/testing"
+    },
+    {
       "text": "This module includes a `ComposeTestRule` and an implementation for Android called `AndroidComposeTestRule`. Through this rule you can set Compose content or access the activity.",
       "url": "https://developer.android.com/develop/ui/compose/testing"
     },
@@ -37,8 +45,12 @@
       "url": "https://developer.android.com/develop/ui/compose/testing/common-patterns"
     },
     {
-      "text": "`ComponentActivity` needs to be added to your app's `AndroidManifest.xml` file.",
+      "text": "Note that `ComponentActivity` needs to be added to your app's `AndroidManifest.xml` file. Enable that by adding this dependency to your module:",
       "url": "https://developer.android.com/develop/ui/compose/testing/common-patterns"
+    },
+    {
+      "text": "debugImplementation(\"androidx.compose.ui:ui-test-manifest:$compose_version\")",
+      "url": "https://developer.android.com/develop/ui/compose/testing"
     },
     {
       "text": "You can create custom semantics properties to expose information to tests. To do this, define a new `SemanticsPropertyKey` and make it available using the `SemanticsPropertyReceiver`.",

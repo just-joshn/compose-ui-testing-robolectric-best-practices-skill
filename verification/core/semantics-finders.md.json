@@ -61,7 +61,7 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary"
     },
     {
-      "text": "Looks for an exact match only.",
+      "text": "| Parameters |\n| --- |\n| testTag: String | The tag to search for. Looks for an exact match only. |\n| useUnmergedTree: Boolean = false | If true, searches the unmerged semantics tree instead of the merged semantics tree. |",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary"
     },
     {
@@ -90,7 +90,7 @@
     },
     {
       "text": "Any subsequent operation on its result will expect exactly one element found (unless `SemanticsNodeInteraction.assertDoesNotExist` is used) and will throw `AssertionError` if none or more than one element is found.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
+      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteractionCollection"
     },
     {
       "text": "Hierarchical matchers let you go up or down the semantics tree and perform matching.",
@@ -113,16 +113,8 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary"
     },
     {
-      "text": "Value to match as one of the items in the list of text values.",
+      "text": "| Parameters |\n| --- |\n| text: String | Value to match as one of the items in the list of text values. |\n| substring: Boolean = false | Whether to use substring matching. |\n| ignoreCase: Boolean = false | Whether case should be ignored. |",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary"
-    },
-    {
-      "text": "Whether to use substring matching.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary"
-    },
-    {
-      "text": "Whether case should be ignored.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
       "text": "Returns whether the node's text contains exactly the given `textValues` and nothing else.",
@@ -313,7 +305,11 @@
       "url": "https://developer.android.com/training/testing/other-components/ui-automator"
     },
     {
-      "text": "By default, composables are accessible from UiAutomator only by their convenient descriptors (displayed text, content description, etc.). If you want to access any composable that uses `Modifier.testTag`, you need to enable the semantic property `testTagsAsResourceId` for the particular composable's subtree.",
+      "text": "By default, composables are accessible from UiAutomator only by their convenient descriptors (displayed text, content description, etc.). If you want to access any composable that uses `Modifier.testTag`, you need to enable the semantic property `testTagsAsResourceId` for the particular composable's subtree. Enabling this behavior is useful for composables that don't have any other unique handle, such as scrollable composables (for example, `LazyColumn`).",
+      "url": "https://developer.android.com/develop/ui/compose/testing/interoperability"
+    },
+    {
+      "text": "This feature is available in Jetpack Compose version 1.2.0-alpha08 and higher.",
       "url": "https://developer.android.com/develop/ui/compose/testing/interoperability"
     },
     {
@@ -322,10 +318,6 @@
     },
     {
       "text": "Scaffold(\n    // Enables for all composables in the hierarchy.\n    modifier = Modifier.semantics {\n        testTagsAsResourceId = true\n    }\n){\n    // Modifier.testTag is accessible from UiAutomator for composables nested here.\n    LazyColumn(\n        modifier = Modifier.testTag(\"myLazyColumn\")\n    ){\n        // Content\n    }\n}",
-      "url": "https://developer.android.com/develop/ui/compose/testing/interoperability"
-    },
-    {
-      "text": "This feature is available in Jetpack Compose version 1.2.0-alpha08 and higher.",
       "url": "https://developer.android.com/develop/ui/compose/testing/interoperability"
     },
     {
@@ -355,14 +347,6 @@
     {
       "text": "- Using custom Semantics properties to expose visual properties such as colors, font size or rounded corner radius is not recommended, as it can pollute production code and wrong implementations can lead to bugs that are hard to find.",
       "url": "https://developer.android.com/develop/ui/compose/testing/common-patterns"
-    },
-    {
-      "text": "Use this only if this node has exactly one child.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
-    },
-    {
-      "text": "Use this only if this node has exactly one sibling.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
       "text": "- Caution: Make sure you don't use `By.res(resourcePackage, resourceId)` as this formats the argument as `$resourcePackage:id/$resourceId`, which is different from `Modifier.testTag`.",

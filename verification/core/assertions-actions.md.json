@@ -21,6 +21,10 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
+      "text": "This will synchronize with the UI and fetch all the nodes again to ensure it has latest data. If you are using fetchSemanticsNode you don't need to call this. In fact you would just introduce additional overhead.",
+      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
+    },
+    {
       "text": "Asserts that no item was found or that the item is no longer in the hierarchy.",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
@@ -89,6 +93,10 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
+      "text": "val interaction = composeTestRule.onNodeWithTag(\"test\")\ncomposeTestRule.waitUntil { interaction.isDisplayed() }",
+      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
+    },
+    {
       "text": "Returns true if the matched node is not displayed on screen, including when the node is not composed, composed but not placed, or when none of its bounds are visible on screen after clipping is applied.",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
@@ -97,7 +105,7 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
-      "text": "val interaction = composeTestRule.onNodeWithTag(\"test\")\ncomposeTestRule.waitUntil { interaction.isDisplayed() }",
+      "text": "val interaction = composeTestRule.onNodeWithTag(\"test\")\ncomposeTestRule.waitUntil { interaction.isNotDisplayed() }",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
@@ -105,7 +113,15 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
-      "text": "Note that the order of the elements does not matter.",
+      "text": "By default, this searches in SemanticsProperties.Text and SemanticsProperties.EditableText. To also evaluate `SemanticsProperties.InputText` (which holds the raw user input of fields like passwords, bypassing visual transformations), set `includeInputText` to `true`.",
+      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
+    },
+    {
+      "text": "The Text property is represented as a list of strings. In the merged semantics tree (the default in Compose testing), this list often contains multiple text items merged from child nodes. This function evaluates the entire list.",
+      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
+    },
+    {
+      "text": "The assertion will only pass if the node's list contains all the provided values, and contains no additional items. Note that the order of the elements does not matter.",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
@@ -113,39 +129,23 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
+      "text": "This will also search in SemanticsProperties.EditableText and SemanticsProperties.InputText.",
+      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
+    },
+    {
+      "text": "The Text property is represented as a list of strings. In the merged semantics tree (the default in Compose testing), this list often contains multiple text items merged from child nodes. This function evaluates whether any individual item in that list matches the provided value.",
+      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
+    },
+    {
       "text": "By default, this requires an exact string match with at least one complete item in the list.",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
-      "text": "The `Text` property is represented as a list of strings.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
-    },
-    {
-      "text": "In the merged semantics tree (the default in Compose testing), this list often contains multiple text items merged from child nodes.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
-    },
-    {
-      "text": "This function evaluates the entire list.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
-    },
-    {
-      "text": "To also evaluate `SemanticsProperties.InputText` (which holds the raw user input of fields like passwords, bypassing visual transformations), set `includeInputText` to `true`.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
-    },
-    {
-      "text": "Value to match against the items in the list of text values.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
-    },
-    {
-      "text": "Whether this can be satisfied as a substring match of an item in the list of text. Defaults to `false`.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
-    },
-    {
-      "text": "Whether case should be ignored. Defaults to `false`.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
-    },
-    {
       "text": "composeTestRule.setContent {\n    // Explicitly merging descendants to demonstrate list semantics\n    Row(Modifier.semantics(mergeDescendants = true) { testTag = \"textRow\" }) {\n        Text(\"Hello\")\n        Text(\"World\")\n    }\n}\n\n// The merged text list is: [\"Hello\", \"World\"]\n\n// \"Hello\" is an exact match for one of the items in the list.\ncomposeTestRule.onNodeWithTag(\"textRow\").assertTextContains(\"Hello\")\n\n// \"Hel\" is a substring of an item in the list, and we explicitly enable substring matching.\ncomposeTestRule.onNodeWithTag(\"textRow\").assertTextContains(\"Hel\", substring = true)",
+      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
+    },
+    {
+      "text": "| Parameters |\n| --- |\n| value: String | Value to match against the items in the list of text values. |\n| substring: Boolean = false | Whether this can be satisfied as a substring match of an item in the list of text. Defaults to false. |\n| ignoreCase: Boolean = false | Whether case should be ignored. Defaults to false. |",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
@@ -157,8 +157,8 @@
       "url": "https://developer.android.com/develop/ui/compose/testing/apis"
     },
     {
-      "text": "Check number of matched nodes.",
-      "url": "https://developer.android.com/develop/ui/compose/testing/apis"
+      "text": "Asserts that this collection of nodes is equal to the given expectedSize.",
+      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteractionCollection"
     },
     {
       "text": "Provides a detailed error message on failure.",
@@ -185,15 +185,15 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
-      "text": "The tolerance within which the values should be treated as equal.",
+      "text": "| Parameters |\n| --- |\n| expectedLeft: Dp | The left (x) position to assert. |\n| expectedTop: Dp | The top (y) position to assert. |\n| tolerance: Dp = Dp.Unspecified | The tolerance within which the values should be treated as equal. Defaults to the tolerance configured in `ComposeUiTestConfig`, or `0.5.dp` if unspecified. |",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
-      "text": "Defaults to the tolerance configured in `ComposeUiTestConfig`, or `0.5.dp` if unspecified.",
+      "text": "Asserts that the layout of this node has the left position in the root composable that is equal to expectedLeft within the given tolerance.",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
-      "text": "composeTestRule\n    .onNodeWithTag(\"icon\", useUnmergedTree = true)\n    .assertLeftPositionInRootIsEqualTo(16.dp)\n    .assertTopPositionInRootIsEqualTo(16.dp)",
+      "text": "// Verify the position of the inner box. Without `useUnmergedTree`, the\n// test would check the position of the outer box (which is `(0, 0)`)\n// instead of the position of the inner box (which is `(16, 16)`).\ncomposeTestRule\n    .onNodeWithTag(\"icon\", useUnmergedTree = true)\n    .assertLeftPositionInRootIsEqualTo(16.dp)\n    .assertTopPositionInRootIsEqualTo(16.dp)",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
@@ -229,6 +229,10 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
+      "text": "| Returns |\n| --- |\n| Boolean | true if the event was consumed. False otherwise. |",
+      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
+    },
+    {
       "text": "Executes the touch gesture specified in the given block. The gesture doesn't need to be complete and can be resumed in a later invocation of one of the `perform.*Input` methods. The event time is initialized to the current time of the `MainTestClock`.",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
@@ -257,10 +261,6 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
-      "text": "The `ComposeUiTestConfig` class is included, starting in version 1.13, in the `junit4` and `ui-test` parts of the `androidx.compose.ui` AndroidX artifact",
-      "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2"
-    },
-    {
       "text": "You can verify whether a UI element can receive focus by performing a click or requesting focus, and then asserting its state using `assertIsFocused()` and `assertIsNotFocused()`.",
       "url": "https://developer.android.com/develop/ui/compose/touch-input/focus/testing-focus"
     },
@@ -273,12 +273,20 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary"
     },
     {
-      "text": "As a best practice, verify both forward navigation (`Key.Tab`) and reverse navigation (`Key.Tab` with `Key.ShiftLeft` held down) to ensure two-way traversal integrity:",
+      "text": "Simulate Tab and Shift+Tab key presses using `performKeyInput` to verify that focus advances through the UI in appearance order. As a best practice, verify both forward navigation (`Key.Tab`) and reverse navigation (`Key.Tab` with `Key.ShiftLeft` held down) to ensure two-way traversal integrity:",
+      "url": "https://developer.android.com/develop/ui/compose/touch-input/focus/testing-focus"
+    },
+    {
+      "text": "@Test\nfun tabKey_navigatesInAppearanceOrder() {\n    composeTestRule.setContent {\n        AppTheme {\n            CardListScreen()\n        }\n    }\n\n    val firstCard = composeTestRule.onNodeWithTag(\"card_1\")\n    val secondCard = composeTestRule.onNodeWithTag(\"card_2\")\n    val thirdCard = composeTestRule.onNodeWithTag(\"card_3\")\n\n    firstCard.performClick()\n    firstCard.assertIsFocused()\n\n    // Press Tab -> Moves to second card\n    firstCard.performKeyInput {\n        pressKey(Key.Tab)\n    }\n    secondCard.assertIsFocused()\n    firstCard.assertIsNotFocused()\n\n    // Press Tab -> Moves to third card\n    secondCard.performKeyInput {\n        pressKey(Key.Tab)\n    }\n    thirdCard.assertIsFocused()\n\n    // Press Shift + Tab -> Moves backward to second card\n    thirdCard.performKeyInput {\n        withKeyDown(Key.ShiftLeft) {\n            pressKey(Key.Tab)\n        }\n    }\n    secondCard.assertIsFocused()\n}",
       "url": "https://developer.android.com/develop/ui/compose/touch-input/focus/testing-focus"
     },
     {
       "text": "Simulate arrow keys or D-pad directional keys using `Key.DirectionDown`, `Key.DirectionUp`, `Key.DirectionRight`, and `Key.DirectionLeft`.",
       "url": "https://developer.android.com/develop/ui/compose/touch-input/focus/testing-focus"
+    },
+    {
+      "text": "The `ComposeUiTestConfig` class is included, starting in version 1.13, in the `junit4` and `ui-test` parts of the `androidx.compose.ui` AndroidX artifact (`androidx.compose.ui:ui-test-junit4:1.13.0-alpha01+` and `androidx.compose.ui:ui-test:1.13.0-alpha01+`).",
+      "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2"
     },
     {
       "text": "Tests can fail during migration if they rely on non-touch input modes configured through instrumentation APIs before the test starts. Within the setup functions for tests, the system enforces `InputMode.Touch` by default at the start of each test for more determinism and to prevent state leakage, overriding ambient device state and pre-test setup.",
@@ -337,7 +345,7 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
-      "text": "Compose scroll actions rely on clock frames to execute scroll animations, so scrolling cannot make progress when clock auto-advancement is disabled.",
+      "text": "| Throws |\n| --- |\n| AssertionError | if there is no scroll parent, or if a scroll is needed but `mainClock.autoAdvance` is set to false. Compose scroll actions rely on clock frames to execute scroll animations, so scrolling cannot make progress when clock auto-advancement is disabled. |",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
@@ -385,23 +393,11 @@
       "url": "https://developer.android.com/develop/ui/compose/testing/apis"
     },
     {
-      "text": "This function is deprecated.",
+      "text": "This function is deprecated. Replaced by performTouchInput, use this instead:",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
-      "text": "If you are using fetchSemanticsNode you don't need to call this. In fact you would just introduce additional overhead.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
-    },
-    {
-      "text": "This action should be performed on the node that is part of the scrollable content, not on the scrollable container.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
-    },
-    {
-      "text": "This action should be performed on a node that is a scrollable container, not on a node that is part of the content of that container.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
-    },
-    {
-      "text": "This action should be performed on a node that is a scrollable container, not on a node that is part of the content of that container.",
+      "text": "performTouchInput(block)",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     }
   ]

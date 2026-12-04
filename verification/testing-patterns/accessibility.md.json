@@ -25,10 +25,6 @@
       "url": "https://developer.android.com/develop/ui/compose/testing/semantics"
     },
     {
-      "text": "This requires API 34+ (Android U), and currently does not work on Robolectric.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
-    },
-    {
       "text": "For automated accessibility testing, you can also use the Accessibility Test Framework—the same underlying framework that powers Accessibility Scanner and accessibility checks in Espresso—to perform some accessibility-related checks automatically, starting with Compose 1.8.0.",
       "url": "https://developer.android.com/develop/ui/compose/accessibility/testing"
     },
@@ -65,10 +61,6 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
     {
-      "text": "Accessibility checks are run automatically when performing an action:",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
-    },
-    {
       "text": "// Enable accessibility checks with default configuration:\ncomposeTestRule.enableAccessibilityChecks()\n\n// Accessibility checks are run automatically when performing an action:\ncomposeTestRule.onNodeWithText(\"Submit\").performClick()\n\n// You can also manually run accessibility checks:\ncomposeTestRule.onRoot().tryPerformAccessibilityChecks()\n\n// When disabling accessibility checks..\ncomposeTestRule.disableAccessibilityChecks()\n\n// .. they no longer run when performing an action:\ncomposeTestRule.onNodeWithTag(\"list\").performScrollToIndex(15)",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
@@ -79,10 +71,6 @@
     {
       "text": "// Optionally, set AccessibilityValidator manually\nval accessibilityValidator = AccessibilityValidator()\n    .setThrowExceptionFor(\n        AccessibilityCheckResult.AccessibilityCheckResultType.WARNING\n    )\n\ncomposeTestRule.enableAccessibilityChecks(accessibilityValidator)\n\ncomposeTestRule.onRoot().tryPerformAccessibilityChecks()",
       "url": "https://developer.android.com/develop/ui/compose/accessibility/testing"
-    },
-    {
-      "text": "`accessibilityValidator: com.google.android.apps.common.testing.accessibility.framework.integrations.espresso.AccessibilityValidator = AccessibilityValidator().setRunChecksFromRootView(true)`",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
     {
       "text": "If you have a hybrid application with both Compose and Views, and you use both Compose Test and Espresso, then you should set up accessibility checks in both frameworks and share the configuration in the following way:",
@@ -99,10 +87,6 @@
     {
       "text": "Automating focus navigation tests ensures your app delivers a consistent and predictable user experience across hardware keyboards, D-pads, and accessibility tools. Compose provides built-in testing APIs to simulate key input and verify focus states.",
       "url": "https://developer.android.com/develop/ui/compose/touch-input/focus/testing-focus"
-    },
-    {
-      "text": "The `ComposeUiTestConfig` class is included, starting in version 1.13, in the `junit4` and `ui-test` parts of the `androidx.compose.ui` AndroidX artifact",
-      "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2"
     },
     {
       "text": "By default, Compose testing environments initialize in touch mode. To configure whether your test environment starts in touch mode or keyboard mode, see the [default input mode configuration](#input-mode).",
@@ -125,6 +109,10 @@
       "url": "https://developer.android.com/develop/ui/compose/touch-input/focus/testing-focus"
     },
     {
+      "text": "@Test\nfun tabKey_navigatesInAppearanceOrder() {\n    composeTestRule.setContent {\n        AppTheme {\n            CardListScreen()\n        }\n    }\n\n    val firstCard = composeTestRule.onNodeWithTag(\"card_1\")\n    val secondCard = composeTestRule.onNodeWithTag(\"card_2\")\n    val thirdCard = composeTestRule.onNodeWithTag(\"card_3\")\n\n    firstCard.performClick()\n    firstCard.assertIsFocused()\n\n    // Press Tab -> Moves to second card\n    firstCard.performKeyInput {\n        pressKey(Key.Tab)\n    }\n    secondCard.assertIsFocused()\n    firstCard.assertIsNotFocused()\n\n    // Press Tab -> Moves to third card\n    secondCard.performKeyInput {\n        pressKey(Key.Tab)\n    }\n    thirdCard.assertIsFocused()\n\n    // Press Shift + Tab -> Moves backward to second card\n    thirdCard.performKeyInput {\n        withKeyDown(Key.ShiftLeft) {\n            pressKey(Key.Tab)\n        }\n    }\n    secondCard.assertIsFocused()\n}",
+      "url": "https://developer.android.com/develop/ui/compose/touch-input/focus/testing-focus"
+    },
+    {
       "text": "Simulate arrow keys or D-pad directional keys using `Key.DirectionDown`, `Key.DirectionUp`, `Key.DirectionRight`, and `Key.DirectionLeft`.",
       "url": "https://developer.android.com/develop/ui/compose/touch-input/focus/testing-focus"
     },
@@ -135,6 +123,10 @@
     {
       "text": "@Test\nfun textField_handlesTabAccordingToLineLimits() {\n    composeTestRule.setContent {\n        AppTheme {\n            FormScreen()\n        }\n    }\n\n    val singleLineNode = composeTestRule.onNodeWithTag(\"single_line_field\")\n    val multiLineNode = composeTestRule.onNodeWithTag(\"multi_line_field\")\n    val submitButtonNode = composeTestRule.onNodeWithTag(\"submit_button\")\n\n    // Single-line field advances focus on Tab\n    singleLineNode.performClick()\n    singleLineNode.assertIsFocused()\n    singleLineNode.performKeyInput { pressKey(Key.Tab) }\n    multiLineNode.assertIsFocused()\n\n    // Multi-line field keeps focus and inserts '\\t'\n    multiLineNode.performKeyInput { pressKey(Key.Tab) }\n    multiLineNode.assertIsFocused()\n    submitButtonNode.assertIsNotFocused()\n\n    // Shift + Tab escapes multi-line field to previous target\n    multiLineNode.performKeyInput {\n        withKeyDown(Key.ShiftLeft) { pressKey(Key.Tab) }\n    }\n    singleLineNode.assertIsFocused()\n}",
       "url": "https://developer.android.com/develop/ui/compose/touch-input/focus/testing-focus"
+    },
+    {
+      "text": "The `ComposeUiTestConfig` class is included, starting in version 1.13, in the `junit4` and `ui-test` parts of the `androidx.compose.ui` AndroidX artifact (`androidx.compose.ui:ui-test-junit4:1.13.0-alpha01+` and `androidx.compose.ui:ui-test:1.13.0-alpha01+`).",
+      "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2"
     },
     {
       "text": "Tests can fail during migration if they rely on non-touch input modes configured through instrumentation APIs before the test starts. Within the setup functions for tests, the system enforces `InputMode.Touch` by default at the start of each test for more determinism and to prevent state leakage, overriding ambient device state and pre-test setup.",
@@ -155,18 +147,6 @@
     {
       "text": "class FocusTest {\n    @Test\n    fun testTouchMode() = runComposeUiTest {\n        // Runs with the default InputMode.Touch\n    }\n\n    @Test\n    fun testKeyboardMode() = runComposeUiTest(\n        ComposeUiTestConfig(inputMode = InputMode.Keyboard)\n    ) {\n        // Runs with InputMode.Keyboard\n    }\n}",
       "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2"
-    },
-    {
-      "text": "- In conjunction with manual verification, you should also use automated testing to flag any potential issues that could impact user experience as you make continual changes to your app.",
-      "url": "https://developer.android.com/develop/ui/compose/accessibility/testing"
-    },
-    {
-      "text": "As a best practice, verify both forward navigation (`Key.Tab`) and reverse navigation (`Key.Tab` with `Key.ShiftLeft` held down) to ensure two-way traversal integrity:",
-      "url": "https://developer.android.com/develop/ui/compose/touch-input/focus/testing-focus"
-    },
-    {
-      "text": "If you have a custom `ComposeTestRule` implementation that delegates to `AndroidComposeTestRule`, make sure to call this function on the `AndroidComposeTestRule` instead.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     }
   ]
 }

@@ -84,8 +84,6 @@ Some additional options can be configured globally by setting these system prope
 | robolectric.offline | Set to true to disable runtime fetching of jars. | false |
 | robolectric.dependency.dir | Specifies a folder containing runtime dependencies. | null |
 | robolectric.dependency.repo.id | Set the ID of the Maven repository to use for the runtime dependencies. | mavenCentral |
-| robolectric.dependency.repo.username | Username of the repository that you defined in robolectric.dependency.repo.url. | null |
-| robolectric.dependency.repo.password | Password of the repository that you defined in robolectric.dependency.repo.url. | null |
 
 Since Robolectric 4.9.1, you can now add these parameters:
 

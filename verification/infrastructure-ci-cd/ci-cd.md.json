@@ -45,7 +45,7 @@
       "url": "https://robolectric.org/configuring"
     },
     {
-      "text": "| Property name | Description | Default value |\n| --- | --- | --- |\n| robolectric.enabledSdks | Comma-separated list of SDK levels or names (e.g. 33, 34 or TIRAMISU, UPSIDE_DOWN_CAKE) which are enabled for this process. Only tests targeting a listed SDKs will be run. | All SDKs |\n| robolectric.offline | Set to true to disable runtime fetching of jars. | false |\n| robolectric.dependency.dir | Specifies a folder containing runtime dependencies. | null |\n| robolectric.dependency.repo.id | Set the ID of the Maven repository to use for the runtime dependencies. | mavenCentral |\n| robolectric.dependency.repo.username | Username of the repository that you defined in robolectric.dependency.repo.url. | null |\n| robolectric.dependency.repo.password | Password of the repository that you defined in robolectric.dependency.repo.url. | null |",
+      "text": "| Property name | Description | Default value |\n| --- | --- | --- |\n| robolectric.enabledSdks | Comma-separated list of SDK levels or names (e.g. 33, 34 or TIRAMISU, UPSIDE_DOWN_CAKE) which are enabled for this process. Only tests targeting a listed SDKs will be run. | All SDKs |\n| robolectric.offline | Set to true to disable runtime fetching of jars. | false |\n| robolectric.dependency.dir | Specifies a folder containing runtime dependencies. | null |\n| robolectric.dependency.repo.id | Set the ID of the Maven repository to use for the runtime dependencies. | mavenCentral |",
       "url": "https://robolectric.org/configuring"
     },
     {

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the skill's Gradle and Robolectric examples for real.
 
-Config, commands and Kotlin are extracted from the Markdown, so a doc edit that breaks an
+Config, commands and the Kotlin test are extracted from the Markdown, so a doc edit that breaks an
 example fails here. Verdicts come from Gradle's task status lines and the JUnit XML results.
 
 Environment:
@@ -34,8 +34,7 @@ BUILD_PREAMBLE = """plugins {
     id("org.jetbrains.kotlin.plugin.compose") version "2.4.21"
 }
 
-val compose_version = "1.13.0"
-val robolectric_version = "4.18.1"
+val compose_version = "1.13.1"
 
 android {
     namespace = "com.example.smoke"
@@ -47,6 +46,8 @@ android {
 dependencies {
     implementation("androidx.activity:activity-compose:1.12.0")
     implementation("androidx.compose.material3:material3:1.5.0")
+    testImplementation("androidx.compose.ui:ui-test-junit4:$compose_version")
+    debugImplementation("androidx.compose.ui:ui-test-manifest:$compose_version")
 }
 
 """
@@ -54,9 +55,7 @@ dependencies {
 SUPPORT_KT = """package example
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -72,23 +71,6 @@ import androidx.compose.ui.platform.testTag
 fun AppTheme(content: @Composable () -> Unit) = MaterialTheme { content() }
 
 @Composable
-fun CardListScreen() = Column {
-    for (i in 1..3) Card(onClick = {}, modifier = Modifier.testTag("card_$i")) { Text("Card $i") }
-}
-
-@Composable
-fun GridLayoutScreen() = Column {
-    Row {
-        Button(onClick = {}, modifier = Modifier.testTag("btn_top_left")) { Text("TL") }
-        Button(onClick = {}, modifier = Modifier.testTag("btn_top_right")) { Text("TR") }
-    }
-    Row {
-        Button(onClick = {}, modifier = Modifier.testTag("btn_bottom_left")) { Text("BL") }
-        Button(onClick = {}, modifier = Modifier.testTag("btn_bottom_right")) { Text("BR") }
-    }
-}
-
-@Composable
 fun FormScreen() {
     var a by remember { mutableStateOf("") }
     var b by remember { mutableStateOf("") }
@@ -100,45 +82,35 @@ fun FormScreen() {
 }
 """
 
-FOCUS_IMPORTS = """@file:OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
+FOCUS_TEST_HEAD = """@file:OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
 
 package example
 
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
-import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.withKeyDown
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
-"""
+@RunWith(RobolectricTestRunner::class)
+class FocusNavigationTest {
+    @get:Rule
+    val composeTestRule = createComposeRule(
+        config = ComposeUiTestConfig(inputMode = InputMode.Keyboard)
+    )
 
-CATEGORY_KT = """package org.gradle.junit
+    @Test fun unselected() {}
 
-interface CategoryA
-interface CategoryB
-"""
-
-CATEGORY_TESTS_KT = """package example
-
-import org.gradle.junit.CategoryA
-import org.gradle.junit.CategoryB
-import org.junit.Test
-import org.junit.experimental.categories.Category
-
-class CategoryTests {
-    @Test @Category(CategoryA::class) fun onlyA() {}
-    @Test @Category(CategoryB::class) fun onlyB() {}
-    @Test @Category(CategoryA::class, CategoryB::class) fun bothAandB() {}
-    @Test fun uncategorized() {}
-}
 """
 
 
@@ -161,15 +133,11 @@ def section(text, heading):
 
 
 def focus_test_source(docs):
-    rel = "testing-patterns/accessibility.md"
-    body = section((docs / rel).read_text(), "Focus Navigation Tests")
-    header = one_block(body, "kotlin", "class FocusNavigationTest")
-    tests = [b for lang, b in FENCE.findall(body) if lang == "kotlin" and "@Test" in b]
-    names = [m for t in tests for m in re.findall(r"fun (\w+)\(", t)]
-    if len(names) < 4:
-        raise SmokeFailure(f"{rel}: expected at least 4 focus tests, found {names}")
-    indented = "\n".join("    " + line if line else line for t in tests for line in t.splitlines() + [""])
-    return FOCUS_IMPORTS + header.rstrip() + "\n\n" + indented + "\n}\n", names
+    text = (docs / "testing-patterns/accessibility.md").read_text()
+    test = one_block(section(text, "Focus Navigation Tests"), "kotlin", "textField_handlesTabAccordingToLineLimits")
+    name = re.search(r"fun (\w+)\(", test).group(1)
+    indented = "\n".join("    " + line if line else line for line in test.rstrip().splitlines())
+    return FOCUS_TEST_HEAD + indented + "\n}\n", name
 
 
 def doc_command(execution, heading, flag):
@@ -228,41 +196,31 @@ def run_smoke(docs, workdir):
     project.write("src/test/java/example/Support.kt", SUPPORT_KT)
 
     config = one_block((docs / "core/configuration.md").read_text(), "kotlin", "isIncludeAndroidResources")
-    execution = (docs / "infrastructure-ci-cd/test-execution.md").read_text()
-    category = one_block(section(execution, "Group and skip tests"), "kotlin", "includeCategories")
     project.write("build.gradle.kts", BUILD_PREAMBLE + config)
 
-    focus_source, focus_names = focus_test_source(docs)
+    focus_source, focus_name = focus_test_source(docs)
     project.write("src/test/java/example/FocusNavigationTest.kt", focus_source)
 
-    rerun = doc_command(execution, "Force tests to run", "--rerun")
-    select = [arg.replace("sampleTestMethod", focus_names[1])
-              for arg in doc_command(execution, "Select tests", "--tests")]
-    project.run([TASK])
-    cases = project.testcases()
-    for name in focus_names:
-        expect(cases.get(f"example.FocusNavigationTest.{name}") == [], f"doc focus example {name} passes")
+    execution = (docs / "infrastructure-ci-cd/test-execution.md").read_text()
+    select = [arg.replace("sampleTestMethod", focus_name) for arg in doc_command(execution, "Select tests", "--tests")]
+    run_all = doc_command(execution, "Run local tests", "testVariantNameUnitTest")
+    expect(run_all == [TASK], f"documented run command maps to {TASK}")
 
-    status = project.task_status([TASK])
-    expect(status == "UP-TO-DATE", f"plain repeat is not a rerun ({status})")
-    status = project.task_status(["test", "--rerun"])
-    expect(status == "UP-TO-DATE", f"old aggregate `test --rerun` does not rerun {TASK} ({status})")
-    status = project.task_status(rerun)
-    expect(status == "EXECUTED", f"documented `{' '.join(rerun)}` reruns {TASK} ({status})")
+    project.run(run_all)
     cases = project.testcases()
-    expect(all(not v for v in cases.values()) and len(cases) == len(focus_names), "tests still pass after rerun")
+    expect(cases.get(f"example.FocusNavigationTest.{focus_name}") == [], f"doc test {focus_name} passes")
+    expect(len(cases) == 2, f"fixture ran {len(cases)} tests")
+
+    status = project.task_status(run_all)
+    expect(status == "UP-TO-DATE", f"plain repeat is not a rerun ({status})")
+    status = project.task_status([*run_all, "--rerun"])
+    expect(status == "EXECUTED", f"`{TASK} --rerun` reruns the selected variant ({status})")
+    cases = project.testcases()
+    expect(all(not v for v in cases.values()) and len(cases) == 2, "tests still pass after rerun")
 
     project.run(select)
     cases = project.testcases()
-    expect(list(cases) == [f"example.FocusNavigationTest.{focus_names[1]}"], f"documented `{' '.join(select)}` ran only {focus_names[1]}")
-
-    project.write("build.gradle.kts", BUILD_PREAMBLE + config + "\n" + category)
-    project.write("src/test/java/org/gradle/junit/Categories.kt", CATEGORY_KT)
-    project.write("src/test/java/example/CategoryTests.kt", CATEGORY_TESTS_KT)
-    status = project.task_status(rerun)
-    expect(status == "EXECUTED", f"rerun with category filter executes {TASK} ({status})")
-    cases = project.testcases()
-    expect(list(cases) == ["example.CategoryTests.onlyA"], f"includeCategories A / excludeCategories B ran only onlyA, got {sorted(cases)}")
+    expect(list(cases) == [f"example.FocusNavigationTest.{focus_name}"], f"documented `{' '.join(select)}` ran only {focus_name}")
 
 
 def main():

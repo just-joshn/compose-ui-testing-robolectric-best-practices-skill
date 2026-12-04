@@ -29,12 +29,31 @@ Node #1 at (...)px
 
 These logs contain valuable information for tracking bugs down.
 
-| Function | Behavior |
-|---|---|
-| `printToLog` | Prints all the semantics nodes information into logs (as debug level). By default this also prints all the sub-hierarchy. This can be changed by setting a custom max depth in maxDepth. Note that this will fetch the latest snapshot of nodes it sees in the hierarchy for the IDs it collected before. So the output can change over time if the tree changes. |
-| `printToString` | Prints all the semantics nodes information it holds into string. By default this also prints all the sub-hierarchy. This can be changed by setting a custom max depth in maxDepth. Note that this will fetch the latest snapshot of nodes it sees in the hierarchy for the IDs it collected before. So the output can change over time if the tree changes. |
+#### `printToLog`
 
-`maxDepth`: Max depth of the nodes in hierarchy to print. Zero will print just this node.
+Prints all the semantics nodes information into logs (as debug level).
+
+By default this also prints all the sub-hierarchy.
+
+This can be changed by setting a custom max depth in maxDepth.
+
+Note that this will fetch the latest snapshot of nodes it sees in the hierarchy for the IDs it collected before.
+
+So the output can change over time if the tree changes.
+
+#### `printToString`
+
+Prints all the semantics nodes information it holds into string.
+
+By default this also prints all the sub-hierarchy.
+
+This can be changed by setting a custom max depth in maxDepth.
+
+Note that this will fetch the latest snapshot of nodes it sees in the hierarchy for the IDs it collected before.
+
+So the output can change over time if the tree changes.
+
+Max depth of the nodes in hierarchy to print. Zero will print just this node.
 
 ## Merged vs Unmerged Tree
 
@@ -94,21 +113,19 @@ composeTestRule
 
 A `TestFailurePolicy` dictates what diagnostic artifacts the testing framework should capture when a test fails (such as screenshots or UI tree dumps), and provides a mechanism to execute custom `TestFailureHandler`s to process those artifacts or report the failure.
 
-Debugging UI tests often requires inspecting the screen state and composition hierarchy when an assertion fails. Compose provides a native failure handling pipeline to streamline diagnostics. You can automatically capture screenshots and UI hierarchies upon failure, or register custom handlers to forward crash telemetry to external tools.
+Debugging UI tests often requires inspecting the screen state and composition hierarchy when an assertion fails.
+
+Compose provides a native failure handling pipeline to streamline diagnostics.
+
+You can automatically capture screenshots and UI hierarchies upon failure, or register custom handlers to forward crash telemetry to external tools.
 
 Note: The APIs associated with the failure handler pipeline (`TestFailurePolicy`, `TestFailureHandler`, and `FailureContext`) are included in `androidx.compose.ui:ui-test:1.13.0-alpha01+` and `androidx.compose.ui:ui-test-junit4:1.13.0-alpha01+`.
 
 ### Capture Screenshots and UI Hierarchies
 
-To configure failure handling, pass a `TestFailurePolicy` object to `ComposeUiTestConfig`. To capture screenshots and UI hierarchies upon test failure, set the `screenshotCaptureMode` and `uiHierarchyCaptureMode` properties in `TestFailurePolicy`.
+To configure failure handling, pass a `TestFailurePolicy` object to `ComposeUiTestConfig`.
 
-This import list adapts the v2 package names from the Compose UI release notes and the `runComposeUiTest` reference, so the configuration examples below use the v2 overloads.
-
-```kotlin
-import androidx.compose.ui.test.ComposeUiTestConfig
-import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.v2.runComposeUiTest
-```
+To capture screenshots and UI hierarchies upon test failure, set the `screenshotCaptureMode` and `uiHierarchyCaptureMode` properties in `TestFailurePolicy`.
 
 ```kotlin
 class MyComposeTest {
@@ -171,21 +188,28 @@ android {
 The framework evaluates both the local `TestFailurePolicy` and the suite-level runner arguments:
 
 - If you explicitly set a mode to `CaptureMode.Enabled`/`Disabled` in your test `failurePolicy`, this overrides the runner argument.
+
 - If you set a mode to `CaptureMode.Unspecified` (or leave `failurePolicy` as `null`), the framework falls back to the runner argument.
 
 ## Debugging Robolectric Environment Issues
 
 ### Debug Logging
 
-If you are not sure if resources are being loaded for a particular library, enable debug logging by setting the system property `robolectric.logging.enabled = true` and run your tests. You should see lots of output.
+If you are not sure if resources are being loaded for a particular library, enable debug logging by setting the system property `robolectric.logging.enabled = true` and run your tests. You should see lots of output
 
-When using Gradle, you can configure the System Properties for unit tests with the `android.testOptions.unitTests.all` block.
+When using Gradle, you can configure the System Properties for unit tests with the `android.testOptions.unitTests.all` block
 
 ### Robolectric Simulator
 
-Starting with Robolectric 4.15, it's possible to launch an interactive preview of your app or tests in a Robolectric environment. The Robolectric simulator can be a useful way to preview how your UI would look in a Robolectric environment. This can be helpful, for instance, when debugging failing Robolectric tests.
+Starting with Robolectric 4.15, it's possible to launch an interactive preview of your app or tests in a Robolectric environment.
 
-Note that the Robolectric simulator is highly experimental and is still largely in the proof-of-concept stage. UI rendered in the Robolectric simulator may not match an Android emulator or device 100%.
+The Robolectric simulator can be a useful way to preview how your UI would look in a Robolectric environment.
+
+This can be helpful, for instance, when debugging failing Robolectric tests.
+
+Note that the Robolectric simulator is highly experimental and is still largely in the proof-of-concept stage.
+
+UI rendered in the Robolectric simulator may not match an Android emulator or device 100%.
 
 There are two ways to launch the simulator: with the simulator Gradle plugin or by invoking the simulator APIs from tests.
 
@@ -228,34 +252,14 @@ testImplementation("org.robolectric:simulator:4.18")
 Next, you can create a `Simulator` object and start it using:
 
 ```kotlin
-import android.os.Build.VERSION_CODES.VANILLA_ICE_CREAM
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
-import org.robolectric.simulator.Simulator
-
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [VANILLA_ICE_CREAM])
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class MainActivityTest {
-    @Test
-    fun simulateMainActivity() {
-        Robolectric.setupActivity(MainActivity::class.java)
-        Simulator().start()
-    }
-}
+Simulator().start()
 ```
-
-This simulator example launches the Activity with `Robolectric.setupActivity`, which the Robolectric 4.2 upgrade notes list as deprecated with `ActivityScenario` as the replacement. The Robolectric simulator page still shows this call.
 
 ### Looper Warnings
 
-`LooperMode.PAUSED`: Robolectric will warn users if a test fails with unexecuted tasks in the main Looper queue.
+Robolectric will warn users if a test fails with unexecuted tasks in the main Looper queue
 
-`LooperMode.PAUSED`: If you see an test failures like 'Main looper has queued unexecuted runnables.', you may need to insert `shadowOf(getMainLooper()).idle()` calls to your test to drain the main Looper.
+If you see an test failures like 'Main looper has queued unexecuted runnables.', you may need to insert `shadowOf(getMainLooper()).idle()` calls to your test to drain the main Looper.
 
 ## Debugging Rendering and Screenshots
 
@@ -265,7 +269,7 @@ If, after any call to `advanceTimeBy`, you want to assert anything related to re
 
 If you change a state variable that is read during draw, calling `advanceTimeBy` will not produce the desired update to the UI. Use `androidx.compose.ui.test.junit4.ComposeTestRule.waitForIdle` for this case.
 
-`SemanticsNodeInteraction.captureToImage(timeoutMillis: Long)`: The maximum time (in ms) to wait for the drawing to complete. Default is 2000 ms.
+The maximum time (in ms) to wait for the drawing to complete. Default is 2000 ms.
 
 ### Robolectric Screenshots
 
@@ -297,15 +301,17 @@ However, if you don't use the methods that synchronize your tests, no recomposit
 
 When migrating complex UIs to Compose, you might encounter identical Compose elements nested inside multiple traditional Android Views—such as within a `RecyclerView` or a `ViewPager`. In these scenarios, a standard Compose search like `onNodeWithText("Save")` might fail with a "Multiple nodes found" error.
 
-Use the `onRootWithViewInteraction` API on your test rule. This function accepts an Espresso `ViewInteraction`.
+Use the `onRootWithViewInteraction` API on your test rule.
 
 ```kotlin
 @Test
 fun testComposeButtonInsideViewPagerItem() = runComposeUiTest {
     // Swipe to the desired page using Espresso
     Espresso.onView(withId(viewPagerViewId)).perform(swipeLeft())
+
     // Identify the specific container view using Espresso
     val fragmentB = Espresso.onView(withId(fragmentRootViewId))
+
     // The generic text "Save" is now unique within this view scope
     onRootWithViewInteraction(fragmentB)
         .onNode(hasText("Save"))
@@ -313,18 +319,23 @@ fun testComposeButtonInsideViewPagerItem() = runComposeUiTest {
 }
 ```
 
-Note: This API is experimental and subject to change.
+This API is experimental and subject to change.
 
 ### Android libcore and OpenJDK Differences
 
-Android libcore and OpenJDK have different implementations. Because of that, you may notice different behaviours when running your app on a device or emulator, and running your tests on the JVM with Robolectric.
+Android libcore and OpenJDK have different implementations
+
+Because of that, you may notice different behaviours when running your app on a device or emulator, and running your tests on the JVM with Robolectric.
 
 Below is an incomplete list of differences you may encounter:
 
-| Area | Difference | Workaround |
-|---|---|---|
-| Timezone handling | When using `SimpleDateFormat#parse()` to parse a timezone using the `Z` marker, Android supports time zones with a colon (i.e. 08:00), while OpenJDK doesn't (i.e. 0800). | If your min SDK version is 24 or higher, you can use the `X` marker instead. Use the `java.time` API, with library desugaring enabled. Run the corresponding tests using regular Android tests. |
-| Month names | When using `DateTimeFormatter.ofPattern(String)` to create a formatter displaying a short month name (using the `MMM` pattern), Android will use three-characters names (i.e. Jan), while OpenJDK will use three-characters names followed by a period (i.e. Jan.). | In this case, we recommend running the corresponding tests as regular Android tests. |
+#### Timezone handling
+
+When using `SimpleDateFormat#parse()` to parse a timezone using the `Z` marker, Android supports time zones with a colon (i.e. 08:00), while OpenJDK doesn't (i.e. 0800).
+
+#### Month names
+
+When using `DateTimeFormatter.ofPattern(String)` to create a formatter displaying a short month name (using the `MMM` pattern), Android will use three-characters names (i.e. Jan), while OpenJDK will use three-characters names followed by a period (i.e. Jan.).
 
 ### Fidelity Limits
 
@@ -333,7 +344,9 @@ Robolectric provides enough fidelity to run most UI tests but some cases will st
 ## Anti-Patterns to Avoid
 
 - Warning: In some cases, using mechanisms in a test like an external `CountDownLatch` instead of the `waitUntil` APIs could behave unexpectedly, since the test clock won't be advanced.
+
 - Any condition that depends on external work, such as data loading or Android's measure or draw (that is, measure or draw external to Compose), should use a more general concept such as `waitUntil()`
+
 - DON'T mock or spy on Android classes that will be acted on by other Android code (e.g. `Context`, `SharedPreferences`, and many others). Stubbing is very brittle and can lead to breakages on Robolectric or Android Platform upgrades. The small exceptions to this rule are classes with very narrow responsibilities, such as event listeners.
 
 ## Related References

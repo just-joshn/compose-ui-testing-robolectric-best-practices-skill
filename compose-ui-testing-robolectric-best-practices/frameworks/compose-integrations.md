@@ -17,14 +17,6 @@ It is recommended to write tests that cover your app navigation requirements by 
 
 Wrap your app's `NavHost` in a composable which accepts a `NavHostController` as a parameter.
 
-To begin testing your `NavHost`, add the navigation-testing dependency. This local test example adapts the Navigation dependency line to `testImplementation` and uses the local test configuration from the Android local tests guide, because the Navigation page shows `androidTestImplementation`.
-
-```kotlin
-dependencies {
-    testImplementation("androidx.navigation:navigation-testing:$navigationVersion")
-}
-```
-
 Now you can test `AppNavHost` and all the navigation logic defined inside `NavHost` by passing an instance of the navigation testing artifact `TestNavHostController`. A UI test that verifies the start destination of your app and `NavHost` would look like this:
 
 ```kotlin
@@ -74,10 +66,10 @@ fun appNavHost_clickAllProfiles_navigateToProfiles() {
 
 To use Hilt in your tests, include the `hilt-android-testing` dependency in your project:
 
-```kotlin
-// For Robolectric tests.
-testImplementation("com.google.dagger:hilt-android-testing:2.57.1")
-kspTest("com.google.dagger:hilt-android-compiler:2.57.1")
+```groovy
+// For local unit tests
+testImplementation 'com.google.dagger:hilt-android-testing:2.61'
+kspTest 'com.google.dagger:hilt-compiler:2.61'
 ```
 
 Note: If you use Jetpack integrations (like `hilt-navigation-compose` to obtain a ViewModel through `hiltViewModel()`), you must also add their annotation processors to your test dependencies.
@@ -86,31 +78,16 @@ Note: If you use Jetpack integrations (like `hilt-navigation-compose` to obtain 
 
 You must annotate any UI test that uses Hilt with `@HiltAndroidTest`. This annotation is responsible for generating the Hilt components for each test.
 
-Also, you need to add the `HiltAndroidRule` to the test class. It manages the components' state and is used to perform injection on your test.
+Also, you need to add the `HiltAndroidRule` to the test class.
 
 ### Set the Test Application in Robolectric Tests
+
+For Robolectric tests, the application can be set either locally using `@Config` or globally using `robolectric.properties`. For Hilt tests, the application must either be `HiltTestApplication` or one of Hilt’s custom test applications.
 
 If you use Robolectric to test your UI layer, you can specify which application to use in the `robolectric.properties` file:
 
 ```properties
 application = dagger.hilt.android.testing.HiltTestApplication
-```
-
-**Adapted for Robolectric.** Use the Robolectric test runner. If your Compose rule launches a Hilt activity, declare an `@AndroidEntryPoint` activity in the tested variant's manifest and make the class available to that variant's local tests.
-
-Alternatively, you can configure the application on each test individually by using Robolectric's `@Config` annotation:
-
-```kotlin
-@RunWith(RobolectricTestRunner::class)
-@HiltAndroidTest
-@Config(application = HiltTestApplication::class)
-class SettingsScreenTest {
-
-  @get:Rule
-  var hiltRule = HiltAndroidRule(this)
-
-  // Robolectric tests here.
-}
 ```
 
 ### Inject Types in Instrumented Tests
@@ -274,6 +251,8 @@ fun button_resolvesStubChildAndDispatchesAction() = runComposeUiTest {
 
 ## Sources
 
+- https://dagger.dev/hilt/gradle-setup.html
+- https://dagger.dev/hilt/robolectric-testing.html
 - https://developer.android.com/develop/ui/compose/navigation#testing
 - https://developer.android.com/training/testing/local-tests
 - https://robolectric.org/getting-started

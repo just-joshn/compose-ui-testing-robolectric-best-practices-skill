@@ -8,8 +8,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SKILL = ROOT / "compose-ui-testing-robolectric-best-practices"
 LEDGER = ROOT / "verification"
 CACHE = ROOT / ".cache" / "sources"
-FENCE = re.compile(r"^(```|~~~).*?^\1", re.M | re.S)
-H2 = re.compile(r"^##[ \t]+(.+)$", re.M)
+FENCE = re.compile(r"^[ \t]{0,3}(`{3,}|~{3,})(?![`~])[^\n]*\n.*?^[ \t]{0,3}\1[ \t]*(?=\n|\Z)", re.M | re.S)
+H2 = re.compile(r"^[ \t]{0,3}##[ \t]+(.+)$", re.M)
 _LINES = [l.strip() for l in (ROOT / "sources.txt").read_text().splitlines() if l.strip() and not l.startswith("#")]
 PREFIXES = [l.rstrip("/") for l in _LINES if not l.startswith("!")]
 EXCLUDED = [l[1:].rstrip("/") for l in _LINES if l.startswith("!")]
@@ -39,11 +39,15 @@ def page_texts(url):
     return [p.read_text() for p in (cache_file(url), rendered_file(url)) if p.exists()]
 
 
-def normalize(text):
-    text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", text)
-    text = text.replace("`", "").replace("**", "")
-    text = text.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
-    return re.sub(r"\s+", " ", text).strip()
+def prose(text):
+    text = re.sub(r"\[([^\]\n]+)\]\((?:[^()\n]|\([^()\n]*\))*\)", r"\1", text)
+    text = re.sub(r"(?m)^[ \t]{0,3}>[ \t]?(?:\[!NOTE\][ \t]*)?", "", text)
+    text = re.sub(r"^[ \t]*(?:[-*]|\d+\.)\s+", "", text)
+    pieces = re.split(r"`([^`\n]+)`", text)
+    for index in range(0, len(pieces), 2):
+        unbolded = re.sub(r"\*\*([^*\n]+)\*\*", r"\1", pieces[index])
+        pieces[index] = re.sub(r"(?<!\w)\*([^*\n]+)\*(?!\w)", r"\1", unbolded)
+    return re.sub(r"\s+", " ", "".join(pieces)).strip()
 
 
 def cited_urls():
@@ -54,5 +58,5 @@ def cited_urls():
         urls.update(re.findall(r"https?://[^\s)>`\"']+", prose))
     for led in LEDGER.rglob("*.json"):
         for unit in json.loads(led.read_text())["units"]:
-            urls.update(q["url"] for q in unit.get("quotes", []))
+            urls.add(unit["url"])
     return {canonical(u) for u in urls}

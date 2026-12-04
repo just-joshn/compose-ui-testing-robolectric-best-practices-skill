@@ -14,11 +14,13 @@
 
 Android apps need to adapt to many changing conditions: window sizes, locales, font sizes, dark and light themes, and more. Most of these conditions are derived from device-level values controlled by the user and exposed with the current `Configuration` instance. Testing different configurations directly in a test is difficult since the test must configure device-level properties.
 
-`DeviceConfigurationOverride` is a test-only API that lets you simulate different device configurations in a localized way for the `@Composable` content under test. Artifact: `androidx.compose.ui:ui-test`. Added in 1.7.0.
+`DeviceConfigurationOverride` is a test-only API that lets you simulate different device configurations in a localized way for the `@Composable` content under test.
+
+Artifact: `androidx.compose.ui:ui-test`
 
 To apply a specific override, wrap the content under test in a call to the `DeviceConfigurationOverride()` top-level function, passing the override to apply as a parameter.
 
-`DeviceConfigurationOverride()`: This can be useful to locally test behavior in isolation that depends on properties that are normally device-wide, such as font scale, screen size and layout direction.
+This can be useful to locally test behavior in isolation that depends on properties that are normally device-wide, such as font scale, screen size and layout direction.
 
 For example, the following code applies the `DeviceConfigurationOverride.ForcedSize()` override to change the density locally, forcing the `MyScreen` composable to be rendered in a large landscape window, even if the device the test is running on doesn't support that window size directly:
 
@@ -36,21 +38,57 @@ composeTestRule.setContent {
 
 The companion object of `DeviceConfigurationOverride` has the following extension functions, which override device-level configuration properties:
 
-| Override | Effect |
-| --- | --- |
-| `DeviceConfigurationOverride.Companion.DarkMode` | A `DeviceConfigurationOverride` that overrides the dark mode or light mode theme for the contained content. |
-| `DeviceConfigurationOverride.Companion.FontScale` | A `DeviceConfigurationOverride` that overrides the font scale for the contained content. |
-| `@RequiresApi(value = 31) DeviceConfigurationOverride.Companion.FontWeightAdjustment` | A `DeviceConfigurationOverride` that overrides the font weight adjustment for the contained content. |
-| `DeviceConfigurationOverride.Companion.ForcedSize` | A `DeviceConfigurationOverride` that overrides the available size for the contained content. |
-| `DeviceConfigurationOverride.Companion.Keyboard` | A `DeviceConfigurationOverride` that overrides the current keyboard type. |
-| `DeviceConfigurationOverride.Companion.LayoutDirection` | A `DeviceConfigurationOverride` that overrides the layout direction for the contained content. |
-| `DeviceConfigurationOverride.Companion.Locales` | A `DeviceConfigurationOverride` that overrides the locales for the contained content. |
-| `DeviceConfigurationOverride.Companion.Navigation` | A `DeviceConfigurationOverride` that overrides the current navigation type and whether it is hidden. |
-| `DeviceConfigurationOverride.Companion.RoundScreen` | A `DeviceConfigurationOverride` that overrides whether the screen is round for the contained content. |
-| `DeviceConfigurationOverride.Companion.Touchscreen` | A `DeviceConfigurationOverride` that overrides the current touchscreen type. |
-| `DeviceConfigurationOverride.Companion.UiMode` | A `DeviceConfigurationOverride` that overrides the current ui mode type. |
-| `DeviceConfigurationOverride.Companion.WindowInsets` | A `DeviceConfigurationOverride` that overrides the window insets for the contained content. |
-| `DeviceConfigurationOverride.Companion.WindowSize` | A `DeviceConfigurationOverride` that overrides the window size for the contained content. |
+#### `DeviceConfigurationOverride.Companion.DarkMode`
+
+A `DeviceConfigurationOverride` that overrides the dark mode or light mode theme for the contained content.
+
+#### `DeviceConfigurationOverride.Companion.FontScale`
+
+A `DeviceConfigurationOverride` that overrides the font scale for the contained content.
+
+#### `@RequiresApi(value = 31) DeviceConfigurationOverride.Companion.FontWeightAdjustment`
+
+A `DeviceConfigurationOverride` that overrides the font weight adjustment for the contained content.
+
+#### `DeviceConfigurationOverride.Companion.ForcedSize`
+
+A `DeviceConfigurationOverride` that overrides the available size for the contained content.
+
+#### `DeviceConfigurationOverride.Companion.Keyboard`
+
+A `DeviceConfigurationOverride` that overrides the current keyboard type.
+
+#### `DeviceConfigurationOverride.Companion.LayoutDirection`
+
+A `DeviceConfigurationOverride` that overrides the layout direction for the contained content.
+
+#### `DeviceConfigurationOverride.Companion.Locales`
+
+A `DeviceConfigurationOverride` that overrides the locales for the contained content.
+
+#### `DeviceConfigurationOverride.Companion.Navigation`
+
+A `DeviceConfigurationOverride` that overrides the current navigation type and whether it is hidden.
+
+#### `DeviceConfigurationOverride.Companion.RoundScreen`
+
+A `DeviceConfigurationOverride` that overrides whether the screen is round for the contained content.
+
+#### `DeviceConfigurationOverride.Companion.Touchscreen`
+
+A `DeviceConfigurationOverride` that overrides the current touchscreen type.
+
+#### `DeviceConfigurationOverride.Companion.UiMode`
+
+A `DeviceConfigurationOverride` that overrides the current ui mode type.
+
+#### `DeviceConfigurationOverride.Companion.WindowInsets`
+
+A `DeviceConfigurationOverride` that overrides the window insets for the contained content.
+
+#### `DeviceConfigurationOverride.Companion.WindowSize`
+
+A `DeviceConfigurationOverride` that overrides the window size for the contained content.
 
 ## Override Patterns
 
@@ -83,7 +121,7 @@ Combines this override with the other override into a single override, by applyi
 
 ### Locales
 
-`Locales()`: This will change resource resolution for the content under test, and also override the layout direction as specified by the locales.
+This will change resource resolution for the content under test, and also override the layout direction as specified by the locales.
 
 ```kotlin
 DeviceConfigurationOverride(DeviceConfigurationOverride.Locales(LocaleList("es-ES"))) {
@@ -103,7 +141,7 @@ DeviceConfigurationOverride(DeviceConfigurationOverride.LayoutDirection(LayoutDi
 
 ### Dark Mode
 
-`isDarkMode: Boolean` if `true`, render content under test in dark mode.
+if `true`, render content under test in dark mode.
 
 ```kotlin
 DeviceConfigurationOverride(DeviceConfigurationOverride.DarkMode(true)) {
@@ -113,9 +151,11 @@ DeviceConfigurationOverride(DeviceConfigurationOverride.DarkMode(true)) {
 
 ### Forced Size and Window Size
 
-`DeviceConfigurationOverride.Companion.ForcedSize`: This is only suitable for tests, since this will override `LocalDensity` to ensure that the size is met (as opposed to `Modifier.requiredSize` which will result in clipping).
+This is only suitable for tests, since this will override `LocalDensity` to ensure that the size is met (as opposed to `Modifier.requiredSize` which will result in clipping).
 
-`WindowSize`: Like ForcedSize, this is only suitable for tests, since this will override `LocalDensity` to ensure that the size is met (as opposed to `Modifier.requiredSize` which will result in clipping). Unlike `ForcedSize`, this override will override `LocalWindowInfo` and `LocalConfiguration` on Android to reflect the requested size.
+Like ForcedSize, this is only suitable for tests, since this will override `LocalDensity` to ensure that the size is met (as opposed to `Modifier.requiredSize` which will result in clipping).
+
+Unlike `ForcedSize`, this override will override `LocalWindowInfo` and `LocalConfiguration` on Android to reflect the requested size.
 
 ```kotlin
 DeviceConfigurationOverride(DeviceConfigurationOverride.WindowSize(DpSize(1280.dp, 800.dp))) {
@@ -126,7 +166,7 @@ DeviceConfigurationOverride(DeviceConfigurationOverride.WindowSize(DpSize(1280.d
 
 ## Robolectric Qualifiers
 
-Robolectric makes it easy to simulate a variety of device configurations. In particular, the properties that make up the Configuration class can be specified at the test method, test class, package, or suite level.
+Robolectric makes it easy to simulate a variety of device configurations.
 
 The Android device configuration can be specified using the qualifiers `@Config` argument:
 
@@ -145,15 +185,7 @@ Specifying a resource qualifier is quite simple: simply add the desired qualifie
 
 For unspecified properties, Robolectric picks consistent values based on the properties that have been specified, or uses default values as follows:
 
-| Property | Default |
-| --- | --- |
-| Language, region, and script (locale) | `en-rUS` |
-| Width | `w320dp` |
-| Height | `h470dp` |
-| Screen orientation | `port` |
-| Screen pixel density | `mdpi` |
-
-If screen orientation is specified, width and height will be swapped as appropriate.
+If screen orientation is specified, width and height will be swapped as appropriate
 
 ### Cumulative Qualifiers
 
@@ -187,28 +219,13 @@ Values for unspecified properties are calculated, and rules are applied, after a
 
 The device configuration can be changed within a test using `RuntimeEnvironment.setQualifiers()`:
 
-This adapted Kotlin snippet passes `MyActivity::class.java` to `Robolectric.buildActivity()`, because that method takes a Java `Class`, not a Kotlin `KClass`. It keeps the `ActivityController` for `configurationChange()`.
-
-```kotlin
-@Test
-@Config(qualifiers = "+port")
-fun testOrientationChange() {
-  val controller = Robolectric.buildActivity(MyActivity::class.java)
-  controller.setup()
-  // assert that activity is in portrait mode
-  RuntimeEnvironment.setQualifiers("+land")
-  controller.configurationChange()
-  // assert that activity is in landscape mode
-}
-```
-
 The string parameter to `RuntimeEnvironment.setQualifiers()` has the same rules as `Config.qualifiers`.
 
 `RuntimeEnvironment.setQualifiers()` updates the system and application resources with the new configuration, but does not trigger any action on extant activities or other components.
 
-`ActivityController.configurationChange()` can be used to simulate the sequence of events that take place on a device when its configuration changes. If the Activity is configured to handle the configuration changes, `ActivityController.configurationChange()` will call the Activity's `onConfigurationChanged()` method. If not, `ActivityController` destroys and recreates the Activity.
+`ActivityController.configurationChange()` can be used to simulate the sequence of events that take place on a device when its configuration changes.
 
-This adapted note reconciles the lifecycle advice. The `ActivityController` above is the API that has `configurationChange()`, so it is the exception. For other lifecycle steps, `ActivityScenario` is the replacement for `Robolectric.buildActivity()`, and its tighter restrictions mean that invalid or incomplete transitions are not possible. See [test-doubles.md](../architecture/test-doubles.md#activity-lifecycle) for the `ActivityScenario` example.
+If not, `ActivityController` destroys and recreates the Activity.
 
 ### Simulating displays
 

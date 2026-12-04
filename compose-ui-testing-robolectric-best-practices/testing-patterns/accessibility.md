@@ -33,7 +33,7 @@ MyButton(
 
 ## Accessibility Checks (Device Tests)
 
-Warning: The accessibility checks in this section are device-only. `enableAccessibilityChecks` requires API 34+ (Android U), currently does not work on Robolectric, and is supported only for `AndroidComposeTestRule`, so run these examples on an API 34+ device or emulator.
+This requires API 34+ (Android U), and currently does not work on Robolectric.
 
 ### Enable the Checks
 
@@ -73,11 +73,17 @@ Other available checks look for accessibility issues with color contrast, small 
 
 ### Requirements and Limits
 
-`enableAccessibilityChecks`: Enables accessibility checks that will be run before every action that is expected to change the UI. This requires API 34+ (Android U), and currently does not work on Robolectric. Enabling accessibility checks is currently only supported for `AndroidComposeTestRule`. If you have a custom `ComposeTestRule` implementation that delegates to `AndroidComposeTestRule`, make sure to call this function on the `AndroidComposeTestRule` instead.
+Enables accessibility checks that will be run before every action that is expected to change the UI.
+
+This requires API 34+ (Android U), and currently does not work on Robolectric.
+
+Enabling accessibility checks is currently only supported for `AndroidComposeTestRule`.
+
+If you have a custom `ComposeTestRule` implementation that delegates to `AndroidComposeTestRule`, make sure to call this function on the `AndroidComposeTestRule` instead.
 
 ### Run and Disable the Checks
 
-Accessibility checks are run automatically when performing an action.
+Accessibility checks are run automatically when performing an action:
 
 ```kotlin
 // Enable accessibility checks with default configuration:
@@ -132,24 +138,7 @@ Automating focus navigation tests ensures your app delivers a consistent and pre
 
 ### Set Up Focus Tests
 
-To write focus tests, use `createComposeRule()` from the Compose testing library:
-
-```kotlin
-import androidx.compose.ui.input.InputMode
-import androidx.compose.ui.test.ComposeUiTestConfig
-import androidx.compose.ui.test.junit4.v2.createComposeRule
-
-@RunWith(AndroidJUnit4::class)
-class FocusNavigationTest {
-    @get:Rule
-    val composeTestRule = createComposeRule(
-        config = ComposeUiTestConfig(inputMode = InputMode.Keyboard)
-    )
-```
-
-This focus test setup adds the keyboard input mode configuration from the Compose testing v2 migration guide and explicit v2 imports from the release notes and the v2 reference. The focus examples focus each starting element with `requestFocus()`.
-
-The `ComposeUiTestConfig` class is included, starting in version 1.13, in the `junit4` and `ui-test` parts of the `androidx.compose.ui` AndroidX artifact.
+The `ComposeUiTestConfig` class is included, starting in version 1.13, in the `junit4` and `ui-test` parts of the `androidx.compose.ui` AndroidX artifact
 
 By default, Compose testing environments initialize in touch mode. To configure whether your test environment starts in touch mode or keyboard mode, see the [default input mode configuration](#input-mode).
 
@@ -157,100 +146,19 @@ By default, Compose testing environments initialize in touch mode. To configure 
 
 You can verify whether a UI element can receive focus by performing a click or requesting focus, and then asserting its state using `assertIsFocused()` and `assertIsNotFocused()`.
 
+Requests the focus system to give focus to this node by invoking the `RequestFocus` semantics action.
+
 ```kotlin
-@Test
-fun interactiveElement_isFocusTarget() {
-    composeTestRule.setContent {
-        AppTheme {
-            CardListScreen()
-        }
-    }
-
-    val firstCard = composeTestRule.onNodeWithTag("card_1")
-    val secondCard = composeTestRule.onNodeWithTag("card_2")
-
-    // Focus the first element
-    firstCard.requestFocus()
-    firstCard.assertIsFocused()
-    secondCard.assertIsNotFocused()
-}
+// Ensure your node is within the focus path (otherwise, you won't get the event).
+composeTestRule.onNodeWithTag("myComponent").requestFocus()
 ```
-
 ### One-Dimensional Focus Traversal
 
 Simulate Tab and Shift+Tab key presses using `performKeyInput` to verify that focus advances through the UI in appearance order. As a best practice, verify both forward navigation (`Key.Tab`) and reverse navigation (`Key.Tab` with `Key.ShiftLeft` held down) to ensure two-way traversal integrity:
 
-```kotlin
-@Test
-fun tabKey_navigatesInAppearanceOrder() {
-    composeTestRule.setContent {
-        AppTheme {
-            CardListScreen()
-        }
-    }
-
-    val firstCard = composeTestRule.onNodeWithTag("card_1")
-    val secondCard = composeTestRule.onNodeWithTag("card_2")
-    val thirdCard = composeTestRule.onNodeWithTag("card_3")
-
-    firstCard.requestFocus()
-    firstCard.assertIsFocused()
-
-    // Press Tab -> Moves to second card
-    firstCard.performKeyInput {
-        pressKey(Key.Tab)
-    }
-    secondCard.assertIsFocused()
-    firstCard.assertIsNotFocused()
-
-    // Press Tab -> Moves to third card
-    secondCard.performKeyInput {
-        pressKey(Key.Tab)
-    }
-    thirdCard.assertIsFocused()
-
-    // Press Shift + Tab -> Moves backward to second card
-    thirdCard.performKeyInput {
-        withKeyDown(Key.ShiftLeft) {
-            pressKey(Key.Tab)
-        }
-    }
-    secondCard.assertIsFocused()
-}
-```
-
 ### Two-Dimensional Directional Traversal
 
 Simulate arrow keys or D-pad directional keys using `Key.DirectionDown`, `Key.DirectionUp`, `Key.DirectionRight`, and `Key.DirectionLeft`.
-
-```kotlin
-@Test
-fun arrowKeys_moveFocusTwoDimensionallyWithoutWrap() {
-    composeTestRule.setContent {
-        AppTheme {
-            GridLayoutScreen()
-        }
-    }
-
-    val topLeftButton = composeTestRule.onNodeWithTag("btn_top_left")
-    val bottomLeftButton = composeTestRule.onNodeWithTag("btn_bottom_left")
-
-    topLeftButton.requestFocus()
-    topLeftButton.assertIsFocused()
-
-    // Down arrow moves focus downward to bottom-left button
-    topLeftButton.performKeyInput {
-        pressKey(Key.DirectionDown)
-    }
-    bottomLeftButton.assertIsFocused()
-
-    // Directional keys do not wrap around: pressing Down on bottom element stays focused
-    bottomLeftButton.performKeyInput {
-        pressKey(Key.DirectionDown)
-    }
-    bottomLeftButton.assertIsFocused()
-}
-```
 
 ### Text Field Focus Behavior
 
@@ -292,18 +200,7 @@ fun textField_handlesTabAccordingToLineLimits() {
 
 Tests can fail during migration if they rely on non-touch input modes configured through instrumentation APIs before the test starts. Within the setup functions for tests, the system enforces `InputMode.Touch` by default at the start of each test for more determinism and to prevent state leakage, overriding ambient device state and pre-test setup.
 
-This default input mode applies to the v2 overloads and needs Compose UI 1.13.0-alpha01 or later, as the release notes and the migration guide describe.
-
 ### Set the Input Mode for a Test Class
-
-This import list adapts the v2 package names from the Compose UI release notes and the `runComposeUiTest` reference, so the configuration examples below use the v2 overloads.
-
-```kotlin
-import androidx.compose.ui.input.InputMode
-import androidx.compose.ui.test.ComposeUiTestConfig
-import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.v2.runComposeUiTest
-```
 
 To resolve this, specify the required input mode in `ComposeUiTestConfig`:
 
@@ -342,8 +239,10 @@ class FocusTest {
 ## Anti-Patterns to Avoid
 
 - In conjunction with manual verification, you should also use automated testing to flag any potential issues that could impact user experience as you make continual changes to your app.
-- As a best practice, verify both forward navigation (`Key.Tab`) and reverse navigation (`Key.Tab` with `Key.ShiftLeft` held down) to ensure two-way traversal integrity.
-- `enableAccessibilityChecks`: If you have a custom `ComposeTestRule` implementation that delegates to `AndroidComposeTestRule`, make sure to call this function on the `AndroidComposeTestRule` instead.
+
+As a best practice, verify both forward navigation (`Key.Tab`) and reverse navigation (`Key.Tab` with `Key.ShiftLeft` held down) to ensure two-way traversal integrity:
+
+If you have a custom `ComposeTestRule` implementation that delegates to `AndroidComposeTestRule`, make sure to call this function on the `AndroidComposeTestRule` instead.
 
 ## Related References
 

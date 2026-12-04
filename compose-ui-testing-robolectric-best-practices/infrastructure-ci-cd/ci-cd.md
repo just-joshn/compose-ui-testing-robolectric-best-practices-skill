@@ -14,7 +14,7 @@
 
 Robolectric lets you run your tests on your workstation, or on your continuous integration environment, in a regular JVM, without an emulator. Because of this, the dexing, packaging, and installing steps aren't necessary, reducing test cycles from minutes to seconds so you can iterate quickly and refactor your code with confidence.
 
-Robolectric works with various build systems. If you are starting a new project, we recommend Gradle as a first choice, since it is the default build system for Android.
+If you are starting a new project, we recommend Gradle as a first choice, since it is the default build system for Android.
 
 ## Java Version
 
@@ -36,10 +36,11 @@ This table shows the minimum Java version required to run Robolectric tests agai
 | Android 8.0 | 26 | 8 |
 | Android 7.1 | 25 | 8 |
 | Android 7.0 | 24 | 8 |
+| Android 6.0 | 23 | 8 |
 
 ### Robolectric 4.18 SDK Range
 
-Drop support for API 23. Robolectric now supports API 24 (N) up to 37 (Cinnamon Bun), matching AndroidX's minimum SDK.
+Robolectric now supports API 24 (N) up to 37 (Cinnamon Bun), matching AndroidX's minimum SDK.
 
 ### Java 17 and Higher
 
@@ -69,32 +70,57 @@ android {
 
 A new android-all jar is uploaded to MavenCentral for each Android release.
 
-These pre-instrumented Android-all jars are published on MavenCentral. They are lazily downloaded and during tests runtime using `MavenArtifactFetcher`.
+These pre-instrumented Android-all jars are published on MavenCentral.
+
+They are lazily downloaded and during tests runtime using `MavenArtifactFetcher`.
 
 ### System Properties
 
 Some additional options can be configured globally by setting these system properties:
 
-| Property | Description | Default |
-| --- | --- | --- |
-| `robolectric.enabledSdks` | Comma-separated list of SDK levels or names (e.g. 33, 34 or TIRAMISU, UPSIDE_DOWN_CAKE) which are enabled for this process. Only tests targeting a listed SDKs will be run. | All SDKs |
-| `robolectric.offline` | Set to true to disable runtime fetching of jars. | false |
-| `robolectric.dependency.dir` | Specifies a folder containing runtime dependencies. | null |
-| `robolectric.dependency.repo.id` | Set the ID of the Maven repository to use for the runtime dependencies. | mavenCentral |
-| `robolectric.dependency.repo.url` | Set the URL of the Maven repository to use for the runtime dependencies. | `https://repo1.maven.org/maven2` |
-| `robolectric.dependency.repo.username` | Username of the repository that you defined in robolectric.dependency.repo.url. | null |
-| `robolectric.dependency.repo.password` | Password of the repository that you defined in robolectric.dependency.repo.url. | null |
+#### `robolectric.enabledSdks`
+
+Comma-separated list of SDK levels or names (e.g. 33, 34 or TIRAMISU, UPSIDE_DOWN_CAKE) which are enabled for this process. Only tests targeting a listed SDKs will be run.
+
+#### `robolectric.offline`
+
+Set to true to disable runtime fetching of jars.
+
+#### `robolectric.dependency.dir`
+
+Specifies a folder containing runtime dependencies.
+
+#### `robolectric.dependency.repo.id`
+
+Set the ID of the Maven repository to use for the runtime dependencies.
+
+#### `robolectric.dependency.repo.url`
+
+Set the URL of the Maven repository to use for the runtime dependencies.
+
+#### `robolectric.dependency.repo.username`
+
+Username of the repository that you defined in robolectric.dependency.repo.url.
+
+#### `robolectric.dependency.repo.password`
+
+Password of the repository that you defined in robolectric.dependency.repo.url.
 
 Since Robolectric 4.9.1, you can now add these parameters:
 
-| Property | Description | Default |
-| --- | --- | --- |
-| `robolectric.dependency.proxy.host` | Set the host of the proxy to use for the runtime dependencies. | null |
-| `robolectric.dependency.proxy.port` | Set the port number of the proxy to use for the runtime dependencies. | 0 |
+#### `robolectric.dependency.proxy.host`
+
+Set the host of the proxy to use for the runtime dependencies.
+
+#### `robolectric.dependency.proxy.port`
+
+Set the port number of the proxy to use for the runtime dependencies.
 
 ### Custom Mirror and Proxy
 
-When using Gradle, you can configure the System Properties for unit tests with the `android.testOptions.unitTests.all` block. For example, to override the Maven repository URL and ID to download the runtime dependencies from a repository other than Maven Central:
+When using Gradle, you can configure the System Properties for unit tests with the `android.testOptions.unitTests.all` block
+
+For example, to override the Maven repository URL and ID to download the runtime dependencies from a repository other than Maven Central:
 
 ```kotlin
 android {
@@ -119,27 +145,39 @@ android {
 
 Robolectric 4.18 adds Linux arm64 support to the native runtime, supports native resources on SDK 36 and above, and contains many performance improvements and bug fixes.
 
-Robolectric's native runtime now includes Linux arm64 (aarch64) native libraries, so tests that use native SQLite (the default) and native graphics (`@GraphicsMode(NATIVE)`) can run on Linux arm64 environments, such as GitHub's `ubuntu-24.04-arm` runners, AWS Graviton machines, and arm64 Docker containers on Apple silicon. No configuration is needed.
+Robolectric's native runtime now includes Linux arm64 (aarch64) native libraries, so tests that use native SQLite (the default) and native graphics (`@GraphicsMode(NATIVE)`) can run on Linux arm64 environments, such as GitHub's `ubuntu-24.04-arm` runners, AWS Graviton machines, and arm64 Docker containers on Apple silicon. No configuration is needed
 
 As on Apple silicon, the legacy SQLite mode (`SQLiteMode.Mode.LEGACY`) isn't supported on Linux arm64.
 
 ## Differences from a Device
 
-Android libcore and OpenJDK have different implementations. Because of that, you may notice different behaviours when running your app on a device or emulator, and running your tests on the JVM with Robolectric.
+Android libcore and OpenJDK have different implementations
 
-Below is an incomplete list of differences you may encounter.
+Because of that, you may notice different behaviours when running your app on a device or emulator, and running your tests on the JVM with Robolectric.
+
+Below is an incomplete list of differences you may encounter:
 
 ### Timezone Handling
 
-When using `SimpleDateFormat#parse()` to parse a timezone using the `Z` marker, Android supports time zones with a colon (i.e. 08:00), while OpenJDK doesn't (i.e. 0800). To work around this:
+When using `SimpleDateFormat#parse()` to parse a timezone using the `Z` marker, Android supports time zones with a colon (i.e. 08:00), while OpenJDK doesn't (i.e. 0800).
+
+To work around this:
 
 - If your min SDK version is 24 or higher, you can use the `X` marker instead.
+
 - Use the `java.time` API, with library desugaring enabled.
+
 - Run the corresponding tests using regular Android tests.
 
 ### Month Names
 
-When using `DateTimeFormatter.ofPattern(String)` to create a formatter displaying a short month name (using the `MMM` pattern), Android will use three-characters names (i.e. Jan), while OpenJDK will use three-characters names followed by a period (i.e. Jan.). In this case, we recommend running the corresponding tests as regular Android tests.
+When using `DateTimeFormatter.ofPattern(String)` to create a formatter displaying a short month name (using the `MMM` pattern), Android will use three-characters names (i.e.
+
+Jan), while OpenJDK will use three-characters names followed by a period (i.e.
+
+Jan.).
+
+In this case, we recommend running the corresponding tests as regular Android tests.
 
 ## Related References
 

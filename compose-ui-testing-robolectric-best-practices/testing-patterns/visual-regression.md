@@ -17,13 +17,13 @@
 
 You can run other UI tests with Robolectric, such as screenshot tests. However the fidelity is lower as different devices render screens slightly differently.
 
-You must decide whether Robolectric's implementation is good enough for each use case.
+You must decide whether Robolectric's implementation is good enough for each use case
 
 Robolectric can take screenshots natively, but you need a third-party library to perform screenshot testing with it.
 
 Screenshot tests take a screenshot of a UI and compare it with a previously-approved image, called "reference" or "golden":
 
-### Use Robolectric When Pixel Accuracy Is Not Critical
+### Pixel Accuracy
 
 Use Robolectric to take screenshots when the pixel accuracy is not critical. For example, to test how a component reacts to different font sizes or themes.
 
@@ -31,14 +31,17 @@ Use Robolectric to take screenshots when the pixel accuracy is not critical. For
 
 A Configurer annotation for controlling which graphics shadow implementation is used for the android.graphics package.
 
-| Mode | Behavior |
-| --- | --- |
-| `NATIVE` | Use graphics shadows libraries backed by native Android graphics code. |
-| `LEGACY` | Use legacy graphics shadows that are no-ops and fakes. |
+#### `NATIVE`
+
+Use graphics shadows libraries backed by native Android graphics code.
+
+#### `LEGACY`
+
+Use legacy graphics shadows that are no-ops and fakes.
 
 ### Linux arm64 (Robolectric 4.18)
 
-Robolectric's native runtime now includes Linux arm64 (aarch64) native libraries, so tests that use native SQLite (the default) and native graphics (`@GraphicsMode(NATIVE)`) can run on Linux arm64 environments, such as GitHub's `ubuntu-24.04-arm` runners, AWS Graviton machines, and arm64 Docker containers on Apple silicon. No configuration is needed.
+Robolectric's native runtime now includes Linux arm64 (aarch64) native libraries, so tests that use native SQLite (the default) and native graphics (`@GraphicsMode(NATIVE)`) can run on Linux arm64 environments, such as GitHub's `ubuntu-24.04-arm` runners, AWS Graviton machines, and arm64 Docker containers on Apple silicon. No configuration is needed
 
 ### Preview in the Simulator
 
@@ -46,24 +49,9 @@ Starting with Robolectric 4.15, it's possible to launch an interactive preview o
 
 The Robolectric simulator can be a useful way to preview how your UI would look in a Robolectric environment. This can be helpful, for instance, when debugging failing Robolectric tests.
 
-UI rendered in the Robolectric simulator may not match an Android emulator or device 100%. Note that the Robolectric simulator is highly experimental and is still largely in the proof-of-concept stage.
+UI rendered in the Robolectric simulator may not match an Android emulator or device 100%.
 
-The following example sets up an Activity and subsequently starts the simulator to preview the Activity.
-
-```kotlin
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [VANILLA_ICE_CREAM])
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class MainActivityTest {
-    @Test
-    fun simulateMainActivity() {
-        Robolectric.setupActivity(MainActivity::class.java)
-        Simulator().start()
-    }
-}
-```
-
-This simulator example launches the Activity with `Robolectric.setupActivity`, which the Robolectric 4.2 upgrade notes list as deprecated with `ActivityScenario` as the replacement. The Robolectric simulator page still shows this call.
+Note that the Robolectric simulator is highly experimental and is still largely in the proof-of-concept stage.
 
 ## Compose Preview Screenshot Testing
 
@@ -74,13 +62,13 @@ The experimental Compose Preview Screenshot Testing tool is an integration with 
 Captures the underlying semantics node's surface into an `ImageBitmap`.
 
 ```kotlin
-@RequiresApi(value = 26)
-fun SemanticsNodeInteraction.captureToImage(timeoutMillis: Long): ImageBitmap
+@RequiresApi(value = 26)
+fun SemanticsNodeInteraction.captureToImage(timeoutMillis: Long): ImageBitmap
 ```
 
-`timeoutMillis: Long` The maximum time (in ms) to wait for the drawing to complete. Default is 2000 ms.
+The maximum time (in ms) to wait for the drawing to complete. Default is 2000 ms.
 
-`captureToImage`: This can be used to capture nodes in a normal composable, as well as across multiple roots. Popups and Dialogs (if API >= 28) are specific cases of this, where they can be captured together with their anchor.
+This can be used to capture nodes in a normal composable, as well as across multiple roots. Popups and Dialogs (if API >= 28) are specific cases of this, where they can be captured together with their anchor.
 
 For example, selecting the root node (via `onRoot()`) when a popup or dialog is present will detect multiple roots. In this scenario, the resulting image is cropped to the combined bounding box of all nodes across the different roots. If a Dialog is present among the roots, the image is cropped to the window's visible display frame.
 
@@ -98,10 +86,13 @@ Robolectric provides enough fidelity to run most UI tests but some cases will st
 
 ## Exceptions Thrown by captureToImage
 
-| Throws | When |
-| --- | --- |
-| `ComposeTimeoutException` | if drawing does not complete within `timeoutMillis`. |
-| `IllegalArgumentException` | if an attempt is made to capture a bitmap of a dialog before API 28. |
+#### `ComposeTimeoutException`
+
+if drawing does not complete within `timeoutMillis`.
+
+#### `IllegalArgumentException`
+
+if an attempt is made to capture a bitmap of a dialog before API 28.
 
 ## Custom Semantics Properties for Visual Properties
 

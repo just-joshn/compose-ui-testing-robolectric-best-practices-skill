@@ -19,7 +19,9 @@ If you still use Android 13 or Android 14, you can test the back-to-home animati
 To test this animation, follow these steps:
 
 1. On your device, go to **Settings \> System \> Developer options**.
+
 2. Select **Predictive back animations**.
+
 3. Launch your updated app, and use the back gesture to see it in action.
 
 On Android 15 and later, this feature is enabled by default.
@@ -29,7 +31,9 @@ On Android 15 and later, this feature is enabled by default.
 Be sure to test all of your app's screens and experiences. Test on devices with different types of cutouts, if possible. If you don't have a device with a cutout, you can simulate common cutout configurations on any device or emulator running Android 9 or higher by doing the following:
 
 1. Enable **Developer options**.
+
 2. In the **Developer options** screen, go to the **Drawing** section and select **Simulate a display with a cutout**.
+
 3. Select the cutout type.
 
 ## Related References

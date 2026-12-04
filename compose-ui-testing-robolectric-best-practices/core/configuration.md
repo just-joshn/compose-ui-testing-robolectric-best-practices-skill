@@ -15,7 +15,7 @@
 
 ### Robolectric Compose UI Test Dependencies
 
-This Kotlin Gradle example combines the Compose rule dependency with Robolectric's local test setup. Set `compose_version` and `robolectric_version` to versions compatible with your project.
+Espresso or Compose UI tests live in the `test` sourceset because they will be run with Robolectric. If instrumented (emulator or device) tests are requested, put them in the `androidTest` sourceset.
 
 ```kotlin
 android {
@@ -28,11 +28,11 @@ android {
 
 dependencies {
   testImplementation("junit:junit:4.13.2")
-  testImplementation("org.robolectric:robolectric:$robolectric_version")
-  testImplementation("androidx.compose.ui:ui-test-junit4:$compose_version")
-  debugImplementation("androidx.compose.ui:ui-test-manifest:$compose_version")
+  testImplementation("org.robolectric:robolectric:4.18")
 }
 ```
+
+`testImplementation` adds dependencies for local tests and `androidTestImplementation` adds dependencies for Instrumented tests.
 
 Then, mark your test to run with `RobolectricTestRunner`:
 
@@ -43,7 +43,9 @@ import org.robolectric.RobolectricTestRunner
 class SandwichTest
 ```
 
-**Adapted variant guidance.** Run `./gradlew testVariantNameUnitTest` with `Debug` as the variant name. `debugImplementation` adds the activity from `ui-test-manifest` to the debug manifest only. For another test-only variant using `createComposeRule()`, put the dependency in that variant's implementation configuration and run its enabled unit test task. To test a shipping variant, use `createAndroidComposeRule<YourActivity>()` with an activity already declared by the app.
+### Variant Dependencies
+
+If you instead want to declare a dependency for only a specific build variant source set or for a testing source set, you must capitalize the configuration name and prefix it with the name of the build variant or testing source set.
 
 ### Instrumented Compose UI Test Dependencies
 
@@ -58,7 +60,7 @@ debugImplementation("androidx.compose.ui:ui-test-manifest:$compose_version")
 
 ## Android SDK and Java Compatibility
 
-### Compose UI 1.13
+### Compose UI 1.13.0-alpha03 Release Notes
 
 `compileSdk` for Compose libraries updated to 37.1. This will require transitively updating `compileSdk` for all apps and libraries using Compose.
 
@@ -82,27 +84,15 @@ This table shows the minimum Java version required to run Robolectric tests agai
 | Android 8.0 | 26 | 8 |
 | Android 7.1 | 25 | 8 |
 | Android 7.0 | 24 | 8 |
+| Android 6.0 | 23 | 8 |
 
 ## Patterns
 
 ### Compose Test Environment
 
-The `ComposeUiTestConfig` class is included, starting in version 1.13, in the `junit4` and `ui-test` parts of the `androidx.compose.ui` AndroidX artifact.
+The `ComposeUiTestConfig` class is included, starting in version 1.13, in the `junit4` and `ui-test` parts of the `androidx.compose.ui` AndroidX artifact
 
-Compose test v2 APIs use `ComposeUiTestConfig` to customize the test environment. This configuration object consolidates environmental related APIs like `effectContext`, `runTestContext`, and `testTimeout` into a single object.
-
-This adapted import list names the v2 packages. The v2 rule factories such as `createComposeRule` live in `androidx.compose.ui.test.junit4.v2`, `runComposeUiTest` lives in `androidx.compose.ui.test.v2`, and `ComposeUiTestConfig` stays in `androidx.compose.ui.test`.
-
-```kotlin
-import androidx.compose.ui.input.InputMode
-import androidx.compose.ui.test.ComposeUiTestConfig
-import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.v2.runComposeUiTest
-import kotlin.coroutines.EmptyCoroutineContext
-import kotlin.time.Duration.Companion.seconds
-import org.junit.Rule
-import org.junit.Test
-```
+Compose test v2 APIs use `ComposeUiTestConfig` to customize the test environment. APIs that create setup functions for tests, such as `createComposeRule`, `runComposeUiTest`, and other related APIs, accept `ComposeUiTestConfig`. This configuration object consolidates environmental related APIs like `effectContext`, `runTestContext`, and `testTimeout` into a single object.
 
 ```kotlin
 val testConfig = ComposeUiTestConfig(
@@ -116,14 +106,16 @@ val rule = createComposeRule(config = testConfig)
 
 // OR
 
-runComposeUiTest(config = testConfig) {}
+    runComposeUiTest(config = testConfig) {}
 ```
 
 ### Input Mode
 
-This adapted note scopes the input mode default to Compose UI 1.13 and higher. The 1.13.0-alpha01 release notes list the default `InputMode.Touch`, and `ComposeUiTestConfig` starts in version 1.13.
+Note that a default `ComposeUiTestConfig` sets the initial input mode to `InputMode.Touch` at the start of each test. This might cause existing tests expecting keyboard mode (`InputMode.Keyboard`) to fail.
 
-Compose test v2 APIs enforce `InputMode.Touch` by default at the start of each test to ensure determinism and prevent input mode state from leaking between tests. Tests can fail during migration if they rely on non-touch input modes configured through instrumentation APIs before the test starts. To resolve this, specify the required input mode in `ComposeUiTestConfig`:
+Tests can fail during migration if they rely on non-touch input modes configured through instrumentation APIs before the test starts.
+
+To resolve this, specify the required input mode in `ComposeUiTestConfig`:
 
 ```kotlin
 class FocusTest {
@@ -187,61 +179,24 @@ To configure Robolectric for a single test class or method, use the `@Config` an
 
 Base classes are also searched for annotations. So if you find yourself specifying the same values on a large number of tests, you can create a base class and move your `@Config` annotation to that class.
 
-This adapted Kotlin form wraps `sdk` in brackets, because the Config reference lists `sdk` as an array element, and adds the imports its names need.
-
-```kotlin
-import android.os.Build
-import org.robolectric.annotation.Config
-
+```java
 @Config(
-  sdk = [Build.VERSION_CODES.TIRAMISU],
-  shadows = [ShadowFoo::class, ShadowBar::class]
+  sdk = Build.VERSION_CODES.TIRAMISU,
+  shadows = {ShadowFoo.class, ShadowBar.class}
 )
-class SandwichTest
+public class SandwichTest {
+}
 ```
 
 ### Properties File
 
 To configure all Robolectric tests within a package or group of packages, create a file named `robolectric.properties` in the appropriate package. Generally, this file would be placed within the appropriate package directory under `src/test/resources` in your project tree. Robolectric will search for properties files up the hierarchy of packages (including the unnamed default package at the top level), with values in deeper packages overriding values in more shallow packages. When test classes or methods have `@Config` annotations, those override any config from properties files.
 
-```properties
-sdk=33
-shadows=com.mycompany.ShadowFoo,com.mycompany.ShadowBar
-```
-
 If you wish to change the default for any configurable value for all your tests, you can provide a `GlobalConfigProvider` service implementation.
 
 ### SDK Level
 
-By default, Robolectric will run your code against the `targetSdk` specified in your module's `build.gradle`/`build.gradle.kts` or `AndroidManifest.xml` file. If you want to test your code under a different SDK, you can specify the desired SDK(s) using the `sdk`, `minSdk` and `maxSdk` config properties:
-
-This adapted Kotlin snippet adds the imports for its SDK constants and wraps the single `sdk` value in brackets, because `sdk` is an array element and `minSdk` is a plain `int` element.
-
-```kotlin
-import android.os.Build.VERSION_CODES.TIRAMISU
-import android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE
-import org.robolectric.annotation.Config
-
-@Config(sdk = [TIRAMISU, UPSIDE_DOWN_CAKE])
-class SandwichTest {
-  @Test
-  fun getSandwich_shouldReturnHamSandwich() {
-    // will run on TIRAMISU and UPSIDE_DOWN_CAKE
-  }
-
-  @Test
-  @Config(sdk = [TIRAMISU])
-  fun onTiramisu_getSandwich_shouldReturnChocolateWaferSandwich() {
-    // will run on TIRAMISU
-  }
-
-  @Test
-  @Config(minSdk = UPSIDE_DOWN_CAKE)
-  fun fromUpsideDownCakeOn_getSandwich_shouldReturnTunaSandwich() {
-    // will run on UPSIDE_DOWN_CAKE, VANILLA_ICE_CREAM, etc.
-  }
-}
-```
+By default, Robolectric will run your code against the `targetSdk` specified in your module's `build.gradle`/`build.gradle.kts` or `AndroidManifest.xml` file.
 
 Note that `sdk` and `minSdk`/`maxSdk` may not be specified in the same `@Config` annotation or file; however, `minSdk` and `maxSdk` may be specified together. If any of them is present, they override any SDK specification from a less-specific configuration location.
 
@@ -277,31 +232,71 @@ class SandwichTest {
 
 Configuration settings that can be used on a per-class or per-test basis.
 
-| Element | Description |
-| --- | --- |
-| `sdk` | The Android SDK level to emulate. This value will also be set as `Build.VERSION.SDK_INT`. |
-| `minSdk` | The minimum Android SDK level to emulate when running tests on multiple API versions. |
-| `maxSdk` | The maximum Android SDK level to emulate when running tests on multiple API versions. |
-| `qualifiers` | Qualifiers specifying device configuration for this test, such as "fr-normal-port-hdpi". If the string is prefixed with '+', the qualifiers that follow are overlaid on any more broadly-scoped qualifiers. |
-| `application` | The Application class to use in the test, this takes precedence over any application specified in the AndroidManifest.xml. |
-| `fontScale` | The default font scale. In U+, users will have a slider to determine font scale. In all previous APIs, font scales are either small (0.85f), normal (1.0f), large (1.15f) or huge (1.3f) |
-| `shadows` | A list of shadow classes to enable, in addition to those that are already present. |
-| `instrumentedPackages` | A list of instrumented packages, in addition to those that are already instrumented. |
+#### `sdk`
+
+The Android SDK level to emulate. This value will also be set as `Build.VERSION.SDK_INT`.
+
+#### `minSdk`
+
+The minimum Android SDK level to emulate when running tests on multiple API versions.
+
+#### `maxSdk`
+
+The maximum Android SDK level to emulate when running tests on multiple API versions.
+
+#### `qualifiers`
+
+Qualifiers specifying device configuration for this test, such as "fr-normal-port-hdpi".
+
+If the string is prefixed with '+', the qualifiers that follow are overlaid on any more broadly-scoped qualifiers.
+
+#### `application`
+
+The Application class to use in the test, this takes precedence over any application specified in the AndroidManifest.xml.
+
+#### `fontScale`
+
+The default font scale. In U+, users will have a slider to determine font scale. In all previous APIs, font scales are either small (0.85f), normal (1.0f), large (1.15f) or huge (1.3f)
+
+#### `shadows`
+
+A list of shadow classes to enable, in addition to those that are already present.
+
+#### `instrumentedPackages`
+
+A list of instrumented packages, in addition to those that are already instrumented.
 
 ### System Properties
 
 Some additional options can be configured globally by setting these system properties:
 
-| Property | Description | Default |
-| --- | --- | --- |
-| `robolectric.enabledSdks` | Comma-separated list of SDK levels or names (e.g. 33, 34 or TIRAMISU, UPSIDE_DOWN_CAKE) which are enabled for this process. Only tests targeting a listed SDKs will be run. | All SDKs |
-| `robolectric.offline` | Set to true to disable runtime fetching of jars. | `false` |
-| `robolectric.dependency.dir` | Specifies a folder containing runtime dependencies. | `null` |
-| `robolectric.dependency.repo.id` | Set the ID of the Maven repository to use for the runtime dependencies. | `mavenCentral` |
-| `robolectric.dependency.repo.url` | Set the URL of the Maven repository to use for the runtime dependencies. | `https://repo1.maven.org/maven2` |
-| `robolectric.logging.enabled` | Set to true to enable debug logging. | `false` |
+#### `robolectric.enabledSdks`
 
-When using Gradle, you can configure the System Properties for unit tests with the `android.testOptions.unitTests.all` block. For example, to override the Maven repository URL and ID to download the runtime dependencies from a repository other than Maven Central:
+Comma-separated list of SDK levels or names (e.g. 33, 34 or TIRAMISU, UPSIDE_DOWN_CAKE) which are enabled for this process. Only tests targeting a listed SDKs will be run.
+
+#### `robolectric.offline`
+
+Set to true to disable runtime fetching of jars.
+
+#### `robolectric.dependency.dir`
+
+Specifies a folder containing runtime dependencies.
+
+#### `robolectric.dependency.repo.id`
+
+Set the ID of the Maven repository to use for the runtime dependencies.
+
+#### `robolectric.dependency.repo.url`
+
+Set the URL of the Maven repository to use for the runtime dependencies.
+
+#### `robolectric.logging.enabled`
+
+Set to true to enable debug logging.
+
+When using Gradle, you can configure the System Properties for unit tests with the `android.testOptions.unitTests.all` block
+
+For example, to override the Maven repository URL and ID to download the runtime dependencies from a repository other than Maven Central:
 
 ```kotlin
 android {
@@ -326,30 +321,43 @@ android {
 
 Unit test suites are in active development, and their APIs and DSL syntax might change between releases.
 
+In your project's `gradle.properties` file, enable test suite support:
+
+```properties
+android.experimental.testSuiteSupport=true
+```
+
 To use unit test suites, make sure that your project meets the following requirements:
 
 - Android Studio Rabbit 3 Canary 3 or higher
+
 - AGP 9.6.0-alpha03 or higher
+
 - Gradle 9.7.1 or higher and JDK 17 or higher
+
 - A `com.android.application` or `com.android.library` module
 
 Unit test suites run local JVM tests in isolated `hostJar` source sets outside your module's default `src/test/` directory.
 
 Your suite accesses the target variant's classes and dependencies automatically without inheriting dependencies from the `testImplementation` configuration.
 
-To access merged Android resources, assets, manifests, and `R` classes, such as for Robolectric tests, set the `enableAndroidResources` property of the `TestSuiteHostJarSpec` interface to `true`.
+To access merged Android resources, assets, manifests, and `R` classes, such as for Robolectric tests, set the `enableAndroidResources` property of the `TestSuiteHostJarSpec` interface to `true`:
+
+```kotlin
+enableAndroidResources = true
+```
 
 ## Deprecations
 
-- Within the overloads for creating setup functions in tests, several overloads that accept individual configuration parameters -- such as `effectContext`, `runTestContext`, or `testTimeout` -- are deprecated. Update your tests to use `ComposeUiTestConfig` instead.
+- Within the overloads for creating setup functions in tests, several overloads that accept individual configuration parameters -- such as `effectContext`, `runTestContext`, or `testTimeout` -- are deprecated.
+
 - Alternatively, you can set `AndroidComposeUiTestFlags.isInputModeSetForDeviceTests = false` to temporarily disable setting the default input mode at the start of each test and retain legacy behavior while migrating your tests. This flag will be removed in the future, so if only a small number of tests fail, it is recommended to resolve the tests directly by changing their configuration instead.
 
 ## Troubleshooting
 
-| Issue | Solution |
-| --- | --- |
-| Tests can fail during migration if they rely on non-touch input modes configured through instrumentation APIs before the test starts. | To resolve this, specify the required input mode in `ComposeUiTestConfig` |
-| If you are not sure if resources are being loaded for a particular library | enable debug logging by setting the system property `robolectric.logging.enabled = true` and run your tests. |
+### Resource Loading
+
+enable debug logging by setting the system property `robolectric.logging.enabled = true` and run your tests.
 
 ## Related References
 
@@ -360,6 +368,8 @@ To access merged Android resources, assets, manifests, and `R` classes, such as 
 
 ## Sources
 
+- https://developer.android.com/build/dependencies#configure-dependencies-for-a-specific-build-variant
+- https://developer.android.com/agents/skills/testing/testing-setup/skill
 - https://developer.android.com/develop/ui/compose/testing
 - https://developer.android.com/develop/ui/compose/testing/migrate-v2
 - https://developer.android.com/training/testing/local-tests

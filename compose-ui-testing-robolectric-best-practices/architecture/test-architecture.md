@@ -15,6 +15,7 @@
 You must decide whether Robolectric's implementation is good enough for each use case, but here are some recommendations:
 
 - Use Robolectric for isolated UI behavior tests for components, feature or application tests. In general these tests check the state management and behavior of the UIs and don't interact with external dependencies.
+
 - Use Robolectric to take screenshots when the pixel accuracy is not critical. For example, to test how a component reacts to different font sizes or themes.
 
 ## Robolectric UI Tests
@@ -43,7 +44,7 @@ However, it emulates enough parts of Android to run unit tests and most UI tests
 
 Robolectric provides enough fidelity to run most UI tests but some cases will still require device tests, for example those related to system UI like edge-to-edge or picture-in-picture, or when relying on unsupported features, like `WebView`.
 
-`ComposeTestRule.enableAccessibilityChecks`: This requires API 34+ (Android U), and currently does not work on Robolectric.
+This requires API 34+ (Android U), and currently does not work on Robolectric.
 
 Instrumented tests: It is good practice to also run instrumented tests. That is, tests that run directly on-device.
 

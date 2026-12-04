@@ -16,11 +16,15 @@
 
 ## Semantics Tree
 
-UI tests in Compose use *semantics* to interact with the UI hierarchy. The *semantics tree* is generated alongside the UI hierarchy and describes the hierarchy.
+UI tests in Compose use *semantics* to interact with the UI hierarchy.
+
+The *semantics tree* is generated alongside the UI hierarchy and describes the hierarchy.
 
 The semantics framework is primarily used for accessibility, so tests take advantage of the information exposed by semantics about the UI hierarchy. Developers decide what and how much to expose.
 
-Testing a Compose UI is different from testing a view-based UI. In Compose, because only some composables *emit* UI into the UI hierarchy, you need a different approach to matching UI elements.
+Testing a Compose UI is different from testing a view-based UI.
+
+In Compose, because only some composables *emit* UI into the UI hierarchy, you need a different approach to matching UI elements.
 
 ### Add Properties to the Semantics Tree
 
@@ -65,20 +69,39 @@ composeTestRule
 
 ### Finder Reference
 
-| Finder          | Behavior                                                                          |
-| --------------- | --------------------------------------------------------------------------------- |
-| `onNodeWithTag` | Finds a semantics node identified by the given tag. Looks for an exact match only. |
-| `onRoot`        | Finds the root semantics node of the Compose tree.                                |
+#### `onNodeWithTag`
+
+Finds a semantics node identified by the given tag.
+
+Looks for an exact match only.
+
+#### `onRoot`
+
+Finds the root semantics node of the Compose tree.
 
 ### Collection Reference
 
-| Member         | Behavior                                                                                                                                                                                                      |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `filter`       | Returns all the nodes matching the given matcher.                                                                                                                                                             |
-| `filterToOne`  | Expects to return exactly one node matching the given matcher.                                                                                                                                               |
-| `onFirst`      | Returns the first node in this collection.                                                                                                                                                                   |
-| `onLast`       | Returns the last node in this collection.                                                                                                                                                                    |
-| `get(index)`   | Retrieve node at the given index of this collection. Any subsequent operation on its result will expect exactly one element found (unless `SemanticsNodeInteraction.assertDoesNotExist` is used) and will throw `AssertionError` if none or more than one element is found. |
+#### `filter`
+
+Returns all the nodes matching the given matcher.
+
+#### `filterToOne`
+
+Expects to return exactly one node matching the given matcher.
+
+#### `onFirst`
+
+Returns the first node in this collection.
+
+#### `onLast`
+
+Returns the last node in this collection.
+
+#### `get(index)`
+
+Retrieve node at the given index of this collection.
+
+Any subsequent operation on its result will expect exactly one element found (unless `SemanticsNodeInteraction.assertDoesNotExist` is used) and will throw `AssertionError` if none or more than one element is found.
 
 ## Matchers
 
@@ -98,39 +121,65 @@ composeTestRule.onNode(hasParent(hasText("Button")))
 
 ### Matcher Reference
 
-| Matcher                 | Behavior                                                                                                                                                                                                                  |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `hasText`               | Returns whether the node's text contains the given text. Note that in merged semantics tree there can be a list of text items that got merged from the child nodes. `text`: Value to match as one of the items in the list of text values. `substring`: Whether to use substring matching. `ignoreCase`: Whether case should be ignored. |
-| `hasTextExactly`        | Returns whether the node's text contains exactly the given `textValues` and nothing else.                                                                                                            |
-| `hasContentDescription` | Returns whether the node's content description contains the given value.                                                                                                                                                  |
-| `hasTestTag`            | Returns whether the node is annotated by the given test tag.                                                                                                                                                              |
-| `hasClickAction`        | Return whether the node has a semantics click action defined.                                                                                                                                                            |
+#### `hasText`
+
+Returns whether the node's text contains the given text.
+
+Note that in merged semantics tree there can be a list of text items that got merged from the child nodes.
+
+Value to match as one of the items in the list of text values.
+
+Whether to use substring matching.
+
+Whether case should be ignored.
+
+#### `hasTextExactly`
+
+Returns whether the node's text contains exactly the given `textValues` and nothing else.
+
+#### `hasContentDescription`
+
+Returns whether the node's content description contains the given value.
+
+#### `hasTestTag`
+
+Returns whether the node is annotated by the given test tag.
+
+#### `hasClickAction`
+
+Return whether the node has a semantics click action defined.
 
 ### SemanticsMatcher
 
-`SemanticsMatcher`: Wrapper for semantics matcher lambdas that allows to build string explaining to the developer what conditions were being tested.
+Wrapper for semantics matcher lambdas that allows to build string explaining to the developer what conditions were being tested.
 
 ```kotlin
-SemanticsMatcher(description: String, matcher: (SemanticsNode) -> Boolean)
+SemanticsMatcher(description: String, matcher: (SemanticsNode) -> Boolean)
 ```
 
 ```kotlin
-infix fun and(other: SemanticsMatcher): SemanticsMatcher
+infix fun and(other: SemanticsMatcher): SemanticsMatcher
 ```
 
 ```kotlin
-operator fun not(): SemanticsMatcher
+operator fun not(): SemanticsMatcher
 ```
 
 ```kotlin
-infix fun or(other: SemanticsMatcher): SemanticsMatcher
+infix fun or(other: SemanticsMatcher): SemanticsMatcher
 ```
 
-| Function                          | Behavior                                                                          |
-| --------------------------------- | --------------------------------------------------------------------------------- |
-| `expectValue`                     | Builds a predicate that tests whether the value of the given key is equal to `expectedValue`. |
-| `keyIsDefined`                    | Builds a predicate that tests whether the given key is defined in semantics.      |
-| `keyNotDefined`                   | Builds a predicate that tests whether the given key is NOT defined in semantics.  |
+#### `expectValue`
+
+Builds a predicate that tests whether the value of the given key is equal to `expectedValue`.
+
+#### `keyIsDefined`
+
+Builds a predicate that tests whether the given key is defined in semantics.
+
+#### `keyNotDefined`
+
+Builds a predicate that tests whether the given key is NOT defined in semantics.
 
 ## Merged and Unmerged Trees
 
@@ -205,16 +254,45 @@ composeTestRule.onNode(hasTestTag("Players"))
     .assert(hasText("John"))
 ```
 
-| Selector        | Behavior                                                                                                                                                                                                                                                                                                                                                                                        |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `onChildren`    | Returns children of this node at the moment of invocation, it only captures nodes that are currently present in the semantic tree. This is especially relevant for lazy layouts like 'LazyColumn' or 'LazyRow' where only a subset of items are currently composed and exist in the tree. Therefore, this function will only return those currently composed items, not all the items in the backing data set. |
-| `onChild`       | Returns exactly one child of this node. Use this only if this node has exactly one child.                                                                                                                                                                                                                                                                                                       |
-| `onChildAt`     | Returns child of this node at the given index.                                                                                                                                                                                                                                                                                                                                                  |
-| `onParent`      | Returns a parent of this node.                                                                                                                                                                                                                                                                                                                                                                  |
-| `onSibling`     | Returns exactly one sibling of this node. Use this only if this node has exactly one sibling.                                                                                                                                                                                                                                                                                                   |
-| `onSiblings`    | Returns all siblings of this node.                                                                                                                                                                                                                                                                                                                                                              |
-| `onAncestors`   | Returns all the ancestors of this node.                                                                                                                                                                                                                                                                                                                                                         |
-| `onDescendants` | Returns all the descendants of this node in Depth-First Search order. |
+#### `onChildren`
+
+Returns children of this node at the moment of invocation, it only captures nodes that are currently present in the semantic tree.
+
+This is especially relevant for lazy layouts like 'LazyColumn' or 'LazyRow' where only a subset of items are currently composed and exist in the tree.
+
+Therefore, this function will only return those currently composed items, not all the items in the backing data set.
+
+#### `onChild`
+
+Returns exactly one child of this node.
+
+Use this only if this node has exactly one child.
+
+#### `onChildAt`
+
+Returns child of this node at the given index.
+
+#### `onParent`
+
+Returns a parent of this node.
+
+#### `onSibling`
+
+Returns exactly one sibling of this node.
+
+Use this only if this node has exactly one sibling.
+
+#### `onSiblings`
+
+Returns all siblings of this node.
+
+#### `onAncestors`
+
+Returns all the ancestors of this node.
+
+#### `onDescendants`
+
+Returns all the descendants of this node in Depth-First Search order.
 
 ## Custom Semantics Properties
 
@@ -297,8 +375,11 @@ composeTestRule
 ## Anti-Patterns to Avoid
 
 - Using custom Semantics properties to expose visual properties such as colors, font size or rounded corner radius is not recommended, as it can pollute production code and wrong implementations can lead to bugs that are hard to find.
-- `onChild`: Use this only if this node has exactly one child.
-- `onSibling`: Use this only if this node has exactly one sibling.
+
+Use this only if this node has exactly one child.
+
+Use this only if this node has exactly one sibling.
+
 - Caution: Make sure you don't use `By.res(resourcePackage, resourceId)` as this formats the argument as `$resourcePackage:id/$resourceId`, which is different from `Modifier.testTag`.
 
 ## Related References

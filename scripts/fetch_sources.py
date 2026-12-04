@@ -27,8 +27,20 @@ def get(url):
 
 def html_to_text(raw):
     raw = re.sub(r"(?is)<(script|style|nav|header|footer|noscript)\b.*?</\1>", " ", raw)
+    raw = re.sub(r"(?is)<table\b[^>]*>.*?</table>", table_to_text, raw)
     raw = re.sub(r"(?i)<br\s*/?>|</(p|div|li|tr|h[1-6]|pre|table|dt|dd)>", "\n", raw)
     return html.unescape(re.sub(r"<[^>]+>", "", raw))
+
+
+def table_to_text(match):
+    rows = []
+    for row in re.findall(r"(?is)<tr\b[^>]*>(.*?)</tr>", match[0]):
+        cells = re.findall(r"(?is)<t[hd]\b[^>]*>(.*?)</t[hd]>", row)
+        if cells:
+            rows.append("| " + " | ".join(" ".join(html_to_text(cell).split()) for cell in cells) + " |")
+    if len(rows) > 1:
+        rows.insert(1, "| " + " | ".join(["---"] * (rows[0].count("|") - 1)) + " |")
+    return "\n\n" + html.escape("\n".join(rows)) + "\n\n"
 
 
 def article_text(raw):

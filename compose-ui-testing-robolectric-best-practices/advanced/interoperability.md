@@ -47,18 +47,21 @@ This API is specifically designed for testing Compose components nested inside V
 
 ### API
 
-| Receiver | Artifact |
-| --- | --- |
-| `ComposeTestRule.onRootWithViewInteraction` | `androidx.compose.ui:ui-test-junit4` |
-| `ComposeUiTest.onRootWithViewInteraction` | `androidx.compose.ui:ui-test` |
+#### `ComposeTestRule.onRootWithViewInteraction`
+
+`androidx.compose.ui:ui-test-junit4`
+
+#### `ComposeUiTest.onRootWithViewInteraction`
+
+`androidx.compose.ui:ui-test`
 
 ```kotlin
-fun ComposeTestRule.onRootWithViewInteraction(
-    interaction: ViewInteraction
-): SemanticsNodeInteractionsProvider
+fun ComposeTestRule.onRootWithViewInteraction(
+    interaction: ViewInteraction
+): SemanticsNodeInteractionsProvider
 ```
 
-`onRootWithViewInteraction`: It resolves the View from the Espresso interaction, locates all Compose roots within that view hierarchy, and creates a new, scoped `SemanticsNodeInteractionsProvider`.
+It resolves the View from the Espresso interaction, locates all Compose roots within that view hierarchy, and creates a new, scoped `SemanticsNodeInteractionsProvider`.
 
 ### With a Rule
 
@@ -125,16 +128,24 @@ fun testComposeButtonInsideViewPagerItem() = runComposeUiTest {
 
 Compose tests are synchronized by default with your UI. When you call an assertion or an action with the `ComposeTestRule`, the test is synchronized beforehand, waiting until the UI tree is idle.
 
-Compose testing now supports main thread synchronization, allowing you to safely call `waitForIdle`— and by extension, Compose UI actions and assertions — directly from the main thread. Changes to support main thread synchronization are included in `androidx.compose.ui:ui-test-junit4:1.13.0-alpha01+` and `androidx.compose.ui:ui-test:1.13.0-alpha01+`.
+Compose testing now supports main thread synchronization, allowing you to safely call `waitForIdle`— and by extension, Compose UI actions and assertions — directly from the main thread.
 
-Previously, Compose testing strictly enforced a two-thread model: test execution occurred on a background test thread, while UI updates happened on the main thread. Calling synchronization methods like `waitForIdle` or `runOnIdle` from the main thread (for example, inside a `runOnUiThread` block) would throw an `IllegalStateException` because the framework enforced strict thread checks to prevent main-thread synchronization. With main thread synchronization enabled, the Compose test framework can now advance the clock and process pending work even when blocking calls are made on the main thread.
+Changes to support main thread synchronization are included in `androidx.compose.ui:ui-test-junit4:1.13.0-alpha01+` and `androidx.compose.ui:ui-test:1.13.0-alpha01+`.
+
+Previously, Compose testing strictly enforced a two-thread model: test execution occurred on a background test thread, while UI updates happened on the main thread.
+
+Calling synchronization methods like `waitForIdle` or `runOnIdle` from the main thread (for example, inside a `runOnUiThread` block) would throw an `IllegalStateException` because the framework enforced strict thread checks to prevent main-thread synchronization.
+
+With main thread synchronization enabled, the Compose test framework can now advance the clock and process pending work even when blocking calls are made on the main thread.
 
 ### When to Use Main Thread Synchronization
 
 While keeping tests on the background thread remains the standard for pure Compose tests, main thread synchronization is highly advantageous in a few specific scenarios:
 
 - **Complex View interoperability**: When testing hybrid UIs containing both Compose and legacy Android Views, manipulating Views often requires running on the main thread. You can now interact with Views and assert on Compose nodes sequentially without constantly switching thread contexts.
+
 - **Synchronous state mutations**: If your architecture relies on strictly main-thread-bound state holders, you can now mutate state and immediately wait for the Compose UI to settle without leaving the main thread.
+
 - **Custom test runners**: If you are building custom testing infrastructure or utilizing environments where the test runner inherently executes on the main thread, Compose tests now execute cleanly without requiring background-thread delegation.
 
 For standard, Compose-only tests, you don't need to change your existing test code. The default background-thread execution remains fully supported and performant.
@@ -183,12 +194,10 @@ fun testBidirectionalInteropUIUpdates_new() {
 
 UI Automator lets you test an app from outside of the app's process.
 
-To begin using the modern UI Automator APIs, update your project's `build.gradle.kts` file to include the latest dependency:
-
 ```kotlin
 dependencies {
-  ...
-  androidTestImplementation("androidx.test.uiautomator:uiautomator:2.4.0-alpha05")
+    // Use to implement UIAutomator tests
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.4.1")
 }
 ```
 
@@ -234,6 +243,7 @@ val lazyColumn: UiObject2 = device.findObject(By.res("myLazyColumn"))
 
 ## Sources
 
+- https://developer.android.com/jetpack/androidx/releases/test-uiautomator
 - https://developer.android.com/training/testing/other-components/ui-automator
 - https://developer.android.com/develop/ui/compose/testing/interoperability
 - https://developer.android.com/develop/ui/compose/testing/synchronization

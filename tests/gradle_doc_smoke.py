@@ -29,7 +29,6 @@ dependencyResolutionManagement { repositories { google(); mavenCentral() } }
 rootProject.name = "doc-smoke"
 """
 
-# Fixture scaffolding only. The doc blocks below append to it.
 BUILD_PREAMBLE = """plugins {
     id("com.android.application") version "9.5.3"
     id("org.jetbrains.kotlin.plugin.compose") version "2.4.21"
@@ -105,12 +104,9 @@ FOCUS_IMPORTS = """@file:OptIn(androidx.compose.ui.test.ExperimentalTestApi::cla
 
 package example
 
-import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
-import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -124,7 +120,6 @@ import org.junit.runner.RunWith
 
 """
 
-# Category fixtures. Names match the categories used in the docs' includeCategories example.
 CATEGORY_KT = """package org.gradle.junit
 
 interface CategoryA
@@ -174,8 +169,6 @@ def focus_test_source(docs):
     if len(names) < 4:
         raise SmokeFailure(f"{rel}: expected at least 4 focus tests, found {names}")
     indented = "\n".join("    " + line if line else line for t in tests for line in t.splitlines() + [""])
-    imports = set(FOCUS_IMPORTS.splitlines())
-    header = "\n".join(line for line in header.splitlines() if not line.startswith("import ") or line not in imports)
     return FOCUS_IMPORTS + header.rstrip() + "\n\n" + indented + "\n}\n", names
 
 
@@ -245,15 +238,11 @@ def run_smoke(docs, workdir):
     rerun = doc_command(execution, "Force tests to run", "--rerun")
     select = [arg.replace("sampleTestMethod", focus_names[1])
               for arg in doc_command(execution, "Select tests", "--tests")]
-    expect("--rerun" in rerun, f"documented rerun command is `gradle {' '.join(rerun)}`")
-
-    # Documented config plus focus examples run and pass.
     project.run([TASK])
     cases = project.testcases()
     for name in focus_names:
         expect(cases.get(f"example.FocusNavigationTest.{name}") == [], f"doc focus example {name} passes")
 
-    # The detector must tell a rerun from a skipped task.
     status = project.task_status([TASK])
     expect(status == "UP-TO-DATE", f"plain repeat is not a rerun ({status})")
     status = project.task_status(["test", "--rerun"])
@@ -263,12 +252,10 @@ def run_smoke(docs, workdir):
     cases = project.testcases()
     expect(all(not v for v in cases.values()) and len(cases) == len(focus_names), "tests still pass after rerun")
 
-    # Documented --tests filter selects one test.
     project.run(select)
     cases = project.testcases()
     expect(list(cases) == [f"example.FocusNavigationTest.{focus_names[1]}"], f"documented `{' '.join(select)}` ran only {focus_names[1]}")
 
-    # Documented category filter is honoured by the Android local test task.
     project.write("build.gradle.kts", BUILD_PREAMBLE + config + "\n" + category)
     project.write("src/test/java/org/gradle/junit/Categories.kt", CATEGORY_KT)
     project.write("src/test/java/example/CategoryTests.kt", CATEGORY_TESTS_KT)

@@ -57,7 +57,7 @@ python3 scripts/verify_claims.py
 
 These commands validate the skill's structure and links, test the validators, and check the excerpts against current official sources using the repository's [`verification/`](https://github.com/just-joshn/compose-ui-testing-robolectric-best-practices-skill/tree/main/verification) ledgers. GitHub Actions runs these checks and Agnix.
 
-GitHub Actions also runs `python3 tests/gradle_doc_smoke.py` with Java 21, Gradle 9.8.0, and Android SDK 37.2. The smoke test runs examples directly from the references.
+GitHub Actions also runs `python3 tests/gradle_doc_smoke.py` with Java 21, Gradle 9.8.0, and Android SDK 37.2. The smoke test uses the documented Gradle configuration, commands, and focus tests in a sample Android project.
 
 ## License
 

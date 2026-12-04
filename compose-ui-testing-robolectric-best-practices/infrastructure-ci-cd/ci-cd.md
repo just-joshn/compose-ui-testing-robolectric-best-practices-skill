@@ -37,7 +37,9 @@ This table shows the minimum Java version required to run Robolectric tests agai
 | Android 7.1 | 25 | 8 |
 | Android 7.0 | 24 | 8 |
 
-Robolectric now supports API 24 (N) up to 37 (Cinnamon Bun), matching AndroidX's minimum SDK.
+### Robolectric 4.18 SDK Range
+
+Drop support for API 23. Robolectric now supports API 24 (N) up to 37 (Cinnamon Bun), matching AndroidX's minimum SDK.
 
 ### Java 17 and Higher
 
@@ -114,6 +116,8 @@ android {
 ```
 
 ## Linux arm64 Runners
+
+Robolectric 4.18 adds Linux arm64 support to the native runtime, supports native resources on SDK 36 and above, and contains many performance improvements and bug fixes.
 
 Robolectric's native runtime now includes Linux arm64 (aarch64) native libraries, so tests that use native SQLite (the default) and native graphics (`@GraphicsMode(NATIVE)`) can run on Linux arm64 environments, such as GitHub's `ubuntu-24.04-arm` runners, AWS Graviton machines, and arm64 Docker containers on Apple silicon. No configuration is needed.
 

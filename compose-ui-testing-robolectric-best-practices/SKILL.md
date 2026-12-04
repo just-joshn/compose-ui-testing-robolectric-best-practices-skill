@@ -100,7 +100,7 @@ Consult these references based on what you're doing. Read the references for the
 
 | Activity | Reference Files |
 | --- | --- |
-| **Migrating Compose testing v1 to v2** | [Test suite structure](core/test-suite-structure.md#v2-apis), [coroutines](testing-patterns/coroutines.md), [configuration](core/configuration.md#compose-test-environment) |
+| **Migrating Compose testing v1 to v2** | [Test suite structure](core/test-suite-structure.md#v2-apis), [coroutines](testing-patterns/coroutines.md), [configuration](core/configuration.md#compose-test-environment) (`ComposeUiTestConfig` needs Compose 1.13) |
 | **Moving a device test to Robolectric** | [Test architecture](architecture/test-architecture.md), [configuration](core/configuration.md), [test suite structure](core/test-suite-structure.md#running-on-robolectric) |
 | **Replacing brittle finders or explicit waits** | [Semantics and finders](core/semantics-finders.md), [synchronization](core/synchronization.md) |
 | **Reviewing test setup and isolation** | [Test suite structure](core/test-suite-structure.md), [component testing](testing-patterns/component-testing.md), [flaky tests](debugging/flaky-tests.md) |
@@ -116,7 +116,7 @@ Consult these references based on what you're doing. Read the references for the
 | **Configuring an experimental AGP test suite** | [Configuration](core/configuration.md#experimental-agp-unit-test-suites) |
 | **Setting up CI, mirrors, or offline SDK dependencies** | [CI/CD](infrastructure-ci-cd/ci-cd.md) |
 | **Filtering tests by variant, class, or method** | [Running tests](infrastructure-ci-cd/test-execution.md) |
-| **Grouping, skipping, or running tests across SDKs** | [JUnit 4 categories and annotations](infrastructure-ci-cd/test-execution.md#group-and-skip-tests), [Robolectric SDK configuration](core/configuration.md#sdk-level) |
+| **Grouping, skipping, or running tests across SDKs** | [JUnit 4 categories and annotations](infrastructure-ci-cd/test-execution.md#group-and-skip-tests), [Robolectric SDK configuration](core/configuration.md#sdk-level), [`robolectric.enabledSdks`](infrastructure-ci-cd/ci-cd.md#system-properties) |
 | **Collecting test reports, configuring parallel runs, or generating coverage** | [Running tests](infrastructure-ci-cd/test-execution.md), [CI/CD](infrastructure-ci-cd/ci-cd.md) |
 
 ### Advanced Patterns

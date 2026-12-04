@@ -5,7 +5,7 @@
 1. [Espresso and Compose Together](#espresso-and-compose-together)
 2. [Scoping Compose Searches to Views](#scoping-compose-searches-to-views)
 3. [Main Thread Synchronization](#main-thread-synchronization)
-4. [Interoperability with UiAutomator](#interoperability-with-uiautomator)
+4. [Interoperability with UiAutomator (Device Tests)](#interoperability-with-uiautomator-device-tests)
 5. [Related References](#related-references)
 6. [Sources](#sources)
 
@@ -179,7 +179,17 @@ fun testBidirectionalInteropUIUpdates_new() {
 }
 ```
 
-## Interoperability with UiAutomator
+## Interoperability with UiAutomator (Device Tests)
+
+UI Automator lets you test an app from outside of the app's process.
+
+To begin using the modern UI Automator APIs, update your project's `build.gradle.kts` file to include the latest dependency:
+
+```kotlin
+dependencies {
+  androidTestImplementation("androidx.test.uiautomator:uiautomator:2.4.0-alpha05")
+}
+```
 
 By default, composables are accessible from UiAutomator only by their convenient descriptors (displayed text, content description, etc.). If you want to access any composable that uses `Modifier.testTag`, you need to enable the semantic property `testTagsAsResourceId` for the particular composable's subtree. Enabling this behavior is useful for composables that don't have any other unique handle, such as scrollable composables (for example, `LazyColumn`).
 
@@ -223,6 +233,7 @@ val lazyColumn: UiObject2 = device.findObject(By.res("myLazyColumn"))
 
 ## Sources
 
+- https://developer.android.com/training/testing/other-components/ui-automator
 - https://developer.android.com/develop/ui/compose/testing/interoperability
 - https://developer.android.com/develop/ui/compose/testing/synchronization
 - https://developer.android.com/training/testing/local-tests/robolectric

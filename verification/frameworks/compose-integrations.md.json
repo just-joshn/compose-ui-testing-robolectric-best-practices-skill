@@ -28,6 +28,33 @@
       ]
     },
     {
+      "text": "@Composable\nfun AppNavHost(navController: NavHostController){\n  NavHost(navController = navController){ ... }\n}",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/navigation",
+          "quote": "@Composable fun AppNavHost(navController: NavHostController){ NavHost(navController = navController){ ... } }"
+        }
+      ]
+    },
+    {
+      "text": "Now you can test `AppNavHost` and all the navigation logic defined inside `NavHost` by passing an instance of the navigation testing artifact `TestNavHostController`. A UI test that verifies the start destination of your app and `NavHost` would look like this:",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/navigation",
+          "quote": "Now you can test AppNavHost and all the navigation logic defined inside NavHost by passing an instance of the navigation testing artifact TestNavHostController. A UI test that verifies the start destination of your app and NavHost would look like this:"
+        }
+      ]
+    },
+    {
+      "text": "class NavigationTest {\n\n    @get:Rule\n    val composeTestRule = createComposeRule()\n    lateinit var navController: TestNavHostController\n\n    @Before\n    fun setupAppNavHost() {\n        composeTestRule.setContent {\n            navController = TestNavHostController(LocalContext.current)\n            navController.navigatorProvider.addNavigator(ComposeNavigator())\n            AppNavHost(navController = navController)\n        }\n    }\n\n    // Unit test\n    @Test\n    fun appNavHost_verifyStartDestination() {\n        composeTestRule\n            .onNodeWithContentDescription(\"Start Screen\")\n            .assertIsDisplayed()\n    }\n}",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/navigation",
+          "quote": "class NavigationTest { @get:Rule val composeTestRule = createComposeRule() lateinit var navController: TestNavHostController @Before fun setupAppNavHost() { composeTestRule.setContent { navController = TestNavHostController(LocalContext.current) navController.navigatorProvider.addNavigator(ComposeNavigator()) AppNavHost(navController = navController) } } // Unit test @Test fun appNavHost_verifyStartDestination() { composeTestRule .onNodeWithContentDescription(\"Start Screen\") .assertIsDisplayed() } }"
+        }
+      ]
+    },
+    {
       "text": "You can test your navigation implementation in multiple ways, by performing clicks on the UI elements and then either verifying the displayed destination or by comparing the expected route against the current route.",
       "quotes": [
         {
@@ -42,6 +69,50 @@
         {
           "url": "https://developer.android.com/develop/ui/compose/navigation",
           "quote": "As you want to test your concrete app's implementation, clicks on the UI are preferable."
+        }
+      ]
+    },
+    {
+      "text": "You also can use the `navController` to check your assertions by comparing the current route to the expected one, using `navController`'s `currentBackStackEntry`:",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/navigation",
+          "quote": "You also can use the navController to check your assertions by comparing the current route to the expected one, using navController's currentBackStackEntry:"
+        }
+      ]
+    },
+    {
+      "text": "@Test\nfun appNavHost_clickAllProfiles_navigateToProfiles() {\n    composeTestRule.onNodeWithContentDescription(\"All Profiles\")\n        .performScrollTo()\n        .performClick()\n\n    assertTrue(navController.currentBackStackEntry?.destination?.hasRoute<Profile>() ?: false)\n}",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/navigation",
+          "quote": "@Test fun appNavHost_clickAllProfiles_navigateToProfiles() { composeTestRule.onNodeWithContentDescription(\"All Profiles\") .performScrollTo() .performClick() assertTrue(navController.currentBackStackEntry?.destination?.hasRoute<Profile>() ?: false) }"
+        }
+      ]
+    },
+    {
+      "text": "To use Hilt in your tests, include the `hilt-android-testing` dependency in your project:",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "To use Hilt in your tests, include the hilt-android-testing dependency in your project:"
+        }
+      ]
+    },
+    {
+      "text": "dependencies {\n    // For Robolectric tests.\n    testImplementation(\"com.google.dagger:hilt-android-testing:2.57.1\")\n    kspTest(\"com.google.dagger:hilt-android-compiler:2.57.1\")\n}",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "// For Robolectric tests."
+        },
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "testImplementation(\"com.google.dagger:hilt-android-testing:2.57.1\")"
+        },
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "kspTest(\"com.google.dagger:hilt-android-compiler:2.57.1\")"
         }
       ]
     },
@@ -82,6 +153,150 @@
       ]
     },
     {
+      "text": "To inject types into a test, use `@Inject` for field injection. To tell Hilt to populate the `@Inject` fields, call `hiltRule.inject()`.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "To inject types into a test, use @Inject for field injection. To tell Hilt to populate the @Inject fields, call hiltRule.inject()."
+        }
+      ]
+    },
+    {
+      "text": "@HiltAndroidTest\nclass SettingsScreenTest {\n\n    @get:Rule(order = 0)\n    val hiltRule = HiltAndroidRule(this)\n\n    @get:Rule(order = 1)\n    val composeRule = createAndroidComposeRule<HiltTestActivity>()\n\n    @Inject\n    lateinit var analyticsAdapter: AnalyticsAdapter\n\n    @Before\n    fun init() {\n        hiltRule.inject()\n    }\n}",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "@HiltAndroidTest"
+        },
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "class SettingsScreenTest {"
+        },
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "@get:Rule(order = 0)"
+        },
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "val hiltRule = HiltAndroidRule(this)"
+        },
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "@get:Rule(order = 1)"
+        },
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "val composeRule = createAndroidComposeRule<HiltTestActivity>()"
+        },
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "lateinit var analyticsAdapter: AnalyticsAdapter"
+        },
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "hiltRule.inject()"
+        }
+      ]
+    },
+    {
+      "text": "The Glance unit test API lets you test your Glance code without inflating views or needing a UI automator.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
+          "quote": "The Glance unit test API lets you test your Glance code without inflating views or needing a UI automator."
+        }
+      ]
+    },
+    {
+      "text": "The test doesn't render the composables under test, so it doesn't let you perform clicks. Instead, it uses matchers, which let you perform assertions on actions in clickables such as starting a service or activity.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
+          "quote": "The test doesn't render the composables under test, so it doesn't let you perform clicks. Instead, it uses matchers, which let you perform assertions on actions in clickables such as starting a service or activity."
+        }
+      ]
+    },
+    {
+      "text": "testImplementation 'androidx.glance:glance-testing:1.2.0'\ntestImplementation 'androidx.glance:glance-appwidget-testing:1.2.0'\n// You may include additional dependencies, such as Robolectric, if your test\n// needs to set a LocalContext.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
+          "quote": "testImplementation 'androidx.glance:glance-testing:1.2.0'"
+        },
+        {
+          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
+          "quote": "testImplementation 'androidx.glance:glance-appwidget-testing:1.2.0'"
+        },
+        {
+          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
+          "quote": "// You may include additional dependencies, such as Robolectric, if your test"
+        },
+        {
+          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
+          "quote": "// needs to set a LocalContext."
+        }
+      ]
+    },
+    {
+      "text": "You can target a test Composable with `provideComposable` and run your unit tests on one or multiple Glance nodes with `onNode` or `onAllNodes` respectively.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
+          "quote": "You can target a test Composable with provideComposable and run your unit tests on one or multiple Glance nodes with onNode or onAllNodes respectively."
+        }
+      ]
+    },
+    {
+      "text": "private const val FAKE_HEADLINE = \"EXTRA! EXTRA! READ ALL ABOUT IT!\"\n\nclass MyGlanceComposableTest {\n    @Test\n    fun myNewsItemComposable_largeSize_hasHeadline() = runGlanceAppWidgetUnitTest {\n        // Set the composable to test\n        provideComposable {\n            MyNewsItemComposable(FAKE_HEADLINE)\n        }\n\n        // Perform assertions\n        onNode(hasTestTag(\"headline\"))\n            .assertHasText(FAKE_HEADLINE)\n    }\n}",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
+          "quote": "private const val FAKE_HEADLINE = \"EXTRA! EXTRA! READ ALL ABOUT IT!\""
+        },
+        {
+          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
+          "quote": "class MyGlanceComposableTest {"
+        },
+        {
+          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
+          "quote": "fun myNewsItemComposable_largeSize_hasHeadline() = runGlanceAppWidgetUnitTest {"
+        },
+        {
+          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
+          "quote": "// Set the composable to test"
+        },
+        {
+          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
+          "quote": "provideComposable {"
+        },
+        {
+          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
+          "quote": "MyNewsItemComposable(FAKE_HEADLINE)"
+        },
+        {
+          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
+          "quote": "// Perform assertions"
+        },
+        {
+          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
+          "quote": "onNode(hasTestTag(\"headline\"))"
+        },
+        {
+          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
+          "quote": ".assertHasText(FAKE_HEADLINE)"
+        }
+      ]
+    },
+    {
+      "text": "If your composable function reads context using the `LocalContext.current()` method, you must set a context using `setContext()`. Otherwise, this step is optional.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
+          "quote": "If your composable function reads context using the LocalContext.current() method, you must set a context using setContext(). Otherwise, this step is optional."
+        }
+      ]
+    },
+    {
       "text": "You can use any JVM-based Android unit testing framework, such as Robolectric, to provide the context.",
       "quotes": [
         {
@@ -91,11 +306,38 @@
       ]
     },
     {
+      "text": "The `androidx.a2ui.compose:compose-ui-testing` testing library provides testing APIs that use a controller pattern idiomatic to Jetpack testing libraries, such as Navigation's `TestNavHostController`.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/agentic/testing",
+          "quote": "The androidx.a2ui.compose:compose-ui-testing testing library provides testing APIs that use a controller pattern idiomatic to Jetpack testing libraries, such as Navigation's TestNavHostController."
+        }
+      ]
+    },
+    {
       "text": "The testing APIs simplify test setup while provisioning real `A2uiMessageProcessor` instances, running their coroutines bound to the Compose test environment.",
       "quotes": [
         {
           "url": "https://developer.android.com/develop/ui/compose/agentic/testing",
           "quote": "The testing APIs simplify test setup while provisioning real A2uiMessageProcessor instances, running their coroutines bound to the Compose test environment."
+        }
+      ]
+    },
+    {
+      "text": "You can verify that an individual component resolves its data, dispatches actions, and renders correctly within your design system theme:",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/agentic/testing",
+          "quote": "You can verify that an individual component resolves its data, dispatches actions, and renders correctly within your design system theme:"
+        }
+      ]
+    },
+    {
+      "text": "@Test\nfun button_resolvesStubChildAndDispatchesAction() = runComposeUiTest {\n    // 1. Create the test controller\n    val controller = A2uiTestController(\n        // Provide a catalog containing the component under test\n        catalog = CustomComponentCatalog,\n        // Configure the component under test with concrete properties\n        initialComponents = listOf(\n            A2uiComponentPayload(\n                id = \"root\",\n                type = \"Button\",\n                properties = mapOf(\n                    \"child\" to \"btn_text\",\n                    \"variant\" to \"primary\",\n                    \"action\" to mapOf(\n                        \"event\" to mapOf(\n                            \"name\" to \"submit_form\",\n                            \"context\" to mapOf(\"username\" to mapOf(\"path\" to \"/user/name\")),\n                        ),\n                    ),\n                ),\n            ),\n            A2uiComponentPayload(\"btn_text\"),\n        ),\n        // Stub the required child component\n        componentStubs = listOf(\n            A2uiComponentStub.withId(\"btn_text\") { _, modifier ->\n                Text(\"Submit\", modifier = modifier)\n            },\n        ),\n        // Provide initial dynamic data\n        initialData = mapOf(\"user\" to mapOf(\"name\" to \"Test User\")),\n    )\n\n    // 2. Start background processing and initialize the surface\n    val surface = controller.start()\n\n    // 3. Mount the UI\n    setContent {\n        A2uiTestSurface(surface)\n    }\n\n    // 4. Interact using standard Compose UI semantics\n    onNodeWithText(\"Submit\").performClick()\n\n    // 5. Wait for Compose and A2UI background processes to settle\n    waitForIdle()\n    controller.waitForIdle()\n\n    // 6. Assert outbound actions were correctly evaluated and intercepted\n    val action = controller.dispatchedActions.single() as A2uiEventAction\n    assertEquals(\"submit_form\", action.eventName)\n    assertEquals(\"Test User\", action.context[\"username\"])\n}",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/agentic/testing",
+          "quote": "@Test fun button_resolvesStubChildAndDispatchesAction() = runComposeUiTest { // 1. Create the test controller val controller = A2uiTestController( // Provide a catalog containing the component under test catalog = CustomComponentCatalog, // Configure the component under test with concrete properties initialComponents = listOf( A2uiComponentPayload( id = \"root\", type = \"Button\", properties = mapOf( \"child\" to \"btn_text\", \"variant\" to \"primary\", \"action\" to mapOf( \"event\" to mapOf( \"name\" to \"submit_form\", \"context\" to mapOf(\"username\" to mapOf(\"path\" to \"/user/name\")), ), ), ), ), A2uiComponentPayload(\"btn_text\"), ), // Stub the required child component componentStubs = listOf( A2uiComponentStub.withId(\"btn_text\") { _, modifier -> Text(\"Submit\", modifier = modifier) }, ), // Provide initial dynamic data initialData = mapOf(\"user\" to mapOf(\"name\" to \"Test User\")), ) // 2. Start background processing and initialize the surface val surface = controller.start() // 3. Mount the UI setContent { A2uiTestSurface(surface) } // 4. Interact using standard Compose UI semantics onNodeWithText(\"Submit\").performClick() // 5. Wait for Compose and A2UI background processes to settle waitForIdle() controller.waitForIdle() // 6. Assert outbound actions were correctly evaluated and intercepted val action = controller.dispatchedActions.single() as A2uiEventAction assertEquals(\"submit_form\", action.eventName) assertEquals(\"Test User\", action.context[\"username\"]) }"
         }
       ]
     }

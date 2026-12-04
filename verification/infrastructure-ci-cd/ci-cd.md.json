@@ -154,11 +154,11 @@
       ]
     },
     {
-      "text": "Robolectric now supports API 24 (N) up to 37 (Cinnamon Bun), matching AndroidX's minimum SDK.",
+      "text": "Drop support for API 23. Robolectric now supports API 24 (N) up to 37 (Cinnamon Bun), matching AndroidX's minimum SDK.",
       "quotes": [
         {
           "url": "https://robolectric.org/upgrade_to_version_4",
-          "quote": "Robolectric now supports API 24 (N) up to 37 (Cinnamon Bun), matching AndroidX's minimum SDK"
+          "quote": "Drop support for API 23. Robolectric now supports API 24 (N) up to 37 (Cinnamon Bun), matching AndroidX's minimum SDK."
         }
       ]
     },
@@ -316,6 +316,15 @@
         {
           "url": "https://robolectric.org/configuring",
           "quote": "android { testOptions { unitTests.all { it.systemProperty(\"robolectric.dependency.repo.url\", \"https://local-mirror/repo\") it.systemProperty(\"robolectric.dependency.repo.id\", \"local\") // Username and password only needed when the local repository needs account information. it.systemProperty(\"robolectric.dependency.repo.username\", \"username\") it.systemProperty(\"robolectric.dependency.repo.password\", \"password\") // Since Robolectric 4.9.1, these are available it.systemProperty(\"robolectric.dependency.proxy.host\", project.findProperty(\"systemProp.https.proxyHost\") ?: System.getenv(\"ROBOLECTRIC_PROXY_HOST\")) it.systemProperty(\"robolectric.dependency.proxy.port\", project.findProperty(\"systemProp.https.proxyPort\") ?: System.getenv(\"ROBOLECTRIC_PROXY_PORT\")) } } }"
+        }
+      ]
+    },
+    {
+      "text": "Robolectric 4.18 adds Linux arm64 support to the native runtime, supports native resources on SDK 36 and above, and contains many performance improvements and bug fixes.",
+      "quotes": [
+        {
+          "url": "https://github.com/robolectric/robolectric/releases/tag/robolectric-4.18",
+          "quote": "Robolectric 4.18 adds Linux arm64 support to the native runtime, supports native resources on SDK 36 and above, and contains many performance improvements and bug fixes."
         }
       ]
     },

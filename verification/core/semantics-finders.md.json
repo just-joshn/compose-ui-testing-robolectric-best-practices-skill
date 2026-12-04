@@ -659,6 +659,15 @@
       ]
     },
     {
+      "text": "UI Automator lets you test an app from outside of the app's process.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/training/testing/other-components/ui-automator",
+          "quote": "UI Automator lets you test an app from outside of the app's process."
+        }
+      ]
+    },
+    {
       "text": "By default, composables are accessible from UiAutomator only by their convenient descriptors (displayed text, content description, etc.). If you want to access any composable that uses `Modifier.testTag`, you need to enable the semantic property `testTagsAsResourceId` for the particular composable's subtree.",
       "quotes": [
         {

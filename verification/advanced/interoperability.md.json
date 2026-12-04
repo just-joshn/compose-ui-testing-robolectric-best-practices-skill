@@ -322,6 +322,33 @@
       ]
     },
     {
+      "text": "UI Automator lets you test an app from outside of the app's process.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/training/testing/other-components/ui-automator",
+          "quote": "UI Automator lets you test an app from outside of the app's process."
+        }
+      ]
+    },
+    {
+      "text": "To begin using the modern UI Automator APIs, update your project's `build.gradle.kts` file to include the latest dependency:",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/training/testing/other-components/ui-automator",
+          "quote": "To begin using the modern UI Automator APIs, update your project's build.gradle.kts file to include the latest dependency:"
+        }
+      ]
+    },
+    {
+      "text": "dependencies {\n  androidTestImplementation(\"androidx.test.uiautomator:uiautomator:2.4.0-alpha05\")\n}",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/training/testing/other-components/ui-automator",
+          "quote": "androidTestImplementation(\"androidx.test.uiautomator:uiautomator:2.4.0-alpha05\")"
+        }
+      ]
+    },
+    {
       "text": "By default, composables are accessible from UiAutomator only by their convenient descriptors (displayed text, content description, etc.). If you want to access any composable that uses `Modifier.testTag`, you need to enable the semantic property `testTagsAsResourceId` for the particular composable's subtree. Enabling this behavior is useful for composables that don't have any other unique handle, such as scrollable composables (for example, `LazyColumn`).",
       "quotes": [
         {

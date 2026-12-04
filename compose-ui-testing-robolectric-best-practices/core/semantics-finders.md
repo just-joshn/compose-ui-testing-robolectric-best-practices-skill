@@ -8,7 +8,7 @@
 4. [Merged and Unmerged Trees](#merged-and-unmerged-trees)
 5. [Selectors](#selectors)
 6. [Custom Semantics Properties](#custom-semantics-properties)
-7. [Test Tags with UiAutomator](#test-tags-with-uiautomator)
+7. [Test Tags with UiAutomator (Device Tests)](#test-tags-with-uiautomator-device-tests)
 8. [Scope Compose Searches to Views](#scope-compose-searches-to-views)
 9. [Anti-Patterns to Avoid](#anti-patterns-to-avoid)
 10. [Related References](#related-references)
@@ -236,7 +236,9 @@ composeTestRule
 
 You should only use custom Semantics properties when it's hard to match a specific item using the given finders and matchers.
 
-## Test Tags with UiAutomator
+## Test Tags with UiAutomator (Device Tests)
+
+UI Automator lets you test an app from outside of the app's process.
 
 By default, composables are accessible from UiAutomator only by their convenient descriptors (displayed text, content description, etc.). If you want to access any composable that uses `Modifier.testTag`, you need to enable the semantic property `testTagsAsResourceId` for the particular composable's subtree.
 
@@ -298,6 +300,7 @@ composeTestRule
 
 ## Sources
 
+- https://developer.android.com/training/testing/other-components/ui-automator
 - https://developer.android.com/develop/ui/compose/testing/semantics
 - https://developer.android.com/develop/ui/compose/testing/apis
 - https://developer.android.com/develop/ui/compose/testing/common-patterns

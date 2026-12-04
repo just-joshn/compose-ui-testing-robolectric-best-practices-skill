@@ -20,6 +20,7 @@ https://developer.android.com/training/testing/different-screens
 https://developer.android.com/training/testing/ui-tests
 https://developer.android.com/training/testing/local-tests
 https://developer.android.com/training/testing/fundamentals/test-doubles
+https://developer.android.com/training/testing/other-components/ui-automator
 https://developer.android.com/studio/preview/compose-screenshot-testing
 https://developer.android.com/studio/preview/compose-screenshot-testing-with-testsuites
 https://developer.android.com/studio/preview/test-suites

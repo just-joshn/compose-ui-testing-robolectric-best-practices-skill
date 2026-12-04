@@ -35,7 +35,7 @@ Robolectric has very limited APIs for View interaction. In most cases, test writ
 
 ## Scoping Compose Searches to Views
 
-The `onRootWithViewInteraction` API is included in `androidx.compose.ui:ui-test-junit4:1.12.0-alpha01+` and `androidx.compose.ui:ui-test:1.12.0-alpha01+`. This API is experimental and subject to change.
+Note: The `onRootWithViewInteraction` API is included in `androidx.compose.ui:ui-test-junit4:1.12.0-alpha01+` and `androidx.compose.ui:ui-test:1.12.0-alpha01+`. This API is experimental and subject to change.
 
 When migrating complex UIs to Compose, you might encounter identical Compose elements nested inside multiple traditional Android Views—such as within a `RecyclerView` or a `ViewPager`. In these scenarios, a standard Compose search like `onNodeWithText("Save")` might fail with a "Multiple nodes found" error.
 
@@ -43,17 +43,11 @@ Instead of modifying your production code to inject dynamic test tags to disting
 
 Use the `onRootWithViewInteraction` API on your test rule. This function accepts an Espresso `ViewInteraction`, allowing you to leverage Espresso to isolate a specific container View and perform Compose interactions exclusively within that scoped hierarchy.
 
-This API is specifically designed for testing Compose components nested inside Views. To test Views nested inside Compose, continue using standard Espresso interactions.
+Note: This API is specifically designed for testing Compose components nested inside Views. To test Views nested inside Compose, continue using standard Espresso interactions.
 
 ### API
 
 #### `ComposeTestRule.onRootWithViewInteraction`
-
-`androidx.compose.ui:ui-test-junit4`
-
-#### `ComposeUiTest.onRootWithViewInteraction`
-
-`androidx.compose.ui:ui-test`
 
 ```kotlin
 fun ComposeTestRule.onRootWithViewInteraction(
@@ -62,6 +56,16 @@ fun ComposeTestRule.onRootWithViewInteraction(
 ```
 
 It resolves the View from the Espresso interaction, locates all Compose roots within that view hierarchy, and creates a new, scoped `SemanticsNodeInteractionsProvider`.
+
+#### `ComposeUiTest.onRootWithViewInteraction`
+
+```kotlin
+fun ComposeUiTest.onRootWithViewInteraction(interaction: ViewInteraction): SemanticsNodeInteractionsProvider
+```
+
+Scopes Compose interactions to the View hierarchy matched by an Espresso `ViewInteraction`.
+
+Resolves the View from `interaction`, locates all Compose roots within that hierarchy, and creates a scoped `SemanticsNodeInteractionsProvider`.
 
 ### With a Rule
 
@@ -203,7 +207,7 @@ dependencies {
 
 By default, composables are accessible from UiAutomator only by their convenient descriptors (displayed text, content description, etc.). If you want to access any composable that uses `Modifier.testTag`, you need to enable the semantic property `testTagsAsResourceId` for the particular composable's subtree. Enabling this behavior is useful for composables that don't have any other unique handle, such as scrollable composables (for example, `LazyColumn`).
 
-This feature is available in Jetpack Compose version 1.2.0-alpha08 and higher.
+Note: This feature is available in Jetpack Compose version 1.2.0-alpha08 and higher.
 
 Enable the semantic property only once high in your composables hierarchy to ensure all nested composables with `Modifier.testTag` are accessible from UiAutomator.
 

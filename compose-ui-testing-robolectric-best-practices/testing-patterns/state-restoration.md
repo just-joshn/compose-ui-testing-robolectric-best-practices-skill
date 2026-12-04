@@ -38,7 +38,11 @@ class MyStateRestorationTests {
 
 ## StateRestorationTester API Reference
 
-### androidx.compose.ui:ui-test-junit4 StateRestorationTester
+### `androidx.compose.ui:ui-test-junit4` `StateRestorationTester`
+
+```kotlin
+class StateRestorationTester
+```
 
 Helps to test the state restoration for your Composable component.
 
@@ -48,11 +52,16 @@ Note that this tests only the restoration of the local state of the composable y
 
 It is not testing the integration with any other life cycles or Activity callbacks.
 
-#### emulateSavedInstanceStateRestore
+#### `emulateSavedInstanceStateRestore`
 
 Saves all the state stored via savedInstanceState or `androidx.compose.runtime.saveable.rememberSaveable`, disposes current composition, and composes again the content passed to `setContent`. Allows to test how your component behaves when the state restoration is happening. Note that the state stored via regular `state()` or `remember()` will be lost.
 
-### androidx.compose.ui:ui-test StateRestorationTester
+### `androidx.compose.ui:ui-test` `StateRestorationTester`
+
+```kotlin
+@ExperimentalTestApi
+class StateRestorationTester
+```
 
 Helps to test the state restoration for your Composable component.
 
@@ -62,19 +71,9 @@ Note that this only tests the restoration of the local state of the composable y
 
 It is not testing the integration with app and/or platform specific lifecycles.
 
-#### emulateSaveAndRestore
+#### `emulateSaveAndRestore`
 
 Emulates a save and restore cycle of the current composition. First all state that is remembered with `rememberSaveable` is stored, then the current composition is disposed, and finally the composition is composed again. This allows you to test how your component behaves when state restoration is happening. Note that state stored via `remember` will be lost.
-
-### Classes
-
-#### `androidx.compose.ui:ui-test-junit4`
-
-`class StateRestorationTester`
-
-#### `androidx.compose.ui:ui-test`
-
-`@ExperimentalTestApi class StateRestorationTester`
 
 ## Activity Recreation on Robolectric
 

@@ -25,7 +25,7 @@
       "url": "https://robolectric.org/androidx_test"
     },
     {
-      "text": "The `onRootWithViewInteraction` API is included in `androidx.compose.ui:ui-test-junit4:1.12.0-alpha01+` and `androidx.compose.ui:ui-test:1.12.0-alpha01+`. This API is experimental and subject to change.",
+      "text": "Note: The `onRootWithViewInteraction` API is included in `androidx.compose.ui:ui-test-junit4:1.12.0-alpha01+` and `androidx.compose.ui:ui-test:1.12.0-alpha01+`. This API is experimental and subject to change.",
       "url": "https://developer.android.com/develop/ui/compose/testing/interoperability"
     },
     {
@@ -41,15 +41,7 @@
       "url": "https://developer.android.com/develop/ui/compose/testing/interoperability"
     },
     {
-      "text": "This API is specifically designed for testing Compose components nested inside Views. To test Views nested inside Compose, continue using standard Espresso interactions.",
-      "url": "https://developer.android.com/develop/ui/compose/testing/interoperability"
-    },
-    {
-      "text": "`androidx.compose.ui:ui-test-junit4`",
-      "url": "https://developer.android.com/develop/ui/compose/testing/interoperability"
-    },
-    {
-      "text": "`androidx.compose.ui:ui-test`",
+      "text": "Note: This API is specifically designed for testing Compose components nested inside Views. To test Views nested inside Compose, continue using standard Espresso interactions.",
       "url": "https://developer.android.com/develop/ui/compose/testing/interoperability"
     },
     {
@@ -59,6 +51,18 @@
     {
       "text": "It resolves the View from the Espresso interaction, locates all Compose roots within that view hierarchy, and creates a new, scoped `SemanticsNodeInteractionsProvider`.",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
+    },
+    {
+      "text": "fun ComposeUiTest.onRootWithViewInteraction(interaction: ViewInteraction): SemanticsNodeInteractionsProvider",
+      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/ComposeUiTest"
+    },
+    {
+      "text": "Scopes Compose interactions to the View hierarchy matched by an Espresso `ViewInteraction`.",
+      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/ComposeUiTest"
+    },
+    {
+      "text": "Resolves the View from `interaction`, locates all Compose roots within that hierarchy, and creates a scoped `SemanticsNodeInteractionsProvider`.",
+      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/ComposeUiTest"
     },
     {
       "text": "Scopes the Compose interaction to the View hierarchy matched by the provided Espresso `ViewInteraction`.",
@@ -157,7 +161,7 @@
       "url": "https://developer.android.com/develop/ui/compose/testing/interoperability"
     },
     {
-      "text": "This feature is available in Jetpack Compose version 1.2.0-alpha08 and higher.",
+      "text": "Note: This feature is available in Jetpack Compose version 1.2.0-alpha08 and higher.",
       "url": "https://developer.android.com/develop/ui/compose/testing/interoperability"
     },
     {

@@ -13,7 +13,11 @@
       "url": "https://developer.android.com/training/testing/fundamentals/test-doubles"
     },
     {
-      "text": "Fakes don't require a mocking framework and are lightweight. They are preferred.",
+      "text": "There are various types of test doubles:",
+      "url": "https://developer.android.com/training/testing/fundamentals/test-doubles"
+    },
+    {
+      "text": "| Fake | A test double that has a \"working\" implementation of the class, but it is implemented in a way that makes it good for tests but unsuitable for production. Example: an in-memory database. Fakes don't require a mocking framework and are lightweight. They are preferred. |\n| --- | --- |\n| Mock | A test double that behaves how you program it to behave and that has expectations about its interactions. Mocks will fail tests if their interactions don't match the requirements that you define. Mocks are usually created with a mocking framework to achieve all this. Example: Verify that a method in a database was called exactly once. |\n| Stub | A test double that behaves how you program it to behave but doesn't have expectations about its interactions. Usually created with a mocking framework. Fakes are preferred over stubs for simplicity. |\n| Dummy | A test double that is passed around but not used, such as if you just need to provide it as a parameter. Example: an empty function passed as a click callback. |\n| Spy | A wrapper over a real object which also keeps track of some additional information, similar to mocks. They are usually avoided for adding complexity. Fakes or mocks are therefore preferred over spies. |\n| Shadow | Fake used in Robolectric. |",
       "url": "https://developer.android.com/training/testing/fundamentals/test-doubles"
     },
     {
@@ -33,11 +37,7 @@
       "url": "https://robolectric.org"
     },
     {
-      "text": "Robolectric works by creating a runtime environment that includes the real Android framework code.",
-      "url": "https://robolectric.org/extending"
-    },
-    {
-      "text": "However, there are limitations:",
+      "text": "Robolectric works by creating a runtime environment that includes the real Android framework code. This means when your tests or code under test calls into the Android framework, you get a more realistic experience as for the most part the same code is executed as would be on a real device. However, there are limitations:",
       "url": "https://robolectric.org/extending"
     },
     {
@@ -134,10 +134,6 @@
     },
     {
       "text": "Typically `@Implementation` methods should have the `protected` modifier. The intention is to reduce the API surface area of the Shadows; the test author should always call such methods on the Android framework class directly.",
-      "url": "https://robolectric.org/extending"
-    },
-    {
-      "text": "Don't override `equals`, `hashCode` and `toString` in shadows",
       "url": "https://robolectric.org/extending"
     },
     {

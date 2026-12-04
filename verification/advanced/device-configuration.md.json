@@ -13,12 +13,16 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/DeviceConfigurationOverride"
     },
     {
-      "text": "To apply a specific override, wrap the content under test in a call to the `DeviceConfigurationOverride()` top-level function, passing the override to apply as a parameter.",
-      "url": "https://developer.android.com/develop/ui/compose/testing/common-patterns"
+      "text": "Applies `DeviceConfigurationOverride` to the content under test to apply some configuration override.",
+      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/DeviceConfigurationOverride.composable"
     },
     {
       "text": "This can be useful to locally test behavior in isolation that depends on properties that are normally device-wide, such as font scale, screen size and layout direction.",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/DeviceConfigurationOverride.composable"
+    },
+    {
+      "text": "To apply a specific override, wrap the content under test in a call to the `DeviceConfigurationOverride()` top-level function, passing the override to apply as a parameter.",
+      "url": "https://developer.android.com/develop/ui/compose/testing/common-patterns"
     },
     {
       "text": "For example, the following code applies the `DeviceConfigurationOverride.ForcedSize()` override to change the density locally, forcing the `MyScreen` composable to be rendered in a large landscape window, even if the device the test is running on doesn't support that window size directly:",
@@ -26,10 +30,6 @@
     },
     {
       "text": "composeTestRule.setContent {\n    DeviceConfigurationOverride(\n        DeviceConfigurationOverride.ForcedSize(DpSize(1280.dp, 800.dp))\n    ) {\n        MyScreen() // Will be rendered in the space for 1280dp by 800dp without clipping.\n    }\n}",
-      "url": "https://developer.android.com/develop/ui/compose/testing/common-patterns"
-    },
-    {
-      "text": "The companion object of `DeviceConfigurationOverride` has the following extension functions, which override device-level configuration properties:",
       "url": "https://developer.android.com/develop/ui/compose/testing/common-patterns"
     },
     {
@@ -121,7 +121,7 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/DeviceConfigurationOverride.Companion"
     },
     {
-      "text": "if `true`, render content under test in dark mode.",
+      "text": "A `DeviceConfigurationOverride` that overrides the dark mode or light mode theme for the contained content. Inside the content under test, `isSystemInDarkTheme()` will return `isDarkMode`.",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/DeviceConfigurationOverride.Companion"
     },
     {
@@ -129,7 +129,15 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/DeviceConfigurationOverride.Companion"
     },
     {
+      "text": "A `DeviceConfigurationOverride` that overrides the available size for the contained content.",
+      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/DeviceConfigurationOverride.Companion"
+    },
+    {
       "text": "This is only suitable for tests, since this will override `LocalDensity` to ensure that the size is met (as opposed to `Modifier.requiredSize` which will result in clipping).",
+      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/DeviceConfigurationOverride.Companion"
+    },
+    {
+      "text": "A `DeviceConfigurationOverride` that overrides the window size for the contained content.",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/DeviceConfigurationOverride.Companion"
     },
     {
@@ -169,7 +177,7 @@
       "url": "https://robolectric.org/device-configuration"
     },
     {
-      "text": "If screen orientation is specified, width and height will be swapped as appropriate",
+      "text": "| Property | Calculated value (if unspecified) | Default | Other rules |\n| --- | --- | --- | --- |\n| MCC and MNC | None | None |  |\n| Language, region, and script (locale) | None | en-rUS |  |\n| Layout direction | The locale’s layout direction | ldltr |  |\n| Smallest width | The smallest of width and height | sw320dp |  |\n| Width | If screen size is specified, the corresponding width as declared here | w320dp | If screen orientation is specified, width and height will be swapped as appropriate |\n| Height | If screen size is specified, the corresponding height as declared here. If screen aspect is specified as long, the height is increased by 25%. | h470dp | If screen orientation is specified, width and height will be swapped as appropriate |\n| Screen size | If height and width are specified, the corresponding screen size as declared here | normal |  |\n| Screen aspect | If width and height are specified, long will be used if the ratio of height to width is at least 1.75 | notlong |  |\n| Round screen | If UI mode is watch then round | notround |  |\n| Wide color gamut | None | nowidecg |  |\n| High dynamic range | None | lowdr |  |\n| Screen orientation | If width and height are specified, port or land as appropriate | port |  |\n| UI mode | None |  | normal, except this property isn't included in the qualifier list |\n| Night mode | None | notnight |  |\n| Screen pixel density | None | mdpi |  |\n| Touchscreen type | None | finger |  |\n| Keyboard availability | None | keyssoft |  |\n| Primary text input method | None | nokeys |  |\n| Navigation key availability | None | navhidden |  |\n| Primary non-touch navigation method | None | nonav |  |\n| Platform version |  |  | The SDK level currently active. Need not be specified. |",
       "url": "https://robolectric.org/device-configuration"
     },
     {
@@ -189,19 +197,19 @@
       "url": "https://robolectric.org/device-configuration"
     },
     {
+      "text": "@Test\n@Config(qualifiers = \"+port\")\nfun testOrientationChange() {\n  val controller = Robolectric.buildActivity(MyActivity::class)\n  controller.setup()\n  // assert that activity is in portrait mode\n  RuntimeEnvironment.setQualifiers(\"+land\")\n  controller.configurationChange()\n  // assert that activity is in landscape mode\n}",
+      "url": "https://robolectric.org/device-configuration"
+    },
+    {
       "text": "The string parameter to `RuntimeEnvironment.setQualifiers()` has the same rules as `Config.qualifiers`.",
       "url": "https://robolectric.org/device-configuration"
     },
     {
-      "text": "`RuntimeEnvironment.setQualifiers()` updates the system and application resources with the new configuration, but does not trigger any action on extant activities or other components.",
+      "text": "Note that `RuntimeEnvironment.setQualifiers()` updates the system and application resources with the new configuration, but does not trigger any action on extant activities or other components. `ActivityController.configurationChange()` can be used to simulate the sequence of events that take place on a device when its configuration changes.",
       "url": "https://robolectric.org/device-configuration"
     },
     {
-      "text": "`ActivityController.configurationChange()` can be used to simulate the sequence of events that take place on a device when its configuration changes.",
-      "url": "https://robolectric.org/device-configuration"
-    },
-    {
-      "text": "If not, `ActivityController` destroys and recreates the Activity.",
+      "text": "If the Activity is configured to handle the configuration changes, `ActivityController.configurationChange()` will call the Activity’s `onConfigurationChanged()` method. If not, `ActivityController` destroys and recreates the Activity.",
       "url": "https://robolectric.org/device-configuration"
     },
     {

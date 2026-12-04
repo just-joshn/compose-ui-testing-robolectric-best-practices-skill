@@ -36,17 +36,17 @@ Robolectric can take screenshots natively, but you need a third-party library to
 
 ## Device Tests
 
-Robolectric is not a complete replacement for an emulator because it doesn't support all the features and APIs.
+Robolectric is not a complete replacement for an emulator because it doesn't support all the features and APIs. For example, Robolectric doesn't have a screen like an emulator does, and some APIs are only partially supported. However, it emulates enough parts of Android to run unit tests and most UI tests reliably.
 
-Robolectric doesn't have a screen like an emulator does, and some APIs are only partially supported.
-
-However, it emulates enough parts of Android to run unit tests and most UI tests reliably.
-
-Robolectric provides enough fidelity to run most UI tests but some cases will still require device tests, for example those related to system UI like edge-to-edge or picture-in-picture, or when relying on unsupported features, like `WebView`.
-
-This requires API 34+ (Android U), and currently does not work on Robolectric.
+In summary, Robolectric provides enough fidelity to run most UI tests but some cases will still require device tests, for example those related to system UI like edge-to-edge or picture-in-picture, or when relying on unsupported features, like `WebView`.
 
 Instrumented tests: It is good practice to also run instrumented tests. That is, tests that run directly on-device.
+
+### `ComposeTestRule.enableAccessibilityChecks`
+
+Enables accessibility checks that will be run before every action that is expected to change the UI.
+
+This requires API 34+ (Android U), and currently does not work on Robolectric.
 
 ## Robolectric for Unit Tests
 

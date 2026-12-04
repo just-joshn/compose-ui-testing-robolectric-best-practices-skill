@@ -5,11 +5,51 @@
       "url": "https://developer.android.com/develop/ui/compose/navigation"
     },
     {
+      "text": "The level of indirection provided by the `composable` lambda is what lets you separate your Navigation code from the composable itself. This works in two directions:",
+      "url": "https://developer.android.com/develop/ui/compose/navigation"
+    },
+    {
+      "text": "- Pass only parsed arguments into your composable",
+      "url": "https://developer.android.com/develop/ui/compose/navigation"
+    },
+    {
+      "text": "- Pass lambdas that should be triggered by the composable to navigate, rather than the `NavController` itself.",
+      "url": "https://developer.android.com/develop/ui/compose/navigation"
+    },
+    {
+      "text": "For example, a `ProfileScreen` composable that takes in a `userId` as input and allows users to navigate to a friend's profile page might have the signature of:",
+      "url": "https://developer.android.com/develop/ui/compose/navigation"
+    },
+    {
+      "text": "@Composable\nfun ProfileScreen(\n    userId: String,\n    navigateToFriendProfile: (friendUserId: String) -> Unit\n) {\n ...\n}",
+      "url": "https://developer.android.com/develop/ui/compose/navigation"
+    },
+    {
+      "text": "This way, the `ProfileScreen` composable works independently from Navigation, allowing it to be tested independently. The `composable` lambda would encapsulate the minimal logic needed to bridge the gap between the Navigation APIs and your composable:",
+      "url": "https://developer.android.com/develop/ui/compose/navigation"
+    },
+    {
+      "text": "@Serializable data class Profile(id: String)\n\ncomposable<Profile> { backStackEntry ->\n    val profile = backStackEntry.toRoute<Profile>()\n    ProfileScreen(userId = profile.id) { friendUserId ->\n        navController.navigate(route = Profile(id = friendUserId))\n    }\n}",
+      "url": "https://developer.android.com/develop/ui/compose/navigation"
+    },
+    {
       "text": "It is recommended to write tests that cover your app navigation requirements by testing the `NavHost`, navigation actions passed to your composables as well as your individual screen composables.",
       "url": "https://developer.android.com/develop/ui/compose/navigation"
     },
     {
+      "text": "To begin testing your `NavHost` , add the following navigation-testing dependency:",
+      "url": "https://developer.android.com/develop/ui/compose/navigation"
+    },
+    {
+      "text": "dependencies {\n// ...\n  androidTestImplementation \"androidx.navigation:navigation-testing:$navigationVersion\"\n  // ...\n}",
+      "url": "https://developer.android.com/develop/ui/compose/navigation"
+    },
+    {
       "text": "Wrap your app's `NavHost` in a composable which accepts a `NavHostController` as a parameter.",
+      "url": "https://developer.android.com/develop/ui/compose/navigation"
+    },
+    {
+      "text": "@Composable\nfun AppNavHost(navController: NavHostController){\n  NavHost(navController = navController){ ... }\n}",
       "url": "https://developer.android.com/develop/ui/compose/navigation"
     },
     {
@@ -61,12 +101,28 @@
       "url": "https://dagger.dev/hilt/robolectric-testing.html"
     },
     {
-      "text": "If you use Robolectric to test your UI layer, you can specify which application to use in the `robolectric.properties` file:",
-      "url": "https://developer.android.com/training/dependency-injection/hilt-testing"
+      "text": "The Hilt application class can be set locally using `@Config`. To set the application, just annotate the test (or test method) with `@Config` and set the value of the annotation to the desired application class.",
+      "url": "https://dagger.dev/hilt/robolectric-testing.html"
     },
     {
-      "text": "application = dagger.hilt.android.testing.HiltTestApplication",
-      "url": "https://developer.android.com/training/dependency-injection/hilt-testing"
+      "text": "@HiltAndroidTest\n@Config(application = HiltTestApplication.class)\npublic class FooTest {...}",
+      "url": "https://dagger.dev/hilt/robolectric-testing.html"
+    },
+    {
+      "text": "@HiltAndroidTest\n@Config(application = HiltTestApplication::class)\nclass FooTest {...}",
+      "url": "https://dagger.dev/hilt/robolectric-testing.html"
+    },
+    {
+      "text": "The Hilt application class can be set globally using the `robolectric.properties` file. To set the application, just create the `robolectric.properties` file in the appropriate resources package, and set the Hilt test application class.",
+      "url": "https://dagger.dev/hilt/robolectric-testing.html"
+    },
+    {
+      "text": "application=dagger.hilt.android.testing.HiltTestApplication",
+      "url": "https://dagger.dev/hilt/robolectric-testing.html"
+    },
+    {
+      "text": "This approach can be useful when a test needs to run in both Robolectric and Android instrumentation environments, since the `@Config` annotation cannot be used with Android instrumentation tests.",
+      "url": "https://dagger.dev/hilt/robolectric-testing.html"
     },
     {
       "text": "To inject types into a test, use `@Inject` for field injection. To tell Hilt to populate the `@Inject` fields, call `hiltRule.inject()`.",

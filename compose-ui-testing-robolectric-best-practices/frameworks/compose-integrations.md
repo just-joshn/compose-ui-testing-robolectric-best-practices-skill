@@ -13,9 +13,58 @@
 
 Decouple the navigation code from your composable destinations to enable testing each composable in isolation, separate from the `NavHost` composable.
 
+The level of indirection provided by the `composable` lambda is what lets you separate your Navigation code from the composable itself. This works in two directions:
+
+- Pass only parsed arguments into your composable
+- Pass lambdas that should be triggered by the composable to navigate, rather than the `NavController` itself.
+
+For example, a `ProfileScreen` composable that takes in a `userId` as input and allows users to navigate to a friend's profile page might have the signature of:
+
+```kotlin
+@Composable
+fun ProfileScreen(
+    userId: String,
+    navigateToFriendProfile: (friendUserId: String) -> Unit
+) {
+ ...
+}
+```
+
+This way, the `ProfileScreen` composable works independently from Navigation, allowing it to be tested independently. The `composable` lambda would encapsulate the minimal logic needed to bridge the gap between the Navigation APIs and your composable:
+
+```kotlin
+@Serializable data class Profile(id: String)
+
+composable<Profile> { backStackEntry ->
+    val profile = backStackEntry.toRoute<Profile>()
+    ProfileScreen(userId = profile.id) { friendUserId ->
+        navController.navigate(route = Profile(id = friendUserId))
+    }
+}
+```
+
 It is recommended to write tests that cover your app navigation requirements by testing the `NavHost`, navigation actions passed to your composables as well as your individual screen composables.
 
+### Testing the `NavHost`
+
+To begin testing your `NavHost` , add the following navigation-testing dependency:
+
+```groovy
+dependencies {
+// ...
+  androidTestImplementation "androidx.navigation:navigation-testing:$navigationVersion"
+  // ...
+}
+```
+
 Wrap your app's `NavHost` in a composable which accepts a `NavHostController` as a parameter.
+
+```kotlin
+@Composable
+fun AppNavHost(navController: NavHostController){
+  NavHost(navController = navController){ ... }
+}
+```
 
 Now you can test `AppNavHost` and all the navigation logic defined inside `NavHost` by passing an instance of the navigation testing artifact `TestNavHostController`. A UI test that verifies the start destination of your app and `NavHost` would look like this:
 
@@ -44,6 +93,8 @@ class NavigationTest {
     }
 }
 ```
+
+### Testing navigation actions
 
 You can test your navigation implementation in multiple ways, by performing clicks on the UI elements and then either verifying the displayed destination or by comparing the expected route against the current route.
 
@@ -84,11 +135,31 @@ Also, you need to add the `HiltAndroidRule` to the test class.
 
 For Robolectric tests, the application can be set either locally using `@Config` or globally using `robolectric.properties`. For Hilt tests, the application must either be `HiltTestApplication` or one of Hilt’s custom test applications.
 
-If you use Robolectric to test your UI layer, you can specify which application to use in the `robolectric.properties` file:
+#### Using `@Config`
+
+The Hilt application class can be set locally using `@Config`. To set the application, just annotate the test (or test method) with `@Config` and set the value of the annotation to the desired application class.
+
+```java
+@HiltAndroidTest
+@Config(application = HiltTestApplication.class)
+public class FooTest {...}
+```
+
+```kotlin
+@HiltAndroidTest
+@Config(application = HiltTestApplication::class)
+class FooTest {...}
+```
+
+#### Using `robolectric.properties`
+
+The Hilt application class can be set globally using the `robolectric.properties` file. To set the application, just create the `robolectric.properties` file in the appropriate resources package, and set the Hilt test application class.
 
 ```properties
-application = dagger.hilt.android.testing.HiltTestApplication
+application=dagger.hilt.android.testing.HiltTestApplication
 ```
+
+This approach can be useful when a test needs to run in both Robolectric and Android instrumentation environments, since the `@Config` annotation cannot be used with Android instrumentation tests.
 
 ### Inject Types in Instrumented Tests
 

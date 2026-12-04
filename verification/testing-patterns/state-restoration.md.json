@@ -13,6 +13,10 @@
       "url": "https://developer.android.com/develop/ui/compose/testing/common-patterns"
     },
     {
+      "text": "class StateRestorationTester",
+      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/StateRestorationTester"
+    },
+    {
       "text": "Helps to test the state restoration for your Composable component.",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/StateRestorationTester"
     },
@@ -33,6 +37,10 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/StateRestorationTester"
     },
     {
+      "text": "@ExperimentalTestApi\nclass StateRestorationTester",
+      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/StateRestorationTester"
+    },
+    {
       "text": "Helps to test the state restoration for your Composable component.",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/StateRestorationTester"
     },
@@ -50,14 +58,6 @@
     },
     {
       "text": "Emulates a save and restore cycle of the current composition. First all state that is remembered with `rememberSaveable` is stored, then the current composition is disposed, and finally the composition is composed again. This allows you to test how your component behaves when state restoration is happening. Note that state stored via `remember` will be lost.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/StateRestorationTester"
-    },
-    {
-      "text": "`class StateRestorationTester`",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/StateRestorationTester"
-    },
-    {
-      "text": "`@ExperimentalTestApi class StateRestorationTester`",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/StateRestorationTester"
     },
     {

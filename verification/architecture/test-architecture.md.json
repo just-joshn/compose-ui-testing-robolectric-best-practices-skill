@@ -33,28 +33,24 @@
       "url": "https://developer.android.com/training/testing/local-tests/robolectric"
     },
     {
-      "text": "Robolectric is not a complete replacement for an emulator because it doesn't support all the features and APIs.",
+      "text": "Robolectric is not a complete replacement for an emulator because it doesn't support all the features and APIs. For example, Robolectric doesn't have a screen like an emulator does, and some APIs are only partially supported. However, it emulates enough parts of Android to run unit tests and most UI tests reliably.",
       "url": "https://developer.android.com/training/testing/local-tests/robolectric"
     },
     {
-      "text": "Robolectric doesn't have a screen like an emulator does, and some APIs are only partially supported.",
+      "text": "In summary, Robolectric provides enough fidelity to run most UI tests but some cases will still require device tests, for example those related to system UI like edge-to-edge or picture-in-picture, or when relying on unsupported features, like `WebView`.",
       "url": "https://developer.android.com/training/testing/local-tests/robolectric"
-    },
-    {
-      "text": "However, it emulates enough parts of Android to run unit tests and most UI tests reliably.",
-      "url": "https://developer.android.com/training/testing/local-tests/robolectric"
-    },
-    {
-      "text": "Robolectric provides enough fidelity to run most UI tests but some cases will still require device tests, for example those related to system UI like edge-to-edge or picture-in-picture, or when relying on unsupported features, like `WebView`.",
-      "url": "https://developer.android.com/training/testing/local-tests/robolectric"
-    },
-    {
-      "text": "This requires API 34+ (Android U), and currently does not work on Robolectric.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
     {
       "text": "Instrumented tests: It is good practice to also run instrumented tests. That is, tests that run directly on-device.",
       "url": "https://developer.android.com/develop/ui/compose/testing"
+    },
+    {
+      "text": "Enables accessibility checks that will be run before every action that is expected to change the UI.",
+      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
+    },
+    {
+      "text": "This requires API 34+ (Android U), and currently does not work on Robolectric.",
+      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
     {
       "text": "Robolectric was conceived as a way to enable \"unit testing\" in Android apps. For example, you can simulate the launch of an Activity and test the logic inside it, calling all the lifecycle methods.",

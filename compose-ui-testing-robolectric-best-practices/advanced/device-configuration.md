@@ -18,9 +18,11 @@ Android apps need to adapt to many changing conditions: window sizes, locales, f
 
 Artifact: `androidx.compose.ui:ui-test`
 
-To apply a specific override, wrap the content under test in a call to the `DeviceConfigurationOverride()` top-level function, passing the override to apply as a parameter.
+Applies `DeviceConfigurationOverride` to the content under test to apply some configuration override.
 
 This can be useful to locally test behavior in isolation that depends on properties that are normally device-wide, such as font scale, screen size and layout direction.
+
+To apply a specific override, wrap the content under test in a call to the `DeviceConfigurationOverride()` top-level function, passing the override to apply as a parameter.
 
 For example, the following code applies the `DeviceConfigurationOverride.ForcedSize()` override to change the density locally, forcing the `MyScreen` composable to be rendered in a large landscape window, even if the device the test is running on doesn't support that window size directly:
 
@@ -36,8 +38,6 @@ composeTestRule.setContent {
 
 ## Available Overrides
 
-The companion object of `DeviceConfigurationOverride` has the following extension functions, which override device-level configuration properties:
-
 #### `DeviceConfigurationOverride.Companion.DarkMode`
 
 A `DeviceConfigurationOverride` that overrides the dark mode or light mode theme for the contained content.
@@ -46,7 +46,7 @@ A `DeviceConfigurationOverride` that overrides the dark mode or light mode theme
 
 A `DeviceConfigurationOverride` that overrides the font scale for the contained content.
 
-#### `@RequiresApi(value = 31) DeviceConfigurationOverride.Companion.FontWeightAdjustment`
+#### `@RequiresApi(value = 31)` `DeviceConfigurationOverride.Companion.FontWeightAdjustment`
 
 A `DeviceConfigurationOverride` that overrides the font weight adjustment for the contained content.
 
@@ -141,7 +141,7 @@ DeviceConfigurationOverride(DeviceConfigurationOverride.LayoutDirection(LayoutDi
 
 ### Dark Mode
 
-if `true`, render content under test in dark mode.
+A `DeviceConfigurationOverride` that overrides the dark mode or light mode theme for the contained content. Inside the content under test, `isSystemInDarkTheme()` will return `isDarkMode`.
 
 ```kotlin
 DeviceConfigurationOverride(DeviceConfigurationOverride.DarkMode(true)) {
@@ -151,7 +151,11 @@ DeviceConfigurationOverride(DeviceConfigurationOverride.DarkMode(true)) {
 
 ### Forced Size and Window Size
 
+A `DeviceConfigurationOverride` that overrides the available size for the contained content.
+
 This is only suitable for tests, since this will override `LocalDensity` to ensure that the size is met (as opposed to `Modifier.requiredSize` which will result in clipping).
+
+A `DeviceConfigurationOverride` that overrides the window size for the contained content.
 
 Like ForcedSize, this is only suitable for tests, since this will override `LocalDensity` to ensure that the size is met (as opposed to `Modifier.requiredSize` which will result in clipping).
 
@@ -185,7 +189,29 @@ Specifying a resource qualifier is quite simple: simply add the desired qualifie
 
 For unspecified properties, Robolectric picks consistent values based on the properties that have been specified, or uses default values as follows:
 
-If screen orientation is specified, width and height will be swapped as appropriate
+| Property | Calculated value (if unspecified) | Default | Other rules |
+| --- | --- | --- | --- |
+| MCC and MNC | None | None |  |
+| Language, region, and script (locale) | None | en-rUS |  |
+| Layout direction | The locale’s layout direction | ldltr |  |
+| Smallest width | The smallest of width and height | sw320dp |  |
+| Width | If screen size is specified, the corresponding width as declared here | w320dp | If screen orientation is specified, width and height will be swapped as appropriate |
+| Height | If screen size is specified, the corresponding height as declared here. If screen aspect is specified as long, the height is increased by 25%. | h470dp | If screen orientation is specified, width and height will be swapped as appropriate |
+| Screen size | If height and width are specified, the corresponding screen size as declared here | normal |  |
+| Screen aspect | If width and height are specified, long will be used if the ratio of height to width is at least 1.75 | notlong |  |
+| Round screen | If UI mode is watch then round | notround |  |
+| Wide color gamut | None | nowidecg |  |
+| High dynamic range | None | lowdr |  |
+| Screen orientation | If width and height are specified, port or land as appropriate | port |  |
+| UI mode | None |  | normal, except this property isn't included in the qualifier list |
+| Night mode | None | notnight |  |
+| Screen pixel density | None | mdpi |  |
+| Touchscreen type | None | finger |  |
+| Keyboard availability | None | keyssoft |  |
+| Primary text input method | None | nokeys |  |
+| Navigation key availability | None | navhidden |  |
+| Primary non-touch navigation method | None | nonav |  |
+| Platform version |  |  | The SDK level currently active. Need not be specified. |
 
 ### Cumulative Qualifiers
 
@@ -219,13 +245,24 @@ Values for unspecified properties are calculated, and rules are applied, after a
 
 The device configuration can be changed within a test using `RuntimeEnvironment.setQualifiers()`:
 
+```kotlin
+@Test
+@Config(qualifiers = "+port")
+fun testOrientationChange() {
+  val controller = Robolectric.buildActivity(MyActivity::class)
+  controller.setup()
+  // assert that activity is in portrait mode
+  RuntimeEnvironment.setQualifiers("+land")
+  controller.configurationChange()
+  // assert that activity is in landscape mode
+}
+```
+
 The string parameter to `RuntimeEnvironment.setQualifiers()` has the same rules as `Config.qualifiers`.
 
-`RuntimeEnvironment.setQualifiers()` updates the system and application resources with the new configuration, but does not trigger any action on extant activities or other components.
+Note that `RuntimeEnvironment.setQualifiers()` updates the system and application resources with the new configuration, but does not trigger any action on extant activities or other components. `ActivityController.configurationChange()` can be used to simulate the sequence of events that take place on a device when its configuration changes.
 
-`ActivityController.configurationChange()` can be used to simulate the sequence of events that take place on a device when its configuration changes.
-
-If not, `ActivityController` destroys and recreates the Activity.
+If the Activity is configured to handle the configuration changes, `ActivityController.configurationChange()` will call the Activity’s `onConfigurationChanged()` method. If not, `ActivityController` destroys and recreates the Activity.
 
 ### Simulating displays
 

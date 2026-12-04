@@ -4,7 +4,7 @@
 
 1. [Manual and Automated Testing](#manual-and-automated-testing)
 2. [Semantics](#semantics)
-3. [Accessibility Checks](#accessibility-checks)
+3. [Accessibility Checks (Device Tests)](#accessibility-checks-device-tests)
 4. [Focus Navigation Tests](#focus-navigation-tests)
 5. [Input Mode](#input-mode)
 6. [Anti-Patterns to Avoid](#anti-patterns-to-avoid)
@@ -31,7 +31,7 @@ MyButton(
 )
 ```
 
-## Accessibility Checks
+## Accessibility Checks (Device Tests)
 
 Warning: The accessibility checks in this section are device-only. `enableAccessibilityChecks` requires API 34+ (Android U), currently does not work on Robolectric, and is supported only for `AndroidComposeTestRule`, so run these examples on an API 34+ device or emulator.
 

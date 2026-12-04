@@ -273,6 +273,8 @@ Robolectric can take screenshots natively, but you need a third-party library to
 
 You can run other UI tests with Robolectric, such as screenshot tests. However the fidelity is lower as different devices render screens slightly differently.
 
+#### RuntimeShader (Robolectric 4.18)
+
 On SDK 33 and 34, the scalar and int[] `RuntimeShader` uniform setters now forward their values to native code. This can change how Material ripples are drawn in screenshot tests. You can temporarily restore the previous behavior by setting the `robolectric.runtimeShaderScalarUniform` system property to false. This property will be removed in a future release.
 
 ## Common Issues

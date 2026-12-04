@@ -28,15 +28,6 @@
       ]
     },
     {
-      "text": "@Composable\nfun AppNavHost(navController: NavHostController){\n  NavHost(navController = navController){ ... }\n}",
-      "quotes": [
-        {
-          "url": "https://developer.android.com/develop/ui/compose/navigation",
-          "quote": "@Composable fun AppNavHost(navController: NavHostController){ NavHost(navController = navController){ ... } }"
-        }
-      ]
-    },
-    {
       "text": "To begin testing your `NavHost`, add the navigation-testing dependency. This local test example adapts the Navigation dependency line to `testImplementation` and uses the local test configuration from the Android local tests guide, because the Navigation page shows `androidTestImplementation`.",
       "adapted": true,
       "quotes": [
@@ -128,11 +119,11 @@
       ]
     },
     {
-      "text": "dependencies {\n    // For Robolectric tests.\n    testImplementation(\"com.google.dagger:hilt-android-testing:2.57.1\")\n    kspTest(\"com.google.dagger:hilt-android-compiler:2.57.1\")\n\n    // For instrumented tests.\n    androidTestImplementation(\"com.google.dagger:hilt-android-testing:2.57.1\")\n    kspAndroidTest(\"com.google.dagger:hilt-android-compiler:2.57.1\")\n\n    // Compose UI test rule.\n    androidTestImplementation(\"androidx.compose.ui:ui-test-junit4\")\n    debugImplementation(\"androidx.compose.ui:ui-test-manifest\")\n\n}",
+      "text": "// For Robolectric tests.\ntestImplementation(\"com.google.dagger:hilt-android-testing:2.57.1\")\nkspTest(\"com.google.dagger:hilt-android-compiler:2.57.1\")",
       "quotes": [
         {
           "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
-          "quote": "dependencies { // For Robolectric tests. testImplementation(\"com.google.dagger:hilt-android-testing:2.57.1\") kspTest(\"com.google.dagger:hilt-android-compiler:2.57.1\") // For instrumented tests. androidTestImplementation(\"com.google.dagger:hilt-android-testing:2.57.1\") kspAndroidTest(\"com.google.dagger:hilt-android-compiler:2.57.1\") // Compose UI test rule. androidTestImplementation(\"androidx.compose.ui:ui-test-junit4\") debugImplementation(\"androidx.compose.ui:ui-test-manifest\") }"
+          "quote": "// For Robolectric tests. testImplementation(\"com.google.dagger:hilt-android-testing:2.57.1\") kspTest(\"com.google.dagger:hilt-android-compiler:2.57.1\")"
         }
       ]
     },
@@ -155,92 +146,11 @@
       ]
     },
     {
-      "text": "Also, you need to add the `HiltAndroidRule` to the test class. It manages the components' state and is used to perform injection on your test:",
+      "text": "Also, you need to add the `HiltAndroidRule` to the test class. It manages the components' state and is used to perform injection on your test.",
       "quotes": [
         {
           "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
-          "quote": "Also, you need to add the HiltAndroidRule to the test class. It manages the components' state and is used to perform injection on your test:"
-        }
-      ]
-    },
-    {
-      "text": "@HiltAndroidTest\nclass SettingsScreenTest {\n\n    @get:Rule(order = 0)\n    val hiltRule = HiltAndroidRule(this)\n\n    @get:Rule(order = 1)\n    val composeRule = createAndroidComposeRule<HiltTestActivity>()\n\n    // Compose UI tests here.\n}",
-      "quotes": [
-        {
-          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
-          "quote": "@HiltAndroidTest class SettingsScreenTest { @get:Rule(order = 0) val hiltRule = HiltAndroidRule(this) @get:Rule(order = 1) val composeRule = createAndroidComposeRule<HiltTestActivity>() // Compose UI tests here. }"
-        }
-      ]
-    },
-    {
-      "text": "To let Hilt inject dependencies, you must create an empty activity named `HiltTestActivity` in your `androidTest` source set and annotate it with `@AndroidEntryPoint`. `createAndroidComposeRule` then uses this activity as the host for your composable content.",
-      "quotes": [
-        {
-          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
-          "quote": "To let Hilt inject dependencies, you must create an empty activity named HiltTestActivity in your androidTest source set and annotate it with @AndroidEntryPoint. createAndroidComposeRule then uses this activity as the host for your composable content."
-        }
-      ]
-    },
-    {
-      "text": "You must execute instrumented tests that use Hilt in an `Application` object that supports Hilt. The library provides `HiltTestApplication` for use in tests.",
-      "quotes": [
-        {
-          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
-          "quote": "You must execute instrumented tests that use Hilt in an Application object that supports Hilt. The library provides HiltTestApplication for use in tests."
-        }
-      ]
-    },
-    {
-      "text": "To use the Hilt test application in instrumented tests, you need to configure a new test runner. This makes Hilt work for all of the instrumented tests in your project. Perform the following steps:",
-      "quotes": [
-        {
-          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
-          "quote": "To use the Hilt test application in instrumented tests, you need to configure a new test runner. This makes Hilt work for all of the instrumented tests in your project. Perform the following steps:"
-        }
-      ]
-    },
-    {
-      "text": "1. Create a custom class that extends `AndroidJUnitRunner` in the `androidTest` folder.",
-      "quotes": [
-        {
-          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
-          "quote": "1. Create a custom class that extends AndroidJUnitRunner in the androidTest folder."
-        }
-      ]
-    },
-    {
-      "text": "2. Override the `newApplication` function and pass in the name of the generated Hilt test application.",
-      "quotes": [
-        {
-          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
-          "quote": "2. Override the newApplication function and pass in the name of the generated Hilt test application."
-        }
-      ]
-    },
-    {
-      "text": "// A custom runner to set up the instrumented application class for tests.\nclass CustomTestRunner : AndroidJUnitRunner() {\n\n    override fun newApplication(cl: ClassLoader?, name: String?, context: Context?): Application {\n        return super.newApplication(cl, HiltTestApplication::class.java.name, context)\n    }\n}",
-      "quotes": [
-        {
-          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
-          "quote": "// A custom runner to set up the instrumented application class for tests. class CustomTestRunner : AndroidJUnitRunner() { override fun newApplication(cl: ClassLoader?, name: String?, context: Context?): Application { return super.newApplication(cl, HiltTestApplication::class.java.name, context) } }"
-        }
-      ]
-    },
-    {
-      "text": "Next, configure this test runner in your Gradle file as described in the instrumented unit test guide. Make sure you use the full classpath:",
-      "quotes": [
-        {
-          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
-          "quote": "Next, configure this test runner in your Gradle file as described in the instrumented unit test guide. Make sure you use the full classpath:"
-        }
-      ]
-    },
-    {
-      "text": "android {\n    defaultConfig {\n        // Replace com.example.android.dagger with your class path.\n        testInstrumentationRunner = \"com.example.android.dagger.CustomTestRunner\"\n    }\n}",
-      "quotes": [
-        {
-          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
-          "quote": "android { defaultConfig { // Replace com.example.android.dagger with your class path. testInstrumentationRunner = \"com.example.android.dagger.CustomTestRunner\" } }"
+          "quote": "Also, you need to add the HiltAndroidRule to the test class. It manages the components' state and is used to perform injection on your test"
         }
       ]
     },
@@ -263,6 +173,28 @@
       ]
     },
     {
+      "text": "**Adapted for Robolectric.** Use the Robolectric test runner. If your Compose rule launches a Hilt activity, declare an `@AndroidEntryPoint` activity in the tested variant's manifest and make the class available to that variant's local tests.",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "@Config(application = HiltTestApplication::class)"
+        },
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "and annotate it with @AndroidEntryPoint"
+        },
+        {
+          "url": "https://robolectric.org/getting-started",
+          "quote": "Then, mark your test to run with RobolectricTestRunner"
+        },
+        {
+          "url": "https://developer.android.com/develop/ui/compose/testing/common-patterns",
+          "quote": "ComponentActivity needs to be added to your app's AndroidManifest.xml file"
+        }
+      ]
+    },
+    {
       "text": "Alternatively, you can configure the application on each test individually by using Robolectric's `@Config` annotation:",
       "quotes": [
         {
@@ -272,11 +204,24 @@
       ]
     },
     {
-      "text": "@HiltAndroidTest\n@Config(application = HiltTestApplication::class)\nclass SettingsScreenTest {\n\n    @get:Rule var hiltRule = HiltAndroidRule(this)\n\n    // Robolectric tests here.\n}",
+      "text": "@RunWith(RobolectricTestRunner::class)\n@HiltAndroidTest\n@Config(application = HiltTestApplication::class)\nclass SettingsScreenTest {\n\n  @get:Rule\n  var hiltRule = HiltAndroidRule(this)\n\n  // Robolectric tests here.\n}",
+      "adapted": true,
       "quotes": [
         {
           "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
-          "quote": "@HiltAndroidTest @Config(application = HiltTestApplication::class) class SettingsScreenTest { @get:Rule var hiltRule = HiltAndroidRule(this) // Robolectric tests here. }"
+          "quote": "@Config(application = HiltTestApplication::class)"
+        },
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "and annotate it with @AndroidEntryPoint"
+        },
+        {
+          "url": "https://robolectric.org/getting-started",
+          "quote": "Then, mark your test to run with RobolectricTestRunner"
+        },
+        {
+          "url": "https://developer.android.com/develop/ui/compose/testing/common-patterns",
+          "quote": "ComponentActivity needs to be added to your app's AndroidManifest.xml file"
         }
       ]
     },
@@ -286,6 +231,15 @@
         {
           "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
           "quote": "To inject types into a test, use @Inject for field injection. To tell Hilt to populate the @Inject fields, call hiltRule.inject()."
+        }
+      ]
+    },
+    {
+      "text": "To let Hilt inject dependencies, you must create an empty activity named `HiltTestActivity` in your `androidTest` source set and annotate it with `@AndroidEntryPoint`. `createAndroidComposeRule` then uses this activity as the host for your composable content.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "To let Hilt inject dependencies, you must create an empty activity named HiltTestActivity in your androidTest source set and annotate it with @AndroidEntryPoint. createAndroidComposeRule then uses this activity as the host for your composable content."
         }
       ]
     },

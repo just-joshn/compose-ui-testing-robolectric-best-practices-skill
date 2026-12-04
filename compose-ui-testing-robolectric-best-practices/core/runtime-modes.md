@@ -91,7 +91,7 @@ Deprecated. This annotation will be deleted in a forthcoming Robolectric release
 - `SQLiteMode.Mode.NATIVE`: NATIVE is the default mode and does not need to be stated explicitly.
 - `SQLiteMode.Mode.LEGACY`: This mode is obsolete and will be removed soon.
 
-### Linux arm64 (Robolectric 4.18)
+### Legacy SQLite on Linux arm64 (Robolectric 4.18)
 
 - As on Apple silicon, the legacy SQLite mode (`SQLiteMode.Mode.LEGACY`) isn't supported on Linux arm64.
 

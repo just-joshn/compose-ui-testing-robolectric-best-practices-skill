@@ -1,14 +1,5 @@
 #!/usr/bin/env python3
-"""Release one candidate (version, commit, tarball integrity) to npm and GitHub.
-
-Version: package.json holds a stable floor X.Y.Z. The candidate is X.Y.(Z + GITHUB_RUN_NUMBER - 1),
-so run 1 of the publish workflow releases the floor and a re-run of the same run keeps its version.
-Raising the floor in a PR starts a new minor or major line.
-
-Per candidate, in order: pack, read registry, guard the tag, publish, verify the registry, then
-create the tag and GitHub release. Nothing is tagged before npm shows the exact tarball.
-`--check-merged-pr` is the separate gate that decides whether a main push is a merged PR at all.
-"""
+"""Publish a validated commit to npm and GitHub."""
 import argparse
 import base64
 import hashlib
@@ -28,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 REGISTRY = "https://registry.npmjs.org"
 SKILL_ENTRY = "compose-ui-testing-robolectric-best-practices/SKILL.md"
-MIN_NPM = (11, 5, 1)  # trusted publishing needs npm 11.5.1 or later
+MIN_NPM = (11, 5, 1)
 STABLE = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
 TRANSIENT = re.compile(
     r"\b(HTTP 5\d\d|HTTP 429|E5\d\d|ETIMEDOUT|ECONNRESET|ECONNREFUSED|EAI_AGAIN|ENOTFOUND|EPIPE|"
@@ -73,9 +64,6 @@ def retrying(attempt):
 
 def run(args, **kwargs):
     return subprocess.run(args, capture_output=True, text=True, **kwargs)
-
-
-# --- candidate -------------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)
@@ -149,9 +137,6 @@ def check_archive(tarball, entry, name, version):
         raise ReleaseError(f"archive package.json is {packed['name']}@{packed['version']}, expected {name}@{version}")
 
 
-# --- registry --------------------------------------------------------------------------------
-
-
 @dataclass(frozen=True)
 class Registry:
     latest: str | None
@@ -160,7 +145,10 @@ class Registry:
 
 def read_registry(base, name):
     url = f"{base.rstrip('/')}/{name.replace('/', '%2f')}"
-    request = urllib.request.Request(url, headers={"Accept": "application/vnd.npm.install-v1+json"})
+    request = urllib.request.Request(url, headers={
+        "Accept": "application/vnd.npm.install-v1+json",
+        "Cache-Control": "no-cache",
+    })
 
     def attempt():
         try:
@@ -168,7 +156,7 @@ def read_registry(base, name):
                 document = json.load(response)
         except urllib.error.HTTPError as error:
             if error.code == 404:
-                return Registry(None, {})  # the package has never been published
+                return Registry(None, {})
             if error.code >= 500 or error.code == 429:
                 raise TransientError(f"registry HTTP {error.code}") from error
             raise ReleaseError(f"registry answered HTTP {error.code} for {url}") from error
@@ -220,20 +208,16 @@ def publish(base, candidate):
     if npm_version() < MIN_NPM:
         raise ReleaseError("npm 11.5.1 or later is required for trusted publishing")
     for attempt in range(1, ATTEMPTS + 1):
-        done = run(["npm", "publish", str(candidate.tarball), "--tag", "latest", "--registry", base])
+        done = run(["npm", "publish", str(candidate.tarball), "--access", "public", "--registry", base])
         sys.stdout.write(done.stdout)
         if not done.returncode:
             return
         sys.stderr.write(done.stderr)
-        # The registry may have accepted the upload even though npm failed; trust the registry.
-        if read_registry(base, candidate.name).integrity_by_version.get(candidate.version) == candidate.integrity:
+        if decide(candidate, read_registry(base, candidate.name)) == "already-published":
             return
         if attempt == ATTEMPTS or not TRANSIENT.search(done.stderr):
             raise ReleaseError("npm publish failed and the registry does not list the version")
         delay(2 * attempt)
-
-
-# --- GitHub ----------------------------------------------------------------------------------
 
 
 class GitHub:
@@ -244,15 +228,14 @@ class GitHub:
         """True when sha is the merge commit of a merged pull request into the release branch."""
         pages = self.get(f"commits/{sha}/pulls?per_page=100", "--paginate", "--slurp")
         return any(pull["base"]["ref"] == BRANCH and pull["merged_at"] is not None and pull["merge_commit_sha"] == sha
-                   for page in pages or [] for pull in page)
+                   for page in pages for pull in page)
 
-    def get(self, path, *flags):
-        """GET a repository API path. None means 404. Other failures are errors."""
+    def get(self, path, *flags, allow_missing=False):
         def attempt():
             done = run(["gh", "api", *flags, f"repos/{self.repo}/{path}"])
             if not done.returncode:
                 return json.loads(done.stdout)
-            if "HTTP 404" in done.stderr:
+            if allow_missing and "HTTP 404" in done.stderr:
                 return None
             if TRANSIENT.search(done.stderr):
                 raise TransientError(done.stderr.strip())
@@ -261,11 +244,11 @@ class GitHub:
 
     def tag_commit(self, tag):
         """The commit a tag resolves to, or None when the tag does not exist."""
-        ref = self.get(f"git/ref/tags/{tag}")
+        ref = self.get(f"git/ref/tags/{tag}", allow_missing=True)
         if ref is None:
             return None
         target = ref["object"]
-        for _ in range(5):  # annotated tags point at tag objects, possibly nested
+        for _ in range(5):
             if target["type"] == "commit":
                 return target["sha"]
             if target["type"] != "tag":
@@ -280,27 +263,28 @@ class GitHub:
         return commit
 
     def release(self, tag):
-        return self.get(f"releases/tags/{tag}")
+        return self.get(f"releases/tags/{tag}", allow_missing=True)
 
     def ensure_release(self, candidate, latest):
         """Create the tag and release unless they exist. An existing release is never rewritten."""
         for attempt in range(1, ATTEMPTS + 1):
-            if self.release(candidate.tag):
-                return "present"
             tag_exists = self.guard_tag(candidate) is not None
+            if self.release(candidate.tag):
+                if not tag_exists:
+                    raise ReleaseError(f"release {candidate.tag} has no matching tag")
+                return "present"
             command = ["gh", "release", "create", candidate.tag, "--repo", self.repo, "--target", candidate.sha,
                        "--generate-notes", "--latest" if latest else "--latest=false"]
             if tag_exists:
                 command.append("--verify-tag")  # gh ignores --target for an existing tag
             done = run(command)
             if not done.returncode:
+                if self.guard_tag(candidate) is None:
+                    raise ReleaseError(f"release {candidate.tag} was created without a tag")
                 return "created"
             if attempt == ATTEMPTS or not TRANSIENT.search(done.stderr):
                 raise ReleaseError(f"gh release create failed:\n{done.stderr}")
             delay(2 * attempt)
-
-
-# --- orchestration ---------------------------------------------------------------------------
 
 
 def release(project, base, repo, dry_run):
@@ -348,7 +332,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--project", type=Path, default=ROOT, help="package directory (a git checkout of GITHUB_SHA)")
     parser.add_argument("--registry", default=os.environ.get("RELEASE_REGISTRY", REGISTRY))
-    parser.add_argument("--dry-run", action="store_true", help="read state and print the plan; write nothing")
+    parser.add_argument("--dry-run", action="store_true", help="pack and print the plan without publishing")
     parser.add_argument("--check-merged-pr", action="store_true",
                         help="only report whether GITHUB_SHA is a merged pull request's merge commit (merged=true|false)")
     args = parser.parse_args(argv)

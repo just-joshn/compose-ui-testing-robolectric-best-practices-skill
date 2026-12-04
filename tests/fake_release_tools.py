@@ -35,6 +35,8 @@ def npm(args):
         print(state["npm_version"])
         return 0
     assert args[0] == "publish", args
+    assert "--tag" not in args, args
+    assert args[2:4] == ["--access", "public"], args
     tarball = Path(args[1])
     record(state, "npm", *args)
     with tarfile.open(tarball) as archive:
@@ -54,9 +56,9 @@ def npm(args):
     registry["exists"] = True
     registry["versions"][version] = integrity
     registry["previous_latest"] = registry["latest"]
-    registry["latest"] = version  # --tag latest
+    registry["latest"] = version
     registry["hidden"][version] = state["hidden_polls"]
-    kept = STATE.parent / tarball.name  # the script deletes its temporary directory
+    kept = STATE.parent / tarball.name
     kept.write_bytes(tarball.read_bytes())
     state["published_files"].append(str(kept))
     save(state)
@@ -81,7 +83,7 @@ def gh_api(state, path, args):
     github = state["github"]
     if path.startswith("commits/") and "/pulls" in path:
         assert "--paginate" in args and "--slurp" in args, args
-        return respond([github["pulls"].get(path.split("/")[1], [])])  # one page per --slurp
+        return respond([github["pulls"].get(path.split("/")[1], [])])
     for prefix, table in (("git/ref/tags/", "tags"), ("git/tags/", "tag_objects"), ("releases/tags/", "releases")):
         if path.startswith(prefix):
             found = github[table].get(path[len(prefix):])

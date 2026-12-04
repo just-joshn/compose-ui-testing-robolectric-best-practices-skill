@@ -96,7 +96,7 @@ class ReleaseTests(unittest.TestCase):
             wrapper.chmod(0o755)
         handler = type("Handler", (Registry,), {"state_file": self.state_file})
         self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        threading.Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
         self.env = {
@@ -106,8 +106,6 @@ class ReleaseTests(unittest.TestCase):
             "npm_config_update_notifier": "false", "npm_config_userconfig": os.devnull,
         }
         self.env.pop("GITHUB_STEP_SUMMARY", None)
-
-    # helpers
 
     def state(self):
         return json.loads(self.state_file.read_text())
@@ -147,8 +145,6 @@ class ReleaseTests(unittest.TestCase):
     def tag_commit(self, tag):
         return self.state()["github"]["tags"][tag]["object"]["sha"]
 
-    # the happy path
-
     def test_first_release_publishes_the_exact_tarball_then_tags_and_releases_the_commit(self):
         report = self.succeeds()
         self.assertEqual(report["decision"], "publish")
@@ -176,8 +172,6 @@ class ReleaseTests(unittest.TestCase):
     def succeed_with_run(self, number):
         return self.succeeds(GITHUB_RUN_NUMBER=number)
 
-    # version mapping
-
     def test_version_is_the_floor_plus_the_run_number(self):
         for floor, run, expected in (("2.0.0", "1", "2.0.0"), ("2.0.0", "8", "2.0.7"), ("2.1.3", "5", "2.1.7")):
             with self.subTest(floor=floor, run=run):
@@ -200,8 +194,6 @@ class ReleaseTests(unittest.TestCase):
     def test_checkout_must_be_the_commit_being_released(self):
         self.fails("is not GITHUB_SHA", GITHUB_SHA="0" * 40)
         self.assertEqual(self.writes(), [])
-
-    # retries and partial states
 
     def test_rerun_after_publish_finishes_the_missing_release_without_publishing_again(self):
         self.succeeds()
@@ -270,8 +262,6 @@ class ReleaseTests(unittest.TestCase):
         self.edit(lambda s: s["registry"].update(exists=False, versions={}, latest=None))
         self.assertEqual(self.succeeds()["decision"], "publish")
 
-    # out of order and conflicts
-
     def test_unpublished_older_candidate_cannot_move_latest_backward(self):
         self.edit(lambda s: s["registry"].update(versions={"2.0.5": OLD_INTEGRITY}, latest="2.0.5"))
         self.assertEqual(self.succeeds()["decision"], "superseded")
@@ -319,8 +309,6 @@ class ReleaseTests(unittest.TestCase):
         self.fails("npm 11.5.1 or later")
         self.assertEqual(self.writes(), [])
 
-    # only merged pull requests publish
-
     def merged_gate(self, pulls, **env):
         output = Path(self.directory.name) / "output"
         output.write_text("")
@@ -347,10 +335,10 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(self.writes(), [])
 
     def test_gate_error_is_not_read_as_unmerged(self):
-        self.edit(lambda s: s.update(gh_api_failures=["gh: Resource not accessible by integration (HTTP 403)"]))
-        self.fails("HTTP 403", "--check-merged-pr")
-
-    # dry run
+        for status in (403, 404):
+            with self.subTest(status=status):
+                self.edit(lambda s: s.update(gh_api_failures=[f"gh: Request failed (HTTP {status})"]))
+                self.fails(f"HTTP {status}", "--check-merged-pr")
 
     def test_dry_run_reports_the_plan_and_writes_nothing(self):
         report = self.succeeds("--dry-run")

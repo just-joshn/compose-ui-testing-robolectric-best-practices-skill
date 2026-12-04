@@ -9,6 +9,7 @@ import os
 import re
 import sys
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 from official import CACHE, cache_file, canonical, cited_urls, is_allowed, rendered_file
 
@@ -68,20 +69,23 @@ def fetch(url):
     return html_to_text(get(url))
 
 
+def fetch_page(url):
+    if not is_allowed(url):
+        return f"not an official source: {url}"
+    try:
+        cache_file(url).write_text(fetch(url))
+        if url.startswith("https://developer.android.com/"):
+            rendered_file(url).write_text(article_text(get(url)))
+    except Exception as exc:
+        return f"{url}: {exc}"
+    return None
+
+
 def main(argv):
     urls = sorted({canonical(u) for u in argv} or cited_urls())
     CACHE.mkdir(parents=True, exist_ok=True)
-    failed = []
-    for url in urls:
-        if not is_allowed(url):
-            failed.append(f"not an official source: {url}")
-            continue
-        try:
-            cache_file(url).write_text(fetch(url))
-            if url.startswith("https://developer.android.com/"):
-                rendered_file(url).write_text(article_text(get(url)))
-        except Exception as exc:
-            failed.append(f"{url}: {exc}")
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        failed = [error for error in pool.map(fetch_page, urls) if error]
     for line in failed:
         print(line)
     print(f"fetched {len(urls) - len(failed)}/{len(urls)} pages")

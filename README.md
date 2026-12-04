@@ -59,6 +59,24 @@ These commands validate the skill's structure and links, test the validators, an
 
 GitHub Actions also runs `python3 tests/gradle_doc_smoke.py` with Java 21, Gradle 9.8.0, and Android SDK 37.2. The smoke test uses official setup and test commands in a sample Android project.
 
+## Releases
+
+After a PR merges to `main`, GitHub Actions validates the merged commit. If every check passes, the workflow publishes to npm with [automatic provenance](https://docs.npmjs.com/trusted-publishers/#automatic-provenance-generation), then tags the same commit and [creates a GitHub Release](https://cli.github.com/manual/gh_release_create) with generated notes.
+
+The first release run uses the version in `package.json`. Later runs add their [workflow run number](https://docs.github.com/en/actions/reference/workflows-and-actions/variables#default-environment-variables) minus one to the patch number. Rerunning a release keeps its version. If a newer version is already live, an unpublished older version is skipped.
+
+Before the first release, add an [npm trusted publisher](https://docs.npmjs.com/trusted-publishers/#for-github-actions) with these settings:
+
+| npm setting | Value |
+| --- | --- |
+| Organization or user | `just-joshn` |
+| Repository | `compose-ui-testing-robolectric-best-practices-skill` |
+| Workflow filename | `publish.yml` |
+| Environment name | `npm-publish` |
+| Allowed actions | Allow `npm publish` |
+
+npm's [configuration expiry](https://docs.npmjs.com/trusted-publishers/#trusted-publisher-configuration-expiry) applies: “A newly created trusted publisher configuration must complete its first successful publish within 2 days.”
+
 ## License
 
 MIT. The activity guide, decision tree, and test validation loop are adapted from the [Currents Playwright Best Practices Skill](https://github.com/currents-dev/playwright-best-practices-skill) at [`0b75b58`](https://github.com/currents-dev/playwright-best-practices-skill/tree/0b75b5835a87de1fdd202ba965f3bc5a27738fdf). See [LICENSE](LICENSE). Android Developers excerpts and code samples are subject to the [Android content license](https://developer.android.com/license).

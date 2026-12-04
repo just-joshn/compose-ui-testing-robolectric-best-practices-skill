@@ -149,11 +149,11 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
     {
-      "text": "| Parameters |\n|---|---|\n| timeoutMillis: Long | The time after which this method throws an exception if the given condition is not satisfied. This observes wall clock time, not test clock time. |\n| condition: () -> Boolean | Condition that must be satisfied in order for this method to successfully finish. |",
+      "text": "| Parameters |  |\n|---|---|\n| timeoutMillis: Long | The time after which this method throws an exception if the given condition is not satisfied. This observes wall clock time, not test clock time. |\n| condition: () -> Boolean | Condition that must be satisfied in order for this method to successfully finish. |",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
     {
-      "text": "| Parameters |\n|---|---|\n| conditionDescription: String | An optional human-readable description of condition that will be included in the timeout exception if thrown. |",
+      "text": "| Parameters |  |\n|---|---|\n| conditionDescription: String | An optional human-readable description of condition that will be included in the timeout exception if thrown. |",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
     {
@@ -173,7 +173,7 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
     {
-      "text": "| Parameters |\n|---|---|\n| matcher: SemanticsMatcher | The matcher that will be used to filter nodes. |\n| timeoutMillis: Long | The time after which this method throws an exception if no nodes match the given matcher. This observes wall clock time, not frame time. |\n| useUnmergedTree: Boolean = false | If true, searches the unmerged semantics tree instead of the merged semantics tree. |",
+      "text": "| Parameters |  |\n|---|---|\n| matcher: SemanticsMatcher | The matcher that will be used to filter nodes. |\n| timeoutMillis: Long | The time after which this method throws an exception if no nodes match the given matcher. This observes wall clock time, not frame time. |\n| useUnmergedTree: Boolean = false | If true, searches the unmerged semantics tree instead of the merged semantics tree. |",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
     {
@@ -181,7 +181,7 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
     {
-      "text": "| Parameters |\n|---|---|\n| matcher: SemanticsMatcher | The matcher that will be used to filter nodes. |\n| timeoutMillis: Long | The time after which this method throws an exception if any nodes match the given matcher. This observes wall clock time, not frame time. |\n| useUnmergedTree: Boolean = false | If true, searches the unmerged semantics tree instead of the merged semantics tree. |",
+      "text": "| Parameters |  |\n|---|---|\n| matcher: SemanticsMatcher | The matcher that will be used to filter nodes. |\n| timeoutMillis: Long | The time after which this method throws an exception if any nodes match the given matcher. This observes wall clock time, not frame time. |\n| useUnmergedTree: Boolean = false | If true, searches the unmerged semantics tree instead of the merged semantics tree. |",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
     {
@@ -189,7 +189,7 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
     {
-      "text": "| Parameters |\n|---|---|\n| matcher: SemanticsMatcher | The matcher that will be used to filter nodes. |\n| timeoutMillis: Long | The time after which this method throws an exception if exactly one node does not match the given matcher. This observes wall clock time, not frame time. |\n| useUnmergedTree: Boolean = false | If true, searches the unmerged semantics tree instead of the merged semantics tree. |",
+      "text": "| Parameters |  |\n|---|---|\n| matcher: SemanticsMatcher | The matcher that will be used to filter nodes. |\n| timeoutMillis: Long | The time after which this method throws an exception if exactly one node does not match the given matcher. This observes wall clock time, not frame time. |\n| useUnmergedTree: Boolean = false | If true, searches the unmerged semantics tree instead of the merged semantics tree. |",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
     {
@@ -197,7 +197,7 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
     {
-      "text": "| Parameters |\n|---|---|\n| matcher: SemanticsMatcher | The matcher that will be used to filter nodes. |\n| count: Int | The number of nodes that are expected to be matched. |\n| timeoutMillis: Long | The time after which this method throws an exception if the number of nodes that match the matcher is not count. This observes wall clock time, not frame time. |\n| useUnmergedTree: Boolean = false | If true, searches the unmerged semantics tree instead of the merged semantics tree. |",
+      "text": "| Parameters |  |\n|---|---|\n| matcher: SemanticsMatcher | The matcher that will be used to filter nodes. |\n| count: Int | The number of nodes that are expected to be matched. |\n| timeoutMillis: Long | The time after which this method throws an exception if the number of nodes that match the matcher is not count. This observes wall clock time, not frame time. |\n| useUnmergedTree: Boolean = false | If true, searches the unmerged semantics tree instead of the merged semantics tree. |",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
     {

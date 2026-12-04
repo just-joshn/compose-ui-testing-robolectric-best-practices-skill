@@ -153,7 +153,7 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary"
     },
     {
-      "text": "| Parameters |\n|---|---|\n| timeoutMillis: Long | The maximum time (in ms) to wait for the drawing to complete. Default is 2000 ms. |",
+      "text": "| Parameters |  |\n|---|---|\n| timeoutMillis: Long | The maximum time (in ms) to wait for the drawing to complete. Default is 2000 ms. |",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary"
     },
     {

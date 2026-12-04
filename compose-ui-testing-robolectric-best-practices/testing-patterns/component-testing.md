@@ -162,7 +162,7 @@ DON'T mock or spy on Android classes that will be acted on by other Android code
 
 ## Related References
 
-- [Robolectric Compose UI Test Dependencies](../core/configuration.md#robolectric-compose-ui-test-dependencies)
+- [Robolectric Test Dependencies](../core/configuration.md#robolectric-test-dependencies)
 - [Test Suite Structure](../core/test-suite-structure.md)
 - [Semantics & Finders](../core/semantics-finders.md)
 - [Assertions & Actions](../core/assertions-actions.md)

@@ -28,7 +28,7 @@ def main(argv):
             if url is None:
                 unmatched += 1
                 print(f"{rel}: {excerpt.text.splitlines()[0][:100]}")
-            rows.append({"text": excerpt.text, "url": url or old.get(excerpt.text, "")})
+            rows.append({"text": excerpt.text, "url": url or old.get(excerpt.text) or next(iter(listed), "")})
         path.write_text(json.dumps({"units": rows}, ensure_ascii=False, indent=2) + "\n")
     print(f"{unmatched} excerpt(s) verify on no listed source")
     return 1 if unmatched else 0

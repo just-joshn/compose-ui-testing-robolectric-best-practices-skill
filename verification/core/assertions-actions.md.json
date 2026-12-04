@@ -145,7 +145,7 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
-      "text": "| Parameters |\n| --- |\n| value: String | Value to match against the items in the list of text values. |\n| substring: Boolean = false | Whether this can be satisfied as a substring match of an item in the list of text. Defaults to false. |\n| ignoreCase: Boolean = false | Whether case should be ignored. Defaults to false. |",
+      "text": "| Parameters |  |\n| --- | --- |\n| value: String | Value to match against the items in the list of text values. |\n| substring: Boolean = false | Whether this can be satisfied as a substring match of an item in the list of text. Defaults to false. |\n| ignoreCase: Boolean = false | Whether case should be ignored. Defaults to false. |",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
@@ -185,7 +185,7 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
-      "text": "| Parameters |\n| --- |\n| expectedLeft: Dp | The left (x) position to assert. |\n| expectedTop: Dp | The top (y) position to assert. |\n| tolerance: Dp = Dp.Unspecified | The tolerance within which the values should be treated as equal. Defaults to the tolerance configured in `ComposeUiTestConfig`, or `0.5.dp` if unspecified. |",
+      "text": "| Parameters |  |\n| --- | --- |\n| expectedLeft: Dp | The left (x) position to assert. |\n| expectedTop: Dp | The top (y) position to assert. |\n| tolerance: Dp = Dp.Unspecified | The tolerance within which the values should be treated as equal. Defaults to the tolerance configured in `ComposeUiTestConfig`, or `0.5.dp` if unspecified. |",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
@@ -229,7 +229,7 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
-      "text": "| Returns |\n| --- |\n| Boolean | true if the event was consumed. False otherwise. |",
+      "text": "| Returns |  |\n| --- | --- |\n| Boolean | true if the event was consumed. False otherwise. |",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
@@ -345,7 +345,7 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {
-      "text": "| Throws |\n| --- |\n| AssertionError | if there is no scroll parent, or if a scroll is needed but `mainClock.autoAdvance` is set to false. Compose scroll actions rely on clock frames to execute scroll animations, so scrolling cannot make progress when clock auto-advancement is disabled. |",
+      "text": "| Throws |  |\n| --- | --- |\n| AssertionError | if there is no scroll parent, or if a scroll is needed but `mainClock.autoAdvance` is set to false. Compose scroll actions rely on clock frames to execute scroll animations, so scrolling cannot make progress when clock auto-advancement is disabled. |",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
     {

@@ -61,7 +61,7 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary"
     },
     {
-      "text": "| Parameters |\n| --- |\n| testTag: String | The tag to search for. Looks for an exact match only. |\n| useUnmergedTree: Boolean = false | If true, searches the unmerged semantics tree instead of the merged semantics tree. |",
+      "text": "| Parameters |  |\n| --- | --- |\n| testTag: String | The tag to search for. Looks for an exact match only. |\n| useUnmergedTree: Boolean = false | If true, searches the unmerged semantics tree instead of the merged semantics tree. |",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary"
     },
     {
@@ -113,7 +113,7 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary"
     },
     {
-      "text": "| Parameters |\n| --- |\n| text: String | Value to match as one of the items in the list of text values. |\n| substring: Boolean = false | Whether to use substring matching. |\n| ignoreCase: Boolean = false | Whether case should be ignored. |",
+      "text": "| Parameters |  |\n| --- | --- |\n| text: String | Value to match as one of the items in the list of text values. |\n| substring: Boolean = false | Whether to use substring matching. |\n| ignoreCase: Boolean = false | Whether case should be ignored. |",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary"
     },
     {

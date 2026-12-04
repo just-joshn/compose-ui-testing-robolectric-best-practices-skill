@@ -73,8 +73,8 @@ composeTestRule
 
 Finds a semantics node identified by the given tag.
 
-| Parameters |
-| --- |
+| Parameters |  |
+| --- | --- |
 | testTag: String | The tag to search for. Looks for an exact match only. |
 | useUnmergedTree: Boolean = false | If true, searches the unmerged semantics tree instead of the merged semantics tree. |
 
@@ -130,8 +130,8 @@ Returns whether the node's text contains the given text.
 
 Note that in merged semantics tree there can be a list of text items that got merged from the child nodes.
 
-| Parameters |
-| --- |
+| Parameters |  |
+| --- | --- |
 | text: String | Value to match as one of the items in the list of text values. |
 | substring: Boolean = false | Whether to use substring matching. |
 | ignoreCase: Boolean = false | Whether case should be ignored. |

@@ -18,7 +18,7 @@
 
 #### `fun advanceTimeBy(milliseconds: Long, ignoreFrameDuration: Boolean = false): Unit`
 
-| Parameters |
+| Parameters |  |
 |---|---|
 | milliseconds: Long | The minimal duration to advance the main clock by. Will be rounded up to the nearest frame duration, unless `ignoreFrameDuration` is true. |
 | ignoreFrameDuration: Boolean = false | Whether to avoid rounding up the `milliseconds` to the nearest multiple of the frame duration. false by default. |
@@ -92,12 +92,12 @@ On Android and Desktop, measure and layout are happening, but draw only happens 
 
 If your condition relies on the result of draw, use `androidx.compose.ui.test.junit4.ComposeTestRule.waitUntil` instead.
 
-| Parameters |
+| Parameters |  |
 |---|---|
 | timeoutMillis: Long | The time after which this method throws an exception if the given condition is not satisfied. This is test clock time, not the wall clock or cpu time. |
 | condition: () -> Boolean | A function returning true if the condition is satisfied and false if it is not. |
 
-| Throws |
+| Throws |  |
 |---|---|
 | ComposeTimeoutException | the condition is not satisfied after `timeoutMillis`. |
 

@@ -162,8 +162,8 @@ composeTestRule.onNodeWithTag("textRow").assertTextContains("Hello")
 composeTestRule.onNodeWithTag("textRow").assertTextContains("Hel", substring = true)
 ```
 
-| Parameters |
-| --- |
+| Parameters |  |
+| --- | --- |
 | value: String | Value to match against the items in the list of text values. |
 | substring: Boolean = false | Whether this can be satisfied as a substring match of an item in the list of text. Defaults to false. |
 | ignoreCase: Boolean = false | Whether case should be ignored. Defaults to false. |
@@ -210,8 +210,8 @@ Asserts that the layout of this node has height that is greater than or equal to
 
 Asserts that the layout of this node has position in the root composable that is equal to the `expectedLeft` and `expectedTop` within the given `tolerance`.
 
-| Parameters |
-| --- |
+| Parameters |  |
+| --- | --- |
 | expectedLeft: Dp | The left (x) position to assert. |
 | expectedTop: Dp | The top (y) position to assert. |
 | tolerance: Dp = Dp.Unspecified | The tolerance within which the values should be treated as equal. Defaults to the tolerance configured in `ComposeUiTestConfig`, or `0.5.dp` if unspecified. |
@@ -256,8 +256,8 @@ This method is for calling actions that have no parameters.
 
 Send the specified `KeyEvent` to the focused component.
 
-| Returns |
-| --- |
+| Returns |  |
+| --- | --- |
 | Boolean | true if the event was consumed. False otherwise. |
 
 ## Touch Input
@@ -436,8 +436,8 @@ Scrolls the closest enclosing scroll parent by the smallest amount such that thi
 
 This action should be performed on the node that is part of the scrollable content, not on the scrollable container.
 
-| Throws |
-| --- |
+| Throws |  |
+| --- | --- |
 | AssertionError | if there is no scroll parent, or if a scroll is needed but `mainClock.autoAdvance` is set to false. Compose scroll actions rely on clock frames to execute scroll animations, so scrolling cannot make progress when clock auto-advancement is disabled. |
 
 #### `performScrollToIndex`

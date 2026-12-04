@@ -85,6 +85,10 @@ This table lists the levels.
 
 ### advanceTimeBy
 
+| Parameters |
+| --- |
+| milliseconds: Long | The time to advance. |
+
 ```
 fun advanceTimeBy(milliseconds: Long): Unit
 ```
@@ -186,6 +190,10 @@ class VerbatimTests(unittest.TestCase):
         self.assertRejected(f"{logging}\n| --- | --- | --- |\n{offline}")
         self.assertRejected(f"{header}\n| robolectric.offline | Set to true to enable debug logging. | false |")
         self.assertRejected("| Property | Description |\n| --- | --- |\n| robolectric.offline | Set to true to disable runtime fetching of jars. |")
+
+    def test_narrow_header_may_be_padded_to_row_width(self):
+        self.assertAccepted("| Parameters |  |\n| --- | --- |\n| milliseconds: Long | The time to advance. |")
+        self.assertRejected("| Parameters | Description |\n| --- | --- |\n| milliseconds: Long | The time to advance. |")
 
     def test_code_heading_is_bound_to_its_source_section(self):
         self.assertAccepted("### `fun advanceTimeBy(milliseconds: Long): Unit`\n\nAdvances the clock by the given duration.")

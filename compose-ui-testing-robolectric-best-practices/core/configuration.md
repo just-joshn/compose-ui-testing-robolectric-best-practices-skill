@@ -13,7 +13,7 @@
 
 ## Quick Reference
 
-### Robolectric Compose UI Test Dependencies
+### Robolectric Test Dependencies
 
 Espresso or Compose UI tests live in the `test` sourceset because they will be run with Robolectric. If instrumented (emulator or device) tests are requested, put them in the `androidTest` sourceset.
 

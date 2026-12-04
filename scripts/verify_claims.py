@@ -118,8 +118,13 @@ def table_rows(text):
     lines = text.strip().splitlines()
     if len(lines) < 2 or not TABLE_SEPARATOR.fullmatch(lines[1]):
         return []
-    return [tuple(prose(cell) for cell in line.strip().strip("|").split("|"))
-            for line in [lines[0], *lines[2:]]]
+    rows = []
+    for line in [lines[0], *lines[2:]]:
+        cells = [prose(cell) for cell in line.strip().strip("|").split("|")]
+        while cells and not cells[-1]:
+            cells.pop()
+        rows.append(tuple(cells))
+    return rows
 
 
 def starts_sentence(block, start):

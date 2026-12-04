@@ -42,7 +42,7 @@ You don't have to mention the skill. Describe the task, for example, "This Compo
 
 ## Official Sources
 
-Each reference lists its official sources. The repository's [`sources.txt`](https://github.com/just-joshn/compose-ui-testing-robolectric-best-practices-skill/blob/main/sources.txt) lists the allowed documentation. Each excerpt is quoted from one official page. Headings, navigation, and the skill workflow organize those excerpts.
+Each reference lists its official sources. The repository's [`sources.txt`](https://github.com/just-joshn/compose-ui-testing-robolectric-best-practices-skill/blob/main/sources.txt) lists the allowed documentation. Each excerpt is whole sentences, table rows, or code quoted from one official page. A heading that names code must appear in the source section of the excerpts under it. Other headings, navigation, and the skill workflow organize those excerpts.
 
 Check the documentation and release notes against your project's versions, especially when using v2 APIs or migrating from instrumented tests. Use the official documentation links in `SKILL.md` for APIs outside the bundled excerpts.
 

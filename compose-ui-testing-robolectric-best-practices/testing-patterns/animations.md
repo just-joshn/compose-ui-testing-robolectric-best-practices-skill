@@ -167,7 +167,7 @@ fun testWithCoroutines() = runComposeUiTest {
 
 Captures the underlying semantics node's surface into an `ImageBitmap`.
 
-| Parameters |
+| Parameters |  |
 |---|---|
 | timeoutMillis: Long | The maximum time (in ms) to wait for the drawing to complete. Default is 2000 ms. |
 

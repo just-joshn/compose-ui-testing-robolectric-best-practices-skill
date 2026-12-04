@@ -5,7 +5,7 @@
       "url": "https://developer.android.com/develop/ui/compose/animation/testing"
     },
     {
-      "text": "| Parameters |\n|---|---|\n| milliseconds: Long | The minimal duration to advance the main clock by. Will be rounded up to the nearest frame duration, unless `ignoreFrameDuration` is true. |\n| ignoreFrameDuration: Boolean = false | Whether to avoid rounding up the `milliseconds` to the nearest multiple of the frame duration. false by default. |",
+      "text": "| Parameters |  |\n|---|---|\n| milliseconds: Long | The minimal duration to advance the main clock by. Will be rounded up to the nearest frame duration, unless `ignoreFrameDuration` is true. |\n| ignoreFrameDuration: Boolean = false | Whether to avoid rounding up the `milliseconds` to the nearest multiple of the frame duration. false by default. |",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/MainTestClock"
     },
     {
@@ -101,11 +101,11 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/MainTestClock"
     },
     {
-      "text": "| Parameters |\n|---|---|\n| timeoutMillis: Long | The time after which this method throws an exception if the given condition is not satisfied. This is test clock time, not the wall clock or cpu time. |\n| condition: () -> Boolean | A function returning true if the condition is satisfied and false if it is not. |",
+      "text": "| Parameters |  |\n|---|---|\n| timeoutMillis: Long | The time after which this method throws an exception if the given condition is not satisfied. This is test clock time, not the wall clock or cpu time. |\n| condition: () -> Boolean | A function returning true if the condition is satisfied and false if it is not. |",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/MainTestClock"
     },
     {
-      "text": "| Throws |\n|---|---|\n| ComposeTimeoutException | the condition is not satisfied after `timeoutMillis`. |",
+      "text": "| Throws |  |\n|---|---|\n| ComposeTimeoutException | the condition is not satisfied after `timeoutMillis`. |",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/MainTestClock"
     },
     {

@@ -24,7 +24,16 @@ While much of the Android framework will work as expected inside a Robolectric t
 
 Test doubles are objects that look and act as components in your app but they're created in your test to provide a specific behavior or data.
 
-Fakes don't require a mocking framework and are lightweight. They are preferred.
+There are various types of test doubles:
+
+|  |  |
+| --- | --- |
+| Fake | A test double that has a "working" implementation of the class, but it is implemented in a way that makes it good for tests but unsuitable for production. Example: an in-memory database. Fakes don't require a mocking framework and are lightweight. They are preferred. |
+| Mock | A test double that behaves how you program it to behave and that has expectations about its interactions. Mocks will fail tests if their interactions don't match the requirements that you define. Mocks are usually created with a mocking framework to achieve all this. Example: Verify that a method in a database was called exactly once. |
+| Stub | A test double that behaves how you program it to behave but doesn't have expectations about its interactions. Usually created with a mocking framework. Fakes are preferred over stubs for simplicity. |
+| Dummy | A test double that is passed around but not used, such as if you just need to provide it as a parameter. Example: an empty function passed as a click callback. |
+| Spy | A wrapper over a real object which also keeps track of some additional information, similar to mocks. They are usually avoided for adding complexity. Fakes or mocks are therefore preferred over spies. |
+| Shadow | Fake used in Robolectric. |
 
 When tests have no control over the creation of the systems under test, replacing components for test doubles becomes more involved and requires the architecture of your app to follow a testable design.
 
@@ -38,30 +47,29 @@ Robolectric allows a test style that is closer to black box testing, making the 
 
 ## Shadows
 
-Robolectric works by creating a runtime environment that includes the real Android framework code. However, there are limitations:
+Robolectric works by creating a runtime environment that includes the real Android framework code. This means when your tests or code under test calls into the Android framework, you get a more realistic experience as for the most part the same code is executed as would be on a real device. However, there are limitations:
 
 - Android native code cannot execute on your development machine.
+
 - There are no Android system services running on your development machine.
+
 - Android includes next to no APIs suitable for testing.
 
 Robolectric fills these gaps with a set of classes known as Shadows. Each shadow can modify or extend the behavior of a corresponding class in the Android OS.
 
 You can also use Robolectric's fakes (called shadows) as dependencies for unit tests. For example, if your class uses a Bundle or you need to fake a Bluetooth connection.
 
-Shadow classes always need a public no-arg constructor so that the Robolectric framework can instantiate them. They are associated to the class that they Shadow with an `@Implements` annotation on the class declaration. Shadow methods must be marked with the `@Implementation` annotation.
+Shadow classes always need a public no-arg constructor so that the Robolectric framework can instantiate them.
 
-This adapted Kotlin snippet calls the `ShadowView()` constructor in the supertype list, because Kotlin initializes a superclass there, and adds its imports.
+They are associated to the class that they Shadow with an `@Implements` annotation on the class declaration.
 
-```kotlin
-import android.widget.ImageView
-import org.robolectric.annotation.Implementation
-import org.robolectric.annotation.Implements
-import org.robolectric.shadows.ShadowView
+Shadow methods must be marked with the `@Implementation` annotation.
 
-@Implements(ImageView::class)
-class ShadowImageView : ShadowView() {
+```java
+@Implements(ImageView.class)
+public class ShadowImageView extends ShadowView {
   @Implementation
-  protected fun setImageResource(resId: Int) {
+  protected void setImageResource(int resId) {
     // Implementation goes here
   }
 }
@@ -89,6 +97,7 @@ A typical UI test for Compose looks like this:
 
 ```kotlin
 class MyComposeTest {
+
     @get:Rule val composeTestRule = createComposeRule()
     // use createAndroidComposeRule<YourActivity>() if you need access to
     // an activity
@@ -111,50 +120,17 @@ class MyComposeTest {
 
 ## Custom Shadows
 
-Custom shadows are structured much the same as normal shadow classes. They must include the `@Implements` annotation on the class definition. Your shadow class may also extend one of the stock Robolectric shadows if you like.
+Custom shadows are structured much the same as normal shadow classes.
 
-This adapted example is a small custom shadow that runs. It keeps the `@Implements`, `@RealObject`, and `@Implementation` pieces and the `shadows` array in `@Config`, but shadows `Point.set()` so it clamps negative coordinates. The test calls the framework class directly and asserts the behavior.
+They must include the `@Implements` annotation on the class definition.
 
-```kotlin
-import android.graphics.Point
-import androidx.test.ext.junit.runners.AndroidJUnit4
-import org.junit.Assert.assertEquals
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.annotation.*
-
-@Implements(Point::class)
-class MyShadowPoint {
-  @RealObject private lateinit var realPoint: Point
-
-  @Implementation
-  protected fun set(x: Int, y: Int) {
-    realPoint.x = maxOf(x, 0)
-    realPoint.y = maxOf(y, 0)
-  }
-}
-
-@RunWith(AndroidJUnit4::class)
-@Config(shadows = [MyShadowPoint::class])
-class MyShadowPointTest {
-  @Test
-  fun set_clampsNegativeCoordinates() {
-    val point = Point()
-    point.set(-5, 7)
-    assertEquals(Point(0, 7), point)
-  }
-}
-```
+Your shadow class may also extend one of the stock Robolectric shadows if you like.
 
 Custom Shadows get hooked up to Robolectric using the `@Config` annotation on the test class or test method, using the `shadows` array attribute.
 
-```kotlin
-@Config(
-  sdk = Build.VERSION_CODES.TIRAMISU,
-  shadows = [ShadowFoo::class, ShadowBar::class]
-)
-class SandwichTest
-```
+It is important to note that methods called on the real object will still be intercepted and redirected by Robolectric.
+
+Methods on your shadow class are able to call through to the Android OS code, using `Shadow.directlyOn()`.
 
 If you would like your custom shadows to be applied to all tests in your suite or a certain package, you can configure shadows through the `robolectric.properties` file.
 
@@ -162,7 +138,15 @@ Note, by default `Shadows.shadowOf()` method will not work with custom shadows. 
 
 Typically `@Implementation` methods should have the `protected` modifier. The intention is to reduce the API surface area of the Shadows; the test author should always call such methods on the Android framework class directly.
 
-Don't override `equals`, `hashCode` and `toString` in shadows. Avoid this unless you are mimicking behaviour in the class being shadowed. To test equality for comparisons in tests prefer helpers or assertion library extensions. Prefer adding a `describe()` method instead of shadowing `toString()`.
+### Don't override `equals`, `hashCode` and `toString` in shadows
+
+Avoid this unless you are mimicking behaviour in the class being shadowed.
+
+To test equality for comparisons in tests prefer helpers or assertion library extensions.
+
+Prefer adding a `describe()` method instead of shadowing `toString()`.
+
+### Write high quality shadows that promote testing behavior rather than implementation
 
 Rather than using shadows as glorified argument captors, prefer writing a shadow that encourages testing behaviour. For example, don't add a method that exposes registered listeners, rather add an `@Implementation` for a method that would invoke those listeners.
 
@@ -178,41 +162,25 @@ DON'T mock or spy on Android classes that will be acted on by other Android code
 
 DO test layout inflation in your Robolectric test and ensure that click listeners are set up correctly by testing the Activity and layout interaction directly, rather than mocking the `LayoutInflater` or providing an abstraction over the `View`.
 
-This adapted note replaces the `Robolectric.buildActivity()` example in the best-practices guide. Use the public lifecycle API of `ActivityScenario`, which the AndroidX Test guide names as the replacement for `Robolectric.buildActivity()`, rather than exposing `@VisibleForTesting` methods.
-
 ## Activity Lifecycle
 
-Robolectric provides `Robolectric.setupActivity()` for the coarse-grained use case where you require a launched activity in the resumed state and visible for the user to interact with. Robolectric also provides `Robolectric.buildActivity()`, which returns an `ActivityController` that allows the developer to step through the Activity lifecycle. This has proved problematic as it requires developers to fully understand valid lifecycle transitions and possible valid states. Using an Activity in an invalid state has undefined behavior and can cause compatibility issues when running on different Android test runtimes or when upgrading to newer versions of Robolectric.
+ActivityScenario provides APIs to start and drive an Activity's lifecycle state for testing. It works with arbitrary activities and works consistently across different versions of the Android framework.
 
-`ActivityScenario` provides a replacement for both of these use cases, but places tighter restrictions around lifecycle transitions, namely that invalid or incomplete transitions are not possible. If you'd like a Rule-based equivalent please use `ActivityScenarioRule` instead.
+This class is a replacement of ActivityController in Robolectric and ActivityTestRule in ATSL.
 
-This adapted Kotlin snippet launches the activity with `ActivityScenario.launch(LocationTrackerActivity::class.java)`, the `launch` form that takes a `Class`. It adds the runner and imports and asserts with JUnit's `assertTrue`.
-
-```kotlin
-import androidx.lifecycle.Lifecycle
-import androidx.test.core.app.ActivityScenario
-import androidx.test.ext.junit.runners.AndroidJUnit4
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.junit.runner.RunWith
-
-@RunWith(AndroidJUnit4::class)
-class LocationTrackerActivityTest {
-    @Test
-    fun locationListenerShouldBeUnregisteredInCreatedState() {
-        // GIVEN
-        val scenario = ActivityScenario.launch(LocationTrackerActivity::class.java)
-
-        // WHEN
-        scenario.moveToState(Lifecycle.State.CREATED)
-
-        // THEN
-        scenario.onActivity { activity ->
-            assertTrue(activity.locationListener == null)
-        }
-    }
+```java
+try(ActivityScenario<MyActivity> scenario = ActivityScenario.launch(MyActivity.class)) {
+  scenario.onActivity(activity -> {
+    assertThat(activity.getSomething()).isEqualTo("something");
+  });
 }
 ```
+
+### Robolectric 4.2 Deprecations
+
+| Deprecated symbol | Replacement |
+| --- | --- |
+| Robolectric#setupActivity | ActivityScenario |
 
 ## Threads and Executors
 
@@ -238,5 +206,7 @@ If possible, mock dependent components that spawn threads, or use `MoreExecutors
 - https://robolectric.org/extending
 - https://robolectric.org/javadoc/4.18/org/robolectric/shadows/ShadowView.html
 - https://robolectric.org/androidx_test
+- https://robolectric.org/upgrade_to_version_4/
+- https://developer.android.com/reference/kotlin/androidx/test/core/app/ActivityScenario
 - https://robolectric.org/writing-a-test
 - https://robolectric.org/configuring

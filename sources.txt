@@ -13,7 +13,11 @@ https://developer.android.com/develop/ui/compose/navigation
 https://developer.android.com/training/dependency-injection/hilt-testing
 https://developer.android.com/reference/kotlin/androidx/compose/ui/test
 https://developer.android.com/jetpack/androidx/releases/compose-ui
+https://developer.android.com/jetpack/androidx/releases/test-uiautomator
+https://developer.android.com/agents/skills/testing/testing-setup/skill
 https://developer.android.com/studio/test/command-line
+https://developer.android.com/build/dependencies
+https://developer.android.com/reference/kotlin/androidx/test/core/app/ActivityScenario
 https://developer.android.com/studio/test/coverage-report
 https://developer.android.com/training/testing/continuous-integration
 https://developer.android.com/training/testing/different-screens
@@ -28,6 +32,9 @@ https://developer.android.com/studio/preview/unit-test-suites
 # Gradle's official documentation for running and selecting local tests.
 https://docs.gradle.org/current/userguide/java_testing.html
 https://junit.org/junit4/javadoc/latest/org/junit/Ignore.html
+# Hilt's current Gradle setup and Robolectric documentation.
+https://dagger.dev/hilt/gradle-setup.html
+https://dagger.dev/hilt/robolectric-testing.html
 # Robolectric guides, Javadoc, and release notes.
 https://robolectric.org
 https://github.com/robolectric/robolectric/releases

@@ -97,6 +97,7 @@ The v2 testing API changes are included in `androidx.compose.ui:ui-test-junit4:1
 The primary difference between v1 and v2 of the APIs is how coroutines are dispatched:
 
 - v1 APIs (`UnconfinedTestDispatcher`): When a coroutine was launched, it executed immediately on the current thread, often finishing before the next line of test code ran. Unlike production behavior, this immediate execution could inadvertently mask real timing issues or race conditions that would occur in a live application.
+
 - v2 APIs (`StandardTestDispatcher`): When a coroutine is launched, it is queued and does not execute until the test explicitly advances the virtual clock. Standard Compose test APIs (such as `waitForIdle()`) already handle this synchronization, so most tests relying on these standard APIs should continue to work with no changes.
 
 ### Failures After Upgrading to v2
@@ -121,7 +122,15 @@ In contrast to `waitForIdle()`, which advances the test clock until the UI stabi
 
 ### Migrate to runComposeUiTest
 
-If you're using Compose test APIs alongside the Kotlin `runTest` API, it's strongly recommended to switch to `runComposeUiTest`. Using `createComposeRule` in conjunction with `runTest` creates two separate clocks: one for Compose, and one for the test coroutine scope. This configuration can force you to manually synchronize the test scheduler. The `runComposeUiTest` API automatically executes your test block within its own `runTest` scope. The test clock is synchronized with the Compose environment, so you no longer need to manage the scheduler manually.
+If you're using Compose test APIs alongside the Kotlin `runTest` API, it's strongly recommended to switch to `runComposeUiTest`.
+
+Using `createComposeRule` in conjunction with `runTest` creates two separate clocks: one for Compose, and one for the test coroutine scope.
+
+This configuration can force you to manually synchronize the test scheduler.
+
+The `runComposeUiTest` API automatically executes your test block within its own `runTest` scope.
+
+The test clock is synchronized with the Compose environment, so you no longer need to manage the scheduler manually.
 
 ```kotlin
 @Test
@@ -145,21 +154,24 @@ fun testWithCoroutines() = runComposeUiTest {
 
 ### Looper Modes
 
-- `Robolectric#getForegroundThreadScheduler()`: This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default)
-- `Robolectric#getBackgroundThreadScheduler()`: This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default)
-
 #### LooperMode.PAUSED
 
-A mode that more accurately models real Android's Looper behavior. Conceptually `LooperMode.PAUSED` is similar to the `LEGACY` `Scheduler.IdleState.PAUSED` in the following ways:
+A mode that more accurately models real Android's Looper behavior.
+
+Conceptually `LooperMode.PAUSED` is similar to the `LEGACY` `Scheduler.IdleState.PAUSED` in the following ways:
 
 - Tests run on the main looper thread
+
 - Tasks posted to the main Looper are not executed automatically, and must be explicitly executed via `ShadowLooper` APIs like `ShadowLooper.idle()`. This guarantees execution order correctness
+
 - `SystemClock` time is frozen, and can be manually advanced via Robolectric APIs.
 
 However, it has the following improvements:
 
-- Robolectric will warn users if a test fails with unexecuted tasks in the main Looper queue.
-- Robolectric test APIs, like `ActivityController.setup()`, will automatically idle the main Looper.
+- Robolectric will warn users if a test fails with unexecuted tasks in the main Looper queue
+
+- Robolectric test APIs, like `ActivityController.setup()`, will automatically idle the main Looper
+
 - Each Looper has its own thread. Tasks posted to background loopers are executed asynchronously in separate threads.
 
 #### LooperMode.INSTRUMENTATION_TEST
@@ -169,6 +181,16 @@ A mode that simulates an android instrumentation test threading model, which has
 #### LooperMode.LEGACY
 
 Deprecated. use `LooperMode.PAUSED`. LEGACY mode is not supported on Android SDKs > Baklava
+
+#### Deprecated scheduler APIs
+
+| Deprecated symbol | Replacement |
+| --- | --- |
+| Robolectric#getBackgroundThreadScheduler() | This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default) |
+| Robolectric#getForegroundThreadScheduler() | This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default) |
+| RuntimeEnvironment#getMasterScheduler() | This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default) |
+| RuntimeEnvironment#setMasterScheduler() | This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default) |
+| ShadowApplication#runBackgroundTasks() | This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default) |
 
 ### Limiting Threads
 
@@ -183,17 +205,6 @@ DON'T mock or spy on Android classes that will be acted on by other Android code
 Tests can fail during migration if they rely on non-touch input modes configured through instrumentation APIs before the test starts.
 
 Within the setup functions for tests, the system enforces `InputMode.Touch` by default at the start of each test for more determinism and to prevent state leakage, overriding ambient device state and pre-test setup.
-
-This default input mode applies to the v2 overloads and needs Compose UI 1.13.0-alpha01 or later, as the release notes and the migration guide describe.
-
-This import list adapts the v2 package names from the Compose UI release notes and the `runComposeUiTest` reference, so the configuration examples below use the v2 overloads.
-
-```kotlin
-import androidx.compose.ui.input.InputMode
-import androidx.compose.ui.test.ComposeUiTestConfig
-import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.v2.runComposeUiTest
-```
 
 To resolve this, specify the required input mode in `ComposeUiTestConfig`:
 

@@ -100,7 +100,7 @@ Consult these references based on what you're doing. Read the references for the
 
 | Activity | Reference Files |
 | --- | --- |
-| **Migrating Compose testing v1 to v2** | [Test suite structure](core/test-suite-structure.md#v2-apis), [coroutines](testing-patterns/coroutines.md), [configuration](core/configuration.md#compose-test-environment) (`ComposeUiTestConfig` needs Compose 1.13) |
+| **Migrating Compose testing v1 to v2** | [Test suite structure](core/test-suite-structure.md#v2-apis), [coroutines](testing-patterns/coroutines.md), [configuration](core/configuration.md#compose-test-environment) |
 | **Moving a device test to Robolectric** | [Test architecture](architecture/test-architecture.md), [configuration](core/configuration.md), [test suite structure](core/test-suite-structure.md#running-on-robolectric) |
 | **Replacing brittle finders or explicit waits** | [Semantics and finders](core/semantics-finders.md), [synchronization](core/synchronization.md) |
 | **Reviewing test setup and isolation** | [Test suite structure](core/test-suite-structure.md), [component testing](testing-patterns/component-testing.md), [flaky tests](debugging/flaky-tests.md) |
@@ -181,13 +181,13 @@ Check the cited sources against the project's dependency versions before using a
 - [Robolectric documentation](https://robolectric.org/), [compatibility table](https://robolectric.org/compatibility_table/), and [releases](https://github.com/robolectric/robolectric/releases)
 - [Android's Robolectric guide](https://developer.android.com/training/testing/local-tests/robolectric) and [Android test commands](https://developer.android.com/studio/test/command-line)
 
-Use official documentation for API and setup guidance. If you cannot substantiate a recommendation, say so.
+Use the quoted official documentation for API and setup guidance. Read each excerpt in the context of its source, including its version and test environment. If you cannot substantiate a recommendation, say so.
 
 ## Test Validation Loop
 
 After writing or modifying tests:
 
-1. **Run tests**: Use the project's actual module and variant. For traditional Robolectric tests, run `./gradlew testVariantNameUnitTest`. For an [experimental AGP unit test suite](infrastructure-ci-cd/test-execution.md#run-experimental-agp-unit-test-suites), run its generated `test{Variant}{SuiteName}{Target}TestSuite` task. Use the project's device test task when the scenario requires a device. See [running tests](infrastructure-ci-cd/test-execution.md) to filter by class or method.
+1. **Run tests**: Select the actual module and variant. Follow the [local test commands](infrastructure-ci-cd/test-execution.md#run-local-tests) or [AGP test suite commands](infrastructure-ci-cd/test-execution.md#run-experimental-agp-unit-test-suites) for the project's setup. Use the project's device test task when the scenario requires a device. Filter by class or method where useful.
 2. **If tests fail**:
    - Review the failure output and [test reports](infrastructure-ci-cd/test-execution.md#test-reports). Inspect the [semantics tree and diagnostics](debugging/debugging.md) when applicable.
    - Fix the cause in the test, implementation, or test configuration.

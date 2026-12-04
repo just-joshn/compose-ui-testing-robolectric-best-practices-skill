@@ -15,6 +15,7 @@
 You must decide whether Robolectric's implementation is good enough for each use case, but here are some recommendations:
 
 - Use Robolectric for isolated UI behavior tests for components, feature or application tests. In general these tests check the state management and behavior of the UIs and don't interact with external dependencies.
+
 - Use Robolectric to take screenshots when the pixel accuracy is not critical. For example, to test how a component reacts to different font sizes or themes.
 
 ## Robolectric UI Tests
@@ -35,17 +36,17 @@ Robolectric can take screenshots natively, but you need a third-party library to
 
 ## Device Tests
 
-Robolectric is not a complete replacement for an emulator because it doesn't support all the features and APIs.
+Robolectric is not a complete replacement for an emulator because it doesn't support all the features and APIs. For example, Robolectric doesn't have a screen like an emulator does, and some APIs are only partially supported. However, it emulates enough parts of Android to run unit tests and most UI tests reliably.
 
-Robolectric doesn't have a screen like an emulator does, and some APIs are only partially supported.
-
-However, it emulates enough parts of Android to run unit tests and most UI tests reliably.
-
-Robolectric provides enough fidelity to run most UI tests but some cases will still require device tests, for example those related to system UI like edge-to-edge or picture-in-picture, or when relying on unsupported features, like `WebView`.
-
-`ComposeTestRule.enableAccessibilityChecks`: This requires API 34+ (Android U), and currently does not work on Robolectric.
+In summary, Robolectric provides enough fidelity to run most UI tests but some cases will still require device tests, for example those related to system UI like edge-to-edge or picture-in-picture, or when relying on unsupported features, like `WebView`.
 
 Instrumented tests: It is good practice to also run instrumented tests. That is, tests that run directly on-device.
+
+### `ComposeTestRule.enableAccessibilityChecks`
+
+Enables accessibility checks that will be run before every action that is expected to change the UI.
+
+This requires API 34+ (Android U), and currently does not work on Robolectric.
 
 ## Robolectric for Unit Tests
 

@@ -1,183 +1,275 @@
 #!/usr/bin/env python3
-"""Verify the bundled references against the cached text of official pages.
+"""Verify reference excerpts against current official pages. Run fetch_sources.py first.
 
-Each prose unit and code block needs source quotes in verification/<file>.json.
-The quotes and the reference text must appear on the cited pages. An adapted
-example has its own ledger entries and must cite at least two official sources.
-Run scripts/fetch_sources.py first.
-
-Usage: verify_claims.py [skill-relative file ...]
+Each excerpt is whole sentences, a whole table row set, or balanced code from one cited page.
+A heading's code spans name what its excerpts describe, so they must appear in the source
+section each excerpt comes from.
 """
 import json
 import re
 import sys
+import textwrap
+from bisect import bisect_right
+from collections import namedtuple
+from functools import lru_cache
 
-from official import CACHE, H2, LEDGER, SKILL, canonical, is_allowed, normalize, page_texts
+from official import FENCE, H2, LEDGER, SKILL, canonical, is_allowed, page_texts, prose
 
 EXEMPT_SECTIONS = {"Table of Contents", "Related References", "Sources"}
-MIN_QUOTE = 15
-DIRECTIVE = re.compile(r"(?i)\b(should|must|avoid|never|always|prefer|recommend\w*|discourag\w*|encourag\w*|"
-                       r"don't|do not|best practice\w*|anti-pattern\w*|instead)\b")
-IDENT = re.compile(r"(?<![\w@])@?[A-Za-z_][A-Za-z0-9_]*")
-DECL = re.compile(r"\b(?:fun|val|var|class|object|interface|typealias)\s+(?:<[^>]*>\s*)?(?:[A-Za-z_][\w.]*\.)?([A-Za-z_]\w*)")
-PARAM = re.compile(r"[({,]\s*([a-z_]\w*)\s*(?::|->)")
+SOURCE_LINE = re.compile(r"^- (https?://\S+)$", re.M)
+HEADING = re.compile(r"^[ \t]{0,3}#{1,6}[ \t]+", re.M)
+PARAGRAPH = re.compile(r"\n[ \t]*\n|\n(?=[ \t]*(?:#{1,6}|[-*]|\d+\.)[ \t])")
+SOURCE_PARAGRAPH = re.compile(PARAGRAPH.pattern + r"|\n(?=[ \t]*\|)")
+TABLE = re.compile(r"(?m)(?:^[ \t]*\|[^\n]*\|[ \t]*$\n?){2,}")
+TABLE_SEPARATOR = re.compile(r"[ \t]*\|[\s|:-]+\|[ \t]*")
+CODE_SPAN = re.compile(r"`([^`\n]+)`")
+LIST_ITEM = re.compile(r"[ \t]*(?:[-*]|\d+\.)[ \t]")
+SENTENCE_END = re.compile(r"[.!?:][\"')\]]*$")
+ABBREVIATION = re.compile(r"(?i)\b(?:e\.g|i\.e|etc|vs|cf)\.$")
+DISCOURSE = re.compile(r"(?:However|Therefore|Thus|If not|Otherwise|Instead(?! of)|Rather(?! than)|Also|But|So|Then)\b")
+PRONOUN = re.compile(r"(?:This|These|That|Those|They|It(?! is \w+ to\b))\b")
+
+Excerpt = namedtuple("Excerpt", "kind text spans")
+Block = namedtuple("Block", "text kind offset")
+Page = namedtuple("Page", "raw blocks cuts flats")
+Match = namedtuple("Match", "section offset block start end")
+
+
+def items(text):
+    """Headings and excerpts in reading order; a heading item has kind "heading"."""
+    section, spans = "", ()
+    start = 0
+    for fence in [*FENCE.finditer(text), None]:
+        end = fence.start() if fence else len(text)
+        for part in re.split(r"(?m)(?=^[ \t]{0,3}#{1,6}[ \t]+)", text[start:end]):
+            if HEADING.match(part):
+                heading, _, part = part.partition("\n")
+                h2 = H2.fullmatch(heading.strip())
+                if h2:
+                    section = h2[1].strip()
+                spans = tuple(CODE_SPAN.findall(heading))
+                yield Excerpt("heading", heading.strip(), spans)
+            if section not in EXEMPT_SECTIONS:
+                for excerpt in PARAGRAPH.split(part.strip()):
+                    if excerpt.strip():
+                        kind = "table" if excerpt.lstrip().startswith("|") else "prose"
+                        yield Excerpt(kind, excerpt.strip(), spans)
+        if fence is None:
+            break
+        if section not in EXEMPT_SECTIONS:
+            yield Excerpt("code", fence[0].split("\n", 1)[1].rsplit("\n", 1)[0], spans)
+        start = end + len(fence[0])
 
 
 def units(text):
-    """Split a markdown file into claim units: (kind, text)."""
-    out = []
-    lines = text.splitlines()
-    i, section = 0, ""
-    para = []
-
-    def flush():
-        if para:
-            out.append(("prose", " ".join(para)))
-            para.clear()
-
-    while i < len(lines):
-        line = lines[i]
-        if line.startswith("#"):
-            flush()
-            heading = H2.fullmatch(line)
-            if heading:
-                section = heading[1].strip()
-            i += 1
-            continue
-        exempt = section in EXEMPT_SECTIONS
-        if line.lstrip().startswith(("```", "~~~")):
-            flush()
-            fence = line.lstrip()[:3]
-            j = i + 1
-            while j < len(lines) and not lines[j].lstrip().startswith(fence):
-                j += 1
-            if not exempt:
-                out.append(("code", "\n".join(lines[i + 1 : j])))
-            i = j + 1
-            continue
-        if not line.strip():
-            flush()
-        elif exempt:
-            pass
-        elif line.lstrip().startswith("|"):
-            flush()
-            nxt = lines[i + 1] if i + 1 < len(lines) else ""
-            is_sep = re.fullmatch(r"\s*\|[\s|:-]+\|\s*", line)
-            is_header = re.fullmatch(r"\s*\|[\s|:-]+\|\s*", nxt)
-            if not (is_sep or is_header):
-                out.append(("prose", line))
-        elif re.match(r"\s*([-*]|\d+\.)\s", line):
-            flush()
-            item = [line]
-            while i + 1 < len(lines) and lines[i + 1].startswith("  ") and lines[i + 1].strip() \
-                    and not re.match(r"\s*([-*]|\d+\.)\s", lines[i + 1]):
-                i += 1
-                item.append(lines[i])
-            out.append(("prose", " ".join(item)))
-        else:
-            para.append(line)
-        i += 1
-    flush()
-    return [(k, t) for k, t in out if normalize(t)]
+    return [item for item in items(text) if item.kind != "heading"]
 
 
-def api_tokens(code):
-    code = re.sub(r"(?s)/\*.*?\*/", " ", code)
-    code = re.sub(r"//[^\n]*", " ", code)
-    declared = set(DECL.findall(code)) | set(PARAM.findall(code))
-    declared |= set(re.findall(r"\b(\w+)\s*->", code))
-    found = set()
-    for tok in IDENT.findall(code):
-        name = tok.lstrip("@")
-        if name in declared or len(name) < 4:
-            continue
-        if tok.startswith("@") or re.search(r"[a-z][A-Z]", name) or re.match(r"[A-Z][a-z]", name):
-            found.add(tok)
-    return found
-
-
-def sentences(text):
-    """Split a prose unit into sentences and table cells; a bare code label such as `api`: is not a sentence."""
-    text = re.sub(r"^\s*([-*]|\d+\.)\s+", "", text.strip())
-    cells = [c.strip() for c in text.strip("|").split("|")] if text.startswith("|") else [text]
-    out = []
-    for cell in cells:
-        cell = re.sub(r"^(`[^`]+`\s*)+:\s*", "", cell)
-        for part in re.split(r"(?<=[.!?:])\s+(?=[A-Z`(])", cell):
-            if not re.fullmatch(r"\s*(`[^`]+`\s*)+:?\s*", part):
-                out.append(part)
-    return out
+def source_urls(text):
+    parts = H2.split(FENCE.sub("", text))
+    for heading, body in zip(parts[1::2], parts[2::2]):
+        if heading.strip() == "Sources":
+            return [canonical(url) for url in SOURCE_LINE.findall(body)]
+    return []
 
 
 def flat(text):
-    return normalize(text).replace("*", "").rstrip(".:;, ")
+    return " ".join(prose(text).split())
 
 
-def not_verbatim(kind, text, pages):
+def parse_page(raw):
+    fences = [(m.start(), m.end()) for m in FENCE.finditer(raw)]
+    masked = FENCE.sub(lambda m: re.sub(r"[^\n]", " ", m[0]), raw)
+    cuts = [0, *(m.start() for m in HEADING.finditer(masked) if m.start())]
+    flats = [flat(raw[a:b]) for a, b in zip(cuts, [*cuts[1:], len(raw)])]
+    blocks, position = [], 0
+    for separator in [*SOURCE_PARAGRAPH.finditer(raw), None]:
+        end = separator.start() if separator else len(raw)
+        part = raw[position:end]
+        if part.strip():
+            offset = position + len(part) - len(part.lstrip())
+            kind = ("code" if any(a <= offset < b for a, b in fences)
+                    else "table" if part.lstrip().startswith("|") else "prose")
+            blocks.append(Block(prose(part), kind, offset))
+        if separator:
+            position = separator.end()
+    return Page(raw, blocks, cuts, flats)
+
+
+@lru_cache(maxsize=None)
+def official_pages(url):
+    return [parse_page(raw) for raw in page_texts(url)]
+
+
+def section_of(page, offset):
+    return bisect_right(page.cuts, offset) - 1
+
+
+def code_pattern(text):
+    lines = textwrap.dedent(text).splitlines()
+    first, *remaining = lines
+    pattern = r"(?m)^([ \t]*)" + re.escape(first)
+    for line in remaining:
+        pattern += r"\n\1" + re.escape(line) if line else r"\n[ \t]*"
+    return re.compile(pattern + r"(?=\n|\Z)")
+
+
+def table_rows(text):
+    lines = text.strip().splitlines()
+    if len(lines) < 2 or not TABLE_SEPARATOR.fullmatch(lines[1]):
+        return []
+    rows = []
+    for line in [lines[0], *lines[2:]]:
+        cells = [prose(cell) for cell in line.strip().strip("|").split("|")]
+        while cells and not cells[-1]:
+            cells.pop()
+        rows.append(tuple(cells))
+    return rows
+
+
+def starts_sentence(block, start):
+    before = block[:start]
+    return not before or (before[-1].isspace() and bool(SENTENCE_END.search(before.rstrip()))
+                          and not ABBREVIATION.search(before.rstrip()))
+
+
+def ends_sentence(block, end, visible):
+    return end == len(block) or (block[end].isspace() and bool(SENTENCE_END.search(visible))
+                                 and not ABBREVIATION.search(visible))
+
+
+def matches(kind, text, page):
+    """Every place on the page where the excerpt appears whole."""
     if kind == "code":
-        snippet = " ".join(text.split())
-        return [] if any(snippet in " ".join(page.split()) for page in pages) else [text]
-    page = " || ".join(flat(t) for t in pages)
-    return [p for p in sentences(text) if len(flat(p)) > 12 and flat(p) not in page]
+        if not text.strip() or any(text.count(a) != text.count(b) for a, b in ("()", "[]", "{}")):
+            return
+        for m in code_pattern(text).finditer(page.raw):
+            yield Match(section_of(page, m.start()), m.start(), None, 0, 0)
+    elif kind == "table":
+        rows = table_rows(text)
+        if len(rows) < 2:
+            return
+        for table in TABLE.finditer(page.raw):
+            source = table_rows(table[0])
+            remaining = iter(source[1:])
+            if source[:1] == rows[:1] and all(row in remaining for row in rows[1:]):
+                yield Match(section_of(page, table.start()), table.start(), None, 0, 0)
+    elif visible := prose(text):
+        pattern = re.compile(re.escape(visible))
+        for index, block in enumerate(page.blocks):
+            if block.kind != "prose":
+                continue
+            for m in pattern.finditer(block.text):
+                if starts_sentence(block.text, m.start()) and ends_sentence(block.text, m.end(), visible):
+                    yield Match(section_of(page, block.offset), block.offset, index, m.start(), m.end())
 
 
-def check_file(rel, corpus):
-    problems = []
-    md = (SKILL / rel).read_text()
-    led_path = LEDGER / (rel + ".json")
-    if not led_path.exists():
+def names_section(spans, page, match):
+    section = page.flats[match.section]
+    return all(re.search(r"(?<!\w)" + re.escape(" ".join(span.split())) + r"(?!\w)", section) for span in spans)
+
+
+def follows(previous, match, page):
+    """The previous excerpt supplies this one's antecedent, just before it in the same source section."""
+    if previous.section != match.section:
+        return False
+    if match.start:
+        return previous.block == match.block and not page.blocks[match.block].text[previous.end:match.start].strip()
+    return previous.offset < match.offset
+
+
+def locate(excerpt, pages):
+    """(problem, matches) for one excerpt, as (page index, Match) pairs."""
+    found = [(i, m) for i, page in enumerate(pages) for m in matches(excerpt.kind, excerpt.text, page)]
+    if not found:
+        return f"nonverbatim {excerpt.kind}", []
+    named = [(i, m) for i, m in found if names_section(excerpt.spans, pages[i], m)]
+    if not named:
+        return f"heading {', '.join(excerpt.spans)} is not in the source section of", []
+    return None, named
+
+
+def with_antecedent(excerpt, found, pages, before, after):
+    """Matches whose opening connective or pronoun refers to something the reader also has.
+
+    A discourse connective needs the sentence before it. A pronoun can also refer to the API
+    its heading names, or to the table or code that follows it in the source.
+    """
+    opening = prose(excerpt.text)
+    if not (DISCOURSE.match(opening) or PRONOUN.match(opening) and not excerpt.spans):
+        return found
+    def ok(i, m):
+        if any(j == i and follows(p, m, pages[i]) for j, p in before):
+            return True
+        return bool(PRONOUN.match(opening)) and any(
+            j == i and n.block is None and n.section == m.section and n.offset > m.offset for j, n in after)
+    return [(i, m) for i, m in found if ok(i, m)]
+
+
+def is_lead_in(item):
+    return item.kind == "prose" and prose(item.text).endswith(":")
+
+
+def introduces(item):
+    return item is not None and (item.kind in ("code", "table") or
+                                 (item.kind == "prose" and bool(LIST_ITEM.match(item.text))))
+
+
+def check_file(rel):
+    markdown = (SKILL / rel).read_text()
+    ledger = LEDGER / (rel + ".json")
+    if not ledger.exists():
         return [f"{rel}: missing source ledger"]
-    ledger = json.loads(led_path.read_text())["units"]
-    listed = {canonical(u) for u in re.findall(r"^- (https?://\S+)", md.partition("## Sources")[2], re.M)}
-    by_text = {normalize(u["text"]): u for u in ledger}
-    seen = set()
-    for kind, text in units(md):
-        key = normalize(text)
-        seen.add(key)
-        entry = by_text.get(key)
-        short = key[:90]
-        code = text if kind == "code" else " ".join(re.findall(r"`([^`]+)`", text))
-        for tok in sorted(api_tokens(code)):
-            if not re.search(r"(?<![\w@])" + re.escape(tok) + r"(?!\w)", corpus):
-                problems.append(f"{rel}: identifier not in official pages: {tok} (in: {short[:50]})")
-        if not entry or not entry.get("quotes"):
-            problems.append(f"{rel}: unsupported {kind}: {short}")
+    entries = json.loads(ledger.read_text())["units"]
+    sequence = list(items(markdown))
+    excerpts = [item for item in sequence if item.kind != "heading"]
+    listed = set(source_urls(markdown))
+    problems = []
+    if len(entries) != len(excerpts):
+        problems.append(f"{rel}: {len(excerpts)} excerpts but {len(entries)} ledger entries")
+    for item, after in zip(sequence, [*sequence[1:], None]):
+        if item.kind == "heading" and item.spans and (after is None or after.kind == "heading"):
+            problems.append(f"{rel}: heading names code but heads no excerpt: {item.text}")
+        if is_lead_in(item) and not introduces(after):
+            problems.append(f"{rel}: lead-in introduces nothing: {item.text.splitlines()[0][:90]}")
+    located, group = [], 0
+    for item in sequence:
+        if item.kind == "heading":
+            group += 1
             continue
-        if kind == "prose" and DIRECTIVE.search(normalize(text)) and not any(
-                DIRECTIVE.search(normalize(q["quote"])) for q in entry["quotes"]):
-            problems.append(f"{rel}: directive with no directive in its quotes: {short}")
-        urls = {canonical(q["url"]) for q in entry["quotes"]}
-        if entry.get("adapted"):
-            if len(urls) < 2:
-                problems.append(f"{rel}: adapted example needs at least two sources: {short}")
-            for url in sorted(urls - listed):
-                problems.append(f"{rel}: adapted example cites {url}, which its Sources section does not list")
+        if len(located) == len(entries):
+            break
+        index, entry = len(located) + 1, entries[len(located)]
+        label = f"{rel}, excerpt {index}"
+        url = canonical(entry.get("url", ""))
+        problem, found = "", []
+        if set(entry) != {"text", "url"} or item.text != entry["text"]:
+            problems.append(f"{label}: ledger must record the exact excerpt and its source")
+        elif not is_allowed(url) or url not in listed:
+            problems.append(f"{label}: source must be official and listed: {url}")
+        elif not (pages := official_pages(url)):
+            problems.append(f"{label}: source not fetched: {url}")
         else:
-            pages = [t for url in urls for t in page_texts(url)]
-            for piece in not_verbatim(kind, text, pages):
-                problems.append(f"{rel}: not verbatim on its quoted pages: {flat(piece)[:90]}")
-        for q in entry["quotes"]:
-            url, quote = canonical(q["url"]), normalize(q["quote"])
-            if not is_allowed(url):
-                problems.append(f"{rel}: quote from non-official URL {url}")
-            elif not page_texts(url):
-                problems.append(f"{rel}: page not fetched {url}")
-            elif len(quote) < MIN_QUOTE or not any(quote in normalize(t) for t in page_texts(url)):
-                problems.append(f"{rel}: quote not on page {url}: {quote[:90]}")
-    for key in by_text.keys() - seen:
-        problems.append(f"{rel}: stale ledger entry: {key[:90]}")
+            problem, found = locate(item, pages)
+            if problem:
+                problems.append(f"{label}: {problem} {url}: {item.text.splitlines()[0][:90]}")
+        located.append((item, url, group, found, label))
+    for position, (item, url, group, found, label) in enumerate(located):
+        if not found:
+            continue
+        def neighbour(offset):
+            other = located[position + offset] if 0 <= position + offset < len(located) else None
+            return other[3] if other and other[1] == url and other[2] == group else []
+        if not with_antecedent(item, found, official_pages(url), neighbour(-1), neighbour(1)):
+            problems.append(f"{label}: needs what it refers to beside it {url}: {item.text.splitlines()[0][:90]}")
     return problems
 
 
 def main(argv):
-    files = argv or sorted(p.relative_to(SKILL).as_posix()
-                           for p in SKILL.rglob("*.md") if p != SKILL / "SKILL.md")
-    corpus = "\n".join(p.read_text() for p in CACHE.glob("*.txt"))
-    problems = []
-    for rel in files:
-        problems += check_file(rel, corpus)
-    for p in problems:
-        print(p)
+    files = argv or sorted(str(p.relative_to(SKILL)) for p in SKILL.rglob("*.md") if p.name != "SKILL.md")
+    problems = [problem for rel in files for problem in check_file(rel)]
+    for problem in problems:
+        print(problem)
     print(f"{len(problems)} problem(s) in {len(files)} file(s)")
     return 1 if problems else 0
 

@@ -1,5 +1,6 @@
 import contextlib
 import io
+import json
 import re
 import shutil
 import sys
@@ -11,8 +12,9 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import check_skill
-from official import LEDGER, ROOT, SKILL
-from verify_claims import not_verbatim
+import verify_claims
+from official import LEDGER, ROOT, SKILL, prose
+from fetch_sources import html_to_text
 
 
 class StructureTests(unittest.TestCase):
@@ -57,14 +59,178 @@ class StructureTests(unittest.TestCase):
         self.assertIn("'## Related References' may only hold links", output)
 
 
-class VerbatimCodeTests(unittest.TestCase):
-    def test_reordered_or_spliced_code_is_rejected(self):
-        click = 'rule.onNodeWithText("Continue").performClick()'
+URL = "https://robolectric.org/configuring"
+PAGE = """# Configuring
+
+## System properties
+
+| Property | Description | Default |
+| --- | --- | --- |
+| robolectric.offline | Set to true to disable runtime fetching of jars. | false |
+| robolectric.logging.enabled | Set to true to enable debug logging. | false |
+
+## Looper
+
+Do not call idle in a loop. Use the PAUSED mode only on SDK 28 or newer. Use a list (e.g. 33, 34) of levels.
+
+If the activity handles the change, it is notified. If not, the activity is recreated.
+
+Use the rule. Observe the clock. Then assert the result.
+
+This table lists the levels.
+
+| Level | Name |
+| --- | --- |
+| 33 | TIRAMISU |
+
+### advanceTimeBy
+
+| Parameters |
+| --- |
+| milliseconds: Long | The time to advance. |
+
+```
+fun advanceTimeBy(milliseconds: Long): Unit
+```
+
+Advances the clock by the given duration.
+
+This function is deprecated.
+
+### advanceTimeByFrame
+
+```
+fun advanceTimeByFrame(): Unit
+```
+
+Advances the clock by one frame.
+
+## Steps
+
+Configure it like this:
+
+```kotlin
+@Test
+fun t() {
+    rule.setContent { A() }
+
+    rule.onNodeWithText("Welcome").assertIsDisplayed()
+}
+```
+"""
+
+
+def problems(markdown, page=PAGE):
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        text = f"# Reference\n\n{markdown}\n\n## Sources\n\n- {URL}\n"
+        (root / "ref.md").write_text(text)
+        entries = [{"text": excerpt.text, "url": URL} for excerpt in verify_claims.units(text)]
+        (root / "ref.md.json").write_text(json.dumps({"units": entries}))
+        verify_claims.official_pages.cache_clear()
+        with patch.multiple(verify_claims, SKILL=root, LEDGER=root, page_texts=lambda url: [page]):
+            found = verify_claims.check_file("ref.md")
+        verify_claims.official_pages.cache_clear()
+        return found
+
+
+class VerbatimTests(unittest.TestCase):
+    def assertAccepted(self, markdown, page=PAGE):
+        self.assertEqual(problems(markdown, page), [])
+
+    def assertRejected(self, markdown, page=PAGE):
+        self.assertNotEqual(problems(markdown, page), [])
+
+    def test_code_requires_identical_lines_and_indentation(self):
+        click = 'rule.setContent { A() }'
         assertion = 'rule.onNodeWithText("Welcome").assertIsDisplayed()'
-        source = f"```kotlin\n    {click}\n\n    {assertion}\n```"
-        self.assertEqual(not_verbatim("code", f"{click}\n{assertion}", [source]), [])
-        self.assertTrue(not_verbatim("code", f"{assertion}\n{click}", [source]))
-        self.assertTrue(not_verbatim("code", f"{click}\n{assertion}", [click, assertion]))
-        self.assertTrue(not_verbatim("code", f"{click}\n{assertion}", [
-            f"{click}\nrule.waitForIdle()\n{assertion}"
-        ]))
+        self.assertAccepted(f"```kotlin\n{click}\n\n{assertion}\n```")
+        self.assertRejected(f"```kotlin\n{assertion}\n\n{click}\n```")
+        self.assertRejected(f"```kotlin\n{click}\n{assertion}\n```")
+        self.assertRejected(f"```kotlin\n{click}\n\n  {assertion}\n```")
+
+    def test_truncated_code_is_rejected(self):
+        self.assertRejected("```kotlin\n@Test\nfun t() {\n    rule.setContent { A() }\n```")
+
+    def test_prose_requires_whole_contiguous_sentences(self):
+        self.assertAccepted("Observe the clock.\nThen assert the result.")
+        self.assertAccepted("Do not call idle in a loop.")
+        self.assertRejected("Use the rule. Then assert the result.")
+        self.assertRejected("Use the rule:")
+        self.assertRejected("Use a rule.")
+        self.assertRejected("Use the rule. Observe the clock. Then assert the result. If not, the activity is recreated.")
+        self.assertEqual(prose("Use **this** `a**b`."), "Use this a**b.")
+
+    def test_prose_cannot_drop_a_negation_or_condition(self):
+        self.assertRejected("call idle in a loop.")
+        self.assertRejected("Use the PAUSED mode")
+        self.assertRejected("Use a list (e.g.")
+
+    def test_connective_needs_its_antecedent(self):
+        self.assertRejected("If not, the activity is recreated.")
+        self.assertAccepted("If the activity handles the change, it is notified.\n\nIf not, the activity is recreated.")
+
+    def test_pronoun_needs_a_named_subject(self):
+        self.assertRejected("This function is deprecated.")
+        self.assertAccepted("#### `advanceTimeBy`\n\nThis function is deprecated.")
+        self.assertRejected("#### `advanceTimeByFrame`\n\nThis function is deprecated.")
+        self.assertAccepted("This table lists the levels.\n\n| Level | Name |\n| --- | --- |\n| 33 | TIRAMISU |")
+        self.assertRejected("This table lists the levels.")
+
+    def test_table_cell_is_not_prose(self):
+        self.assertRejected("#### `robolectric.offline`\n\nSet to true to disable runtime fetching of jars.")
+
+    def test_table_keeps_header_columns_and_row_order(self):
+        header = "| Property | Description | Default |\n| --- | --- | --- |"
+        offline = "| robolectric.offline | Set to true to disable runtime fetching of jars. | false |"
+        logging = "| robolectric.logging.enabled | Set to true to enable debug logging. | false |"
+        self.assertAccepted(f"{header}\n{logging}")
+        self.assertAccepted(f"{header}\n{offline}\n{logging}")
+        self.assertRejected(f"{header}\n{logging}\n{offline}")
+        self.assertRejected(f"{logging}\n| --- | --- | --- |\n{offline}")
+        self.assertRejected(f"{header}\n| robolectric.offline | Set to true to enable debug logging. | false |")
+        self.assertRejected("| Property | Description |\n| --- | --- |\n| robolectric.offline | Set to true to disable runtime fetching of jars. |")
+
+    def test_narrow_header_may_be_padded_to_row_width(self):
+        self.assertAccepted("| Parameters |  |\n| --- | --- |\n| milliseconds: Long | The time to advance. |")
+        self.assertRejected("| Parameters | Description |\n| --- | --- |\n| milliseconds: Long | The time to advance. |")
+
+    def test_code_heading_is_bound_to_its_source_section(self):
+        self.assertAccepted("### `fun advanceTimeBy(milliseconds: Long): Unit`\n\nAdvances the clock by the given duration.")
+        self.assertRejected("### `fun advanceTimeBy(milliseconds: Long): Unit`\n\nAdvances the clock by one frame.")
+        self.assertRejected("### `fun advanceTimeBy(seconds: Int): Unit`\n\nAdvances the clock by the given duration.")
+        self.assertRejected("### `fun advanceTimeBy(milliseconds: Long): Unit`\n\n### Other\n\nAdvances the clock by one frame.")
+
+    def test_lead_in_needs_what_it_introduces(self):
+        self.assertRejected("Configure it like this:")
+        self.assertAccepted("Configure it like this:\n\n```kotlin\n@Test\nfun t() {\n    rule.setContent { A() }\n\n"
+                            "    rule.onNodeWithText(\"Welcome\").assertIsDisplayed()\n}\n```")
+
+    def test_html_blocks_and_headings_keep_their_boundaries(self):
+        page = html_to_text("<h3>advanceTimeBy</h3><p>Advances the clock.</p>"
+                            "<ol><li>Apply the annotation</li><li>Convert any scheduler</li></ol>"
+                            "<table><tr><th>SDK</th><th>Java</th></tr><tr><td>API 37</td><td>21</td></tr></table>")
+        self.assertAccepted("### `advanceTimeBy`\n\nAdvances the clock.", page)
+        self.assertAccepted("Convert any scheduler", page)
+        self.assertRejected("Apply the annotation Convert any scheduler", page)
+        table = "| SDK | Java |\n| --- | --- |\n| API 37 | 21 |"
+        self.assertAccepted(table, page)
+        self.assertRejected(table.replace("API 37 | 21", "API | 37 21"), page)
+        row_headers = html_to_text("<table><tr><th>Fake</th><td>Preferred.</td></tr><tr><th>Mock</th><td>Strict.</td></tr></table>")
+        self.assertAccepted("|  |  |\n| --- | --- |\n| Fake | Preferred. |\n| Mock | Strict. |", row_headers)
+        self.assertRejected("| Fake | Preferred. |\n| --- | --- |\n| Mock | Strict. |", row_headers)
+
+    def test_ledger_cannot_exempt_adapted_content(self):
+        text = "Do not call idle in a loop."
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "ref.md").write_text(f"{text}\n\n## Sources\n\n- {URL}\n")
+            entry = {"text": text, "url": URL}
+            ledger = root / "ref.md.json"
+            verify_claims.official_pages.cache_clear()
+            with patch.multiple(verify_claims, SKILL=root, LEDGER=root, page_texts=lambda url: [PAGE]):
+                ledger.write_text(json.dumps({"units": [entry]}))
+                self.assertEqual(verify_claims.check_file("ref.md"), [])
+                ledger.write_text(json.dumps({"units": [{**entry, "adapted": True}]}))
+                self.assertIn("ledger must record", verify_claims.check_file("ref.md")[0])
+            verify_claims.official_pages.cache_clear()

@@ -17,11 +17,16 @@ The v2 testing API changes are included in `androidx.compose.ui:ui-test-junit4:1
 The primary difference between v1 and v2 of the APIs is how coroutines are dispatched:
 
 - v1 APIs (`UnconfinedTestDispatcher`): When a coroutine was launched, it executed immediately on the current thread, often finishing before the next line of test code ran. Unlike production behavior, this immediate execution could inadvertently mask real timing issues or race conditions that would occur in a live application.
+
 - v2 APIs (`StandardTestDispatcher`): When a coroutine is launched, it is queued and does not execute until the test explicitly advances the virtual clock. Standard Compose test APIs (such as `waitForIdle()`) already handle this synchronization, so most tests relying on these standard APIs should continue to work with no changes.
 
 While the v1 APIs relied on the `UnconfinedTestDispatcher`, the v2 APIs use the `StandardTestDispatcher` by default for the running composition. This change aligns Compose test behavior with the standard `runTest` APIs and provides explicit control over coroutine execution order.
 
-The v1 APIs are deprecated, and it's strongly recommended to migrate to the new APIs. Migrating verifies your tests align with standard coroutine behavior and avoids future compatibility issues. The existing v1 APIs are now deprecated, but continue to use `UnconfinedTestDispatcher` to maintain existing behavior and prevent breaking changes.
+The v1 APIs are deprecated, and it's strongly recommended to migrate to the new APIs.
+
+Migrating verifies your tests align with standard coroutine behavior and avoids future compatibility issues.
+
+The existing v1 APIs are now deprecated, but continue to use `UnconfinedTestDispatcher` to maintain existing behavior and prevent breaking changes.
 
 When upgrading to v2 APIs, you can generally use Find + Replace to update the package imports and adopt the new dispatcher changes.
 
@@ -124,17 +129,9 @@ fun testWithCoroutines() = runComposeUiTest {
 
 ### Configuring Coroutine Contexts
 
-The `ComposeUiTestConfig` class is included, starting in version 1.13, in the `junit4` and `ui-test` parts of the `androidx.compose.ui` AndroidX artifact.
+The `ComposeUiTestConfig` class is included, starting in version 1.13, in the `junit4` and `ui-test` parts of the `androidx.compose.ui` AndroidX artifact (`androidx.compose.ui:ui-test-junit4:1.13.0-alpha01+` and `androidx.compose.ui:ui-test:1.13.0-alpha01+`).
 
 Compose test v2 APIs use `ComposeUiTestConfig` to customize the test environment. APIs that create setup functions for tests, such as `createComposeRule`, `runComposeUiTest`, and other related APIs, accept `ComposeUiTestConfig`. This configuration object consolidates environmental related APIs like `effectContext`, `runTestContext`, and `testTimeout` into a single object.
-
-This import list adapts the v2 package names from the Compose UI release notes and the `runComposeUiTest` reference, so the configuration examples below use the v2 overloads.
-
-```kotlin
-import androidx.compose.ui.test.ComposeUiTestConfig
-import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.v2.runComposeUiTest
-```
 
 Within the overloads for creating setup functions in tests, several overloads that accept individual configuration parameters -- such as `effectContext`, `runTestContext`, or `testTimeout` -- are deprecated. Update your tests to use `ComposeUiTestConfig` instead, as shown in the following example:
 
@@ -150,14 +147,24 @@ val rule = createComposeRule(config = testConfig)
 
 // OR
 
-runComposeUiTest(config = testConfig) {}
+    runComposeUiTest(config = testConfig) {}
 ```
 
-| Property | Description |
-| --- | --- |
-| `effectContext` | The `CoroutineContext` used to run the composition. The context for `LaunchedEffect`s and `rememberCoroutineScope` will be derived from this context. If this context contains a `TestDispatcher` or `TestCoroutineScheduler` (in that order), it will be used for composition and the `androidx.compose.ui.test.MainTestClock`. Defaults to `EmptyCoroutineContext`. |
-| `runTestContext` | The `CoroutineContext` used to create the context to run the test block. `runTestContext` and `effectContext` must not share `TestCoroutineScheduler`. Defaults to `EmptyCoroutineContext`. |
-| `testTimeout` | The `Duration` within which the test is expected to complete, otherwise a platform specific timeout exception will be thrown. Defaults to 60 seconds. |
+#### `effectContext`
+
+The `CoroutineContext` used to run the composition. The context for `LaunchedEffect`s and `rememberCoroutineScope` will be derived from this context. If this context contains a `TestDispatcher` or `TestCoroutineScheduler` (in that order), it will be used for composition and the `androidx.compose.ui.test.MainTestClock`. Defaults to `EmptyCoroutineContext`.
+
+#### `runTestContext`
+
+The `CoroutineContext` used to create the context to run the test block.
+
+`runTestContext` and `effectContext` must not share `TestCoroutineScheduler`.
+
+Defaults to `EmptyCoroutineContext`.
+
+#### `testTimeout`
+
+The `Duration` within which the test is expected to complete, otherwise a platform specific timeout exception will be thrown. Defaults to 60 seconds.
 
 ## Related References
 

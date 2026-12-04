@@ -27,8 +27,27 @@ def get(url):
 
 def html_to_text(raw):
     raw = re.sub(r"(?is)<(script|style|nav|header|footer|noscript)\b.*?</\1>", " ", raw)
-    raw = re.sub(r"(?i)<br\s*/?>|</(p|div|li|tr|h[1-6]|pre|table|dt|dd)>", "\n", raw)
+    raw = re.sub(r"(?is)<table\b[^>]*>.*?</table>", table_to_text, raw)
+    raw = re.sub(r"(?is)<h([1-6])\b[^>]*>(.*?)</h\1>", heading_to_text, raw)
+    raw = re.sub(r"(?i)</?(?:p|li|ul|ol|dl|dt|dd)\b[^>]*>", "\n\n", raw)
+    raw = re.sub(r"(?i)<br\s*/?>|</(div|pre)>", "\n", raw)
     return html.unescape(re.sub(r"<[^>]+>", "", raw))
+
+
+def heading_to_text(match):
+    return f"\n\n{'#' * int(match[1])} " + html.escape(" ".join(html_to_text(match[2]).split())) + "\n\n"
+
+
+def table_to_text(match):
+    cells = [re.findall(r"(?is)<(t[hd])\b[^>]*>(.*?)</t[hd]>", row) for row in re.findall(r"(?is)<tr\b[^>]*>(.*?)</tr>", match[0])]
+    cells = [row for row in cells if row]
+    if not cells:
+        return "\n\n"
+    rows = [[" ".join(html_to_text(text).split()) for _, text in row] for row in cells]
+    if not all(tag.lower() == "th" for tag, _ in cells[0]):
+        rows.insert(0, [""] * len(rows[0]))
+    rows.insert(1, ["---"] * len(rows[0]))
+    return "\n\n" + html.escape("\n".join("| " + " | ".join(row) + " |" for row in rows)) + "\n\n"
 
 
 def article_text(raw):

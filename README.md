@@ -42,7 +42,7 @@ You don't have to mention the skill. Describe the task, for example, "This Compo
 
 ## Official Sources
 
-Each reference links to its official sources. The repository's [`sources.txt`](https://github.com/just-joshn/compose-ui-testing-robolectric-best-practices-skill/blob/main/sources.txt) lists the allowed documentation. Reference excerpts are verbatim. Labeled adaptations combine official sources for use in local tests.
+Each reference lists its official sources. The repository's [`sources.txt`](https://github.com/just-joshn/compose-ui-testing-robolectric-best-practices-skill/blob/main/sources.txt) lists the allowed documentation. Each excerpt is whole sentences, table rows, or code quoted from one official page. A heading that names code must appear in the source section of the excerpts under it. Other headings, navigation, and the skill workflow organize those excerpts.
 
 Check the documentation and release notes against your project's versions, especially when using v2 APIs or migrating from instrumented tests. Use the official documentation links in `SKILL.md` for APIs outside the bundled excerpts.
 
@@ -57,7 +57,7 @@ python3 scripts/verify_claims.py
 
 These commands validate the skill's structure and links, test the validators, and check the excerpts against current official sources using the repository's [`verification/`](https://github.com/just-joshn/compose-ui-testing-robolectric-best-practices-skill/tree/main/verification) ledgers. GitHub Actions runs these checks and Agnix.
 
-GitHub Actions also runs `python3 tests/gradle_doc_smoke.py` with Java 21, Gradle 9.8.0, and Android SDK 37.2. The smoke test uses the documented Gradle configuration, commands, and focus tests in a sample Android project.
+GitHub Actions also runs `python3 tests/gradle_doc_smoke.py` with Java 21, Gradle 9.8.0, and Android SDK 37.2. The smoke test uses official setup and test commands in a sample Android project.
 
 ## License
 

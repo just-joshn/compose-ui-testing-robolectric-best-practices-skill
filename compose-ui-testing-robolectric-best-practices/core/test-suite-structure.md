@@ -44,18 +44,46 @@ class MyComposeTest {
 
 Compose provides a set of testing APIs to find elements, verify their attributes, and perform user actions.
 
-`ui-test-junit4`: This module includes a `ComposeTestRule` and an implementation for Android called `AndroidComposeTestRule`. Through this rule you can set Compose content or access the activity. You construct the rules using factory functions, either `createComposeRule` or, if you need access to an activity, `createAndroidComposeRule`.
+First, add the following dependencies to the build.gradle file of the module containing your UI tests:
+
+```groovy
+// Test rules and transitive dependencies:
+androidTestImplementation("androidx.compose.ui:ui-test-junit4:$compose_version")
+// Needed for createComposeRule(), but not for createAndroidComposeRule<YourActivity>():
+debugImplementation("androidx.compose.ui:ui-test-manifest:$compose_version")
+```
+
+This module includes a `ComposeTestRule` and an implementation for Android called `AndroidComposeTestRule`. Through this rule you can set Compose content or access the activity. You construct the rules using factory functions, either `createComposeRule` or, if you need access to an activity, `createAndroidComposeRule`.
 
 ## Rule and Test Functions (v2)
 
-| API | Description |
-| --- | --- |
-| `createComposeRule()` | This method is useful for tests in compose libraries where it is irrelevant where the compose content is hosted (e.g. an Activity on Android). For Android this will use the default Activity (`android.app.Activity`). |
-| `createAndroidComposeRule()` | This method is useful for tests that require a custom Activity. This is usually the case for tests where the compose content is set by that Activity, instead of via the test rule's `setContent`. |
-| `createEmptyComposeRule()` | This method is useful for tests that need to create their own compose host during the test. The returned test rule will not create a host, and consequently does not provide a `setContent` method. |
-| `runComposeUiTest` | Sets up the test environment, runs the given test and then tears down the test environment. Implementations of this method will launch a Compose host (such as an Activity on Android) for you. |
-| `runAndroidComposeUiTest` | Variant of `runComposeUiTest` that allows you to specify which Activity should be launched. |
-| `runEmptyComposeUiTest` | Variant of `runComposeUiTest` that does not launch an Activity to host Compose content in and thus acts as an "empty shell". |
+#### `createComposeRule()`
+
+This method is useful for tests in compose libraries where it is irrelevant where the compose content is hosted (e.g. an Activity on Android).
+
+For Android this will use the default Activity (`android.app.Activity`).
+
+#### `createAndroidComposeRule()`
+
+This method is useful for tests that require a custom Activity. This is usually the case for tests where the compose content is set by that Activity, instead of via the test rule's `setContent`.
+
+#### `createEmptyComposeRule()`
+
+This method is useful for tests that need to create their own compose host during the test. The returned test rule will not create a host, and consequently does not provide a `setContent` method.
+
+#### `runComposeUiTest`
+
+Sets up the test environment, runs the given test and then tears down the test environment.
+
+Implementations of this method will launch a Compose host (such as an Activity on Android) for you.
+
+#### `runAndroidComposeUiTest`
+
+Variant of `runComposeUiTest` that allows you to specify which Activity should be launched.
+
+#### `runEmptyComposeUiTest`
+
+Variant of `runComposeUiTest` that does not launch an Activity to host Compose content in and thus acts as an "empty shell".
 
 ## v2 APIs
 
@@ -152,13 +180,17 @@ class SandwichTest
 ```
 
 - Robolectric is intended to be fully compatible with Android's official testing libraries since version 4.0.
+
 - Using the AndroidX Test APIs reduces the cognitive load for you as a developer, with just one set of APIs to learn for the same Android concept, no matter if you are writing an Robolectric test or an instrumentation test.
 
 ### Robolectric versus device tests
 
 - You can run behavior tests on Robolectric as the fidelity needed for it is more than enough. For example, when a Compose test verifies that the UI has changed after clicking a button.
-- Robolectric provides enough fidelity to run most UI tests but some cases will still require device tests, for example those related to system UI like edge-to-edge or picture-in-picture, or when relying on unsupported features, like `WebView`.
+
+- In summary, Robolectric provides enough fidelity to run most UI tests but some cases will still require device tests, for example those related to system UI like edge-to-edge or picture-in-picture, or when relying on unsupported features, like `WebView`.
+
 - Most UI tests don't interact with the framework and you can run them on Robolectric.
+
 - Robolectric is not a complete replacement for an emulator because it doesn't support all the features and APIs.
 
 ## Test Scope
@@ -169,9 +201,16 @@ This doesn't mean you should *only* create unit UI tests. UI tests scoping large
 
 ## Cautions
 
-- Using `createComposeRule` in conjunction with `runTest` creates two separate clocks: one for Compose, and one for the test coroutine scope. This configuration can force you to manually synchronize the test scheduler. If you're using Compose test APIs alongside the Kotlin `runTest` API, it's strongly recommended to switch to `runComposeUiTest`.
+- Using `createComposeRule` in conjunction with `runTest` creates two separate clocks: one for Compose, and one for the test coroutine scope.
+
+This configuration can force you to manually synchronize the test scheduler.
+
+If you're using Compose test APIs alongside the Kotlin `runTest` API, it's strongly recommended to switch to `runComposeUiTest`.
+
 - Avoid using `androidx.compose.ui.test.junit4.ComposeTestRule` (e.g., `createComposeRule`) inside `runAndroidComposeUiTest` or any of their respective variants. Since these APIs independently manage the test environment, mixing them may lead to unexpected behavior.
+
 - Avoid using `androidx.compose.ui.test.junit4.ComposeTestRule` (e.g., `createComposeRule`) inside `runEmptyComposeUiTest` or any of their respective variants. Since these APIs independently manage the test environment, mixing them may lead to unexpected behavior.
+
 - v1 APIs (`UnconfinedTestDispatcher`): When a coroutine was launched, it executed immediately on the current thread, often finishing before the next line of test code ran. Unlike production behavior, this immediate execution could inadvertently mask real timing issues or race conditions that would occur in a live application.
 
 ## Related References

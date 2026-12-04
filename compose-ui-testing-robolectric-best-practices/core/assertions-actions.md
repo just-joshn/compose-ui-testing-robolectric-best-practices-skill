@@ -34,54 +34,115 @@ composeTestRule
     .onNode(matcher).assert(hasText("Button") or hasText("Button2"))
 ```
 
-`assert`: Throws `AssertionError` if the matcher does not match or the node can no longer be found.
-
 ### Convenience Assertions
 
 You can also use convenience functions for the most common assertions, such as `assertExists`, `assertIsDisplayed`, and `assertTextEquals`.
 
-| Assertion                | Behavior                                                                    |
-| ------------------------ | --------------------------------------------------------------------------- |
-| `assertExists`           | Asserts that the component was found and is part of the component tree.     |
-| `assertDoesNotExist`     | Asserts that no item was found or that the item is no longer in the hierarchy. |
-| `assertIsEnabled`        | Asserts that the current semantics node is enabled.                         |
-| `assertIsNotEnabled`     | Asserts that the current semantics node is not enabled.                     |
-| `assertHasClickAction`   | Asserts that the current semantics node has a click action.                 |
-| `assertHasNoClickAction` | Asserts that the current semantics node has doesn't have a click action.    |
-| `assertIsFocused`        | Asserts that the current semantics node has a focus.                        |
-| `assertIsNotFocused`     | Asserts that the current semantics node does not have a focus.              |
-| `assertIsSelected`       | Asserts that the current semantics node is selected.                        |
-| `assertIsOn`             | Asserts that the current semantics node is checked.                         |
-| `assertValueEquals`      | Asserts the node's value equals the given value.                            |
+#### `assertExists`
+
+Asserts that the component was found and is part of the component tree.
+
+This will synchronize with the UI and fetch all the nodes again to ensure it has latest data. If you are using fetchSemanticsNode you don't need to call this. In fact you would just introduce additional overhead.
+
+#### `assertDoesNotExist`
+
+Asserts that no item was found or that the item is no longer in the hierarchy.
+
+#### `assertIsEnabled`
+
+Asserts that the current semantics node is enabled.
+
+#### `assertIsNotEnabled`
+
+Asserts that the current semantics node is not enabled.
+
+#### `assertHasClickAction`
+
+Asserts that the current semantics node has a click action.
+
+#### `assertHasNoClickAction`
+
+Asserts that the current semantics node has doesn't have a click action.
+
+#### `assertIsFocused`
+
+Asserts that the current semantics node has a focus.
+
+#### `assertIsNotFocused`
+
+Asserts that the current semantics node does not have a focus.
+
+#### `assertIsSelected`
+
+Asserts that the current semantics node is selected.
+
+#### `assertIsOn`
+
+Asserts that the current semantics node is checked.
+
+#### `assertValueEquals`
+
+Asserts the node's value equals the given value.
 
 ### Display State
 
-| Function               | Behavior                                                                                                                                                                                                                                                          |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `assertIsDisplayed`    | Asserts that the current semantics node is displayed on screen. Specifically, the node must be composed, placed and at least a portion of its bounds must be visible on screen after clipping is applied. Throws `AssertionError` if the node is not displayed. |
-| `assertIsNotDisplayed` | Asserts that the current semantics node is not displayed on screen, including when the node is not composed, composed but not placed, or when none of its bounds are visible on screen after clipping is applied. Throws `AssertionError` If the node is displayed. |
-| `isDisplayed()`        | Returns true if the matched node is displayed on screen. If no matching node is found, returns false. If multiple nodes match, throws an `AssertionError`. Added in 1.6.0.                                                                                       |
-| `isNotDisplayed()`     | Returns true if the matched node is not displayed on screen, including when the node is not composed, composed but not placed, or when none of its bounds are visible on screen after clipping is applied. Returns false if a matching node is currently displayed. Added in 1.6.0. |
+#### `assertIsDisplayed`
+
+Asserts that the current semantics node is displayed on screen.
+
+Specifically, the node must be composed, placed and at least a portion of its bounds must be visible on screen after clipping is applied.
+
+Throws `AssertionError` if the node is not displayed.
+
+#### `assertIsNotDisplayed`
+
+Asserts that the current semantics node is not displayed on screen, including when the node is not composed, composed but not placed, or when none of its bounds are visible on screen after clipping is applied.
+
+#### `isDisplayed()`
+
+Returns true if the matched node is displayed on screen.
+
+If no matching node is found, returns false.
+
+If multiple nodes match, throws an `AssertionError`.
 
 ```kotlin
 val interaction = composeTestRule.onNodeWithTag("test")
 composeTestRule.waitUntil { interaction.isDisplayed() }
 ```
 
+#### `isNotDisplayed()`
+
+Returns true if the matched node is not displayed on screen, including when the node is not composed, composed but not placed, or when none of its bounds are visible on screen after clipping is applied.
+
+Returns false if a matching node is currently displayed.
+
+```kotlin
+val interaction = composeTestRule.onNodeWithTag("test")
+composeTestRule.waitUntil { interaction.isNotDisplayed() }
+```
+
 ### Text Content
 
-| Function            | Behavior                                                                                                                                                                                        |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `assertTextEquals`  | Asserts that the node's list of text values contains exactly the given values and nothing else. Note that the order of the elements does not matter.                                           |
-| `assertTextContains` | Asserts that the node's list of text values contains the given value. By default, this requires an exact string match with at least one complete item in the list.                             |
+#### `assertTextEquals`
 
-The `Text` property is represented as a list of strings. In the merged semantics tree (the default in Compose testing), this list often contains multiple text items merged from child nodes. `assertTextEquals`: This function evaluates the entire list.
+Asserts that the node's list of text values contains exactly the given values and nothing else.
 
-To also evaluate `SemanticsProperties.InputText` (which holds the raw user input of fields like passwords, bypassing visual transformations), set `includeInputText` to `true`.
+By default, this searches in SemanticsProperties.Text and SemanticsProperties.EditableText. To also evaluate `SemanticsProperties.InputText` (which holds the raw user input of fields like passwords, bypassing visual transformations), set `includeInputText` to `true`.
 
-- `value`: Value to match against the items in the list of text values.
-- `substring`: Whether this can be satisfied as a substring match of an item in the list of text. Defaults to `false`.
-- `ignoreCase`: Whether case should be ignored. Defaults to `false`.
+The Text property is represented as a list of strings. In the merged semantics tree (the default in Compose testing), this list often contains multiple text items merged from child nodes. This function evaluates the entire list.
+
+The assertion will only pass if the node's list contains all the provided values, and contains no additional items. Note that the order of the elements does not matter.
+
+#### `assertTextContains`
+
+Asserts that the node's list of text values contains the given value.
+
+This will also search in SemanticsProperties.EditableText and SemanticsProperties.InputText.
+
+The Text property is represented as a list of strings. In the merged semantics tree (the default in Compose testing), this list often contains multiple text items merged from child nodes. This function evaluates whether any individual item in that list matches the provided value.
+
+By default, this requires an exact string match with at least one complete item in the list.
 
 ```kotlin
 composeTestRule.setContent {
@@ -101,6 +162,12 @@ composeTestRule.onNodeWithTag("textRow").assertTextContains("Hello")
 composeTestRule.onNodeWithTag("textRow").assertTextContains("Hel", substring = true)
 ```
 
+| Parameters |  |
+| --- | --- |
+| value: String | Value to match against the items in the list of text values. |
+| substring: Boolean = false | Whether this can be satisfied as a substring match of an item in the list of text. Defaults to false. |
+| ignoreCase: Boolean = false | Whether case should be ignored. Defaults to false. |
+
 ## Collection Assertions
 
 There are also functions to check assertions on a collection of nodes:
@@ -117,20 +184,46 @@ composeTestRule
     .onAllNodesWithContentDescription("Beatle").assertAll(hasClickAction())
 ```
 
-| Function           | Behavior                                                                                                         |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `assertCountEquals` | Check number of matched nodes. Provides a detailed error message on failure.                                     |
-| `assertAny`        | Asserts that this collection contains at least one element that satisfies the given matcher.                     |
-| `assertAll`        | Asserts that all the nodes in this collection satisfy the given matcher. This passes also for empty collections. |
+#### `assertCountEquals`
+
+Asserts that this collection of nodes is equal to the given expectedSize.
+
+Provides a detailed error message on failure.
+
+#### `assertAny`
+
+Asserts that this collection contains at least one element that satisfies the given matcher.
+
+#### `assertAll`
+
+Asserts that all the nodes in this collection satisfy the given matcher.
+
+This passes also for empty collections.
 
 ## Bounds Assertions
 
-| Function                         | Behavior                                                                                                                                                                                                                                         |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `assertHeightIsAtLeast`          | Asserts that the layout of this node has height that is greater than or equal to `expectedMinHeight`. Added in 1.10.0.                                                                                                                  |
-| `assertPositionInRootIsEqualTo`  | Asserts that the layout of this node has position in the root composable that is equal to the `expectedLeft` and `expectedTop` within the given `tolerance`. `tolerance`: The tolerance within which the values should be treated as equal. Defaults to the tolerance configured in `ComposeUiTestConfig`, or `0.5.dp` if unspecified. |
+#### `assertHeightIsAtLeast`
+
+Asserts that the layout of this node has height that is greater than or equal to `expectedMinHeight`.
+
+#### `assertPositionInRootIsEqualTo`
+
+Asserts that the layout of this node has position in the root composable that is equal to the `expectedLeft` and `expectedTop` within the given `tolerance`.
+
+| Parameters |  |
+| --- | --- |
+| expectedLeft: Dp | The left (x) position to assert. |
+| expectedTop: Dp | The top (y) position to assert. |
+| tolerance: Dp = Dp.Unspecified | The tolerance within which the values should be treated as equal. Defaults to the tolerance configured in `ComposeUiTestConfig`, or `0.5.dp` if unspecified. |
+
+#### `assertLeftPositionInRootIsEqualTo`
+
+Asserts that the layout of this node has the left position in the root composable that is equal to expectedLeft within the given tolerance.
 
 ```kotlin
+// Verify the position of the inner box. Without `useUnmergedTree`, the
+// test would check the position of the outer box (which is `(0, 0)`)
+// instead of the position of the inner box (which is `(16, 16)`).
 composeTestRule
     .onNodeWithTag("icon", useUnmergedTree = true)
     .assertLeftPositionInRootIsEqualTo(16.dp)
@@ -149,15 +242,29 @@ composeTestRule.onNode(...).performClick()
 
 You cannot chain actions inside a perform function. Instead, make multiple `perform...()` calls.
 
-| Action                        | Behavior                                                                                                                                                                                             |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `performClick`                | Performs a click action on the element represented by the given semantics node. Depending on the platform this may be implemented by a touch click (tap), a mouse click, or another more appropriate method for that platform. |
-| `performSemanticsAction(key)` | Provides support to call custom semantics actions on this node. This method is for calling actions that have no parameters. Throws `AssertionError` If the semantics action is not defined on this node. |
-| `performKeyPress(keyEvent)`   | Send the specified `KeyEvent` to the focused component. Returns `Boolean` `true` if the event was consumed. False otherwise. Added in 1.10.0.                                                                 |
+#### `performClick`
+
+Performs a click action on the element represented by the given semantics node. Depending on the platform this may be implemented by a touch click (tap), a mouse click, or another more appropriate method for that platform.
+
+#### `performSemanticsAction`
+
+Provides support to call custom semantics actions on this node.
+
+This method is for calling actions that have no parameters.
+
+#### `performKeyPress`
+
+Send the specified `KeyEvent` to the focused component.
+
+| Returns |  |
+| --- | --- |
+| Boolean | true if the event was consumed. False otherwise. |
 
 ## Touch Input
 
-`performTouchInput`: Executes the touch gesture specified in the given block. The gesture doesn't need to be complete and can be resumed in a later invocation of one of the `perform.*Input` methods. The event time is initialized to the current time of the `MainTestClock`.
+### `performTouchInput`
+
+Executes the touch gesture specified in the given block. The gesture doesn't need to be complete and can be resumed in a later invocation of one of the `perform.*Input` methods. The event time is initialized to the current time of the `MainTestClock`.
 
 Be aware that if you split a gesture over multiple invocations of `perform.*Input`, everything that happens in between will run as if the gesture is still ongoing (imagine a finger still touching the screen).
 
@@ -199,51 +306,22 @@ composeTestRule.onNodeWithTag("myComponent").performTouchInput {
 
 ## Key Input and Focus
 
-To write focus tests, use `createComposeRule()` from the Compose testing library:
-
-```kotlin
-import androidx.compose.ui.input.InputMode
-import androidx.compose.ui.test.ComposeUiTestConfig
-import androidx.compose.ui.test.junit4.v2.createComposeRule
-
-@RunWith(AndroidJUnit4::class)
-class FocusNavigationTest {
-    @get:Rule
-    val composeTestRule = createComposeRule(
-        config = ComposeUiTestConfig(inputMode = InputMode.Keyboard)
-    )
-```
-
-This focus test setup adds the keyboard input mode configuration from the Compose testing v2 migration guide and explicit v2 imports from the release notes and the v2 reference. The focus examples focus each starting element with `requestFocus()`.
-
-The `ComposeUiTestConfig` class is included, starting in version 1.13, in the `junit4` and `ui-test` parts of the `androidx.compose.ui` AndroidX artifact.
-
 ### Verify Focus Targets
 
 You can verify whether a UI element can receive focus by performing a click or requesting focus, and then asserting its state using `assertIsFocused()` and `assertIsNotFocused()`.
 
+#### `requestFocus`
+
+Requests the focus system to give focus to this node by invoking the `RequestFocus` semantics action.
+
 ```kotlin
-@Test
-fun interactiveElement_isFocusTarget() {
-    composeTestRule.setContent {
-        AppTheme {
-            CardListScreen()
-        }
-    }
-
-    val firstCard = composeTestRule.onNodeWithTag("card_1")
-    val secondCard = composeTestRule.onNodeWithTag("card_2")
-
-    // Focus the first element
-    firstCard.requestFocus()
-    firstCard.assertIsFocused()
-    secondCard.assertIsNotFocused()
-}
+// Ensure your node is within the focus path (otherwise, you won't get the event).
+composeTestRule.onNodeWithTag("myComponent").requestFocus()
 ```
 
 ### Verify Tab Traversal
 
-As a best practice, verify both forward navigation (`Key.Tab`) and reverse navigation (`Key.Tab` with `Key.ShiftLeft` held down) to ensure two-way traversal integrity:
+Simulate Tab and Shift+Tab key presses using `performKeyInput` to verify that focus advances through the UI in appearance order. As a best practice, verify both forward navigation (`Key.Tab`) and reverse navigation (`Key.Tab` with `Key.ShiftLeft` held down) to ensure two-way traversal integrity:
 
 ```kotlin
 @Test
@@ -258,7 +336,7 @@ fun tabKey_navigatesInAppearanceOrder() {
     val secondCard = composeTestRule.onNodeWithTag("card_2")
     val thirdCard = composeTestRule.onNodeWithTag("card_3")
 
-    firstCard.requestFocus()
+    firstCard.performClick()
     firstCard.assertIsFocused()
 
     // Press Tab -> Moves to second card
@@ -290,18 +368,9 @@ Simulate arrow keys or D-pad directional keys using `Key.DirectionDown`, `Key.Di
 
 ### Input Mode
 
+The `ComposeUiTestConfig` class is included, starting in version 1.13, in the `junit4` and `ui-test` parts of the `androidx.compose.ui` AndroidX artifact (`androidx.compose.ui:ui-test-junit4:1.13.0-alpha01+` and `androidx.compose.ui:ui-test:1.13.0-alpha01+`).
+
 Tests can fail during migration if they rely on non-touch input modes configured through instrumentation APIs before the test starts. Within the setup functions for tests, the system enforces `InputMode.Touch` by default at the start of each test for more determinism and to prevent state leakage, overriding ambient device state and pre-test setup.
-
-This default input mode applies to the v2 overloads and needs Compose UI 1.13.0-alpha01 or later, as the release notes and the migration guide describe.
-
-This import list adapts the v2 package names from the Compose UI release notes and the `runComposeUiTest` reference, so the configuration examples below use the v2 overloads.
-
-```kotlin
-import androidx.compose.ui.input.InputMode
-import androidx.compose.ui.test.ComposeUiTestConfig
-import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.v2.runComposeUiTest
-```
 
 To resolve this, specify the required input mode in `ComposeUiTestConfig`:
 
@@ -337,21 +406,61 @@ class FocusTest {
 
 ## Text Input
 
-| Action                       | Behavior                                                                                                                                                           |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `performTextInput`           | Sends the given text to this node in similar way to IME.                                                                                                           |
-| `performTextClearance()`     | Clears the text in this node in similar way to IME.                                                                                                                |
-| `performTextReplacement`   | Replaces existing text with the given text in this node in similar way to IME. This does not reflect text selection. All the text gets cleared out and new inserted. |
-| `performImeAction()`         | Sends to this node the IME action associated with it in a similar way to the IME. The node needs to define its IME action in semantics via `SemanticsPropertyReceiver.onImeAction`.          |
+#### `performTextInput`
+
+Sends the given text to this node in similar way to IME.
+
+#### `performTextClearance()`
+
+Clears the text in this node in similar way to IME.
+
+#### `performTextReplacement`
+
+Replaces existing text with the given text in this node in similar way to IME.
+
+This does not reflect text selection.
+
+All the text gets cleared out and new inserted.
+
+#### `performImeAction()`
+
+Sends to this node the IME action associated with it in a similar way to the IME.
+
+The node needs to define its IME action in semantics via `SemanticsPropertyReceiver.onImeAction`.
 
 ## Scrolling
 
-| Action                       | Behavior                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `performScrollTo`            | Scrolls the closest enclosing scroll parent by the smallest amount such that this node is fully visible in its viewport. This action should be performed on the node that is part of the scrollable content, not on the scrollable container. Throws `AssertionError` if there is no scroll parent, or if a scroll is needed but `mainClock.autoAdvance` is set to `false`. Compose scroll actions rely on clock frames to execute scroll animations, so scrolling cannot make progress when clock auto-advancement is disabled. |
-| `performScrollToIndex` | Scrolls a scrollable container with items to the item with the given index. Note that not all scrollable containers have item indices. For example, a scrollable doesn't have items with an index, while `LazyColumn` does. This action should be performed on a node that is a scrollable container, not on a node that is part of the content of that container.                                                                                                                       |
-| `performScrollToKey`    | Scrolls a scrollable container with keyed items to the item with the given key, such as `LazyColumn` or `LazyRow`. This action should be performed on a node that is a scrollable container, not on a node that is part of the content of that container.                                                                                                                                                                              |
-| `performScrollToNode` | Scrolls a scrollable container to the content that matches the given matcher. If the content isn't yet visible, the scrollable container will be scrolled from the start till the end till it finds the content we're looking for. Added in 1.1.0.                                                                                                                                                                       |
+#### `performScrollTo`
+
+Scrolls the closest enclosing scroll parent by the smallest amount such that this node is fully visible in its viewport.
+
+This action should be performed on the node that is part of the scrollable content, not on the scrollable container.
+
+| Throws |  |
+| --- | --- |
+| AssertionError | if there is no scroll parent, or if a scroll is needed but `mainClock.autoAdvance` is set to false. Compose scroll actions rely on clock frames to execute scroll animations, so scrolling cannot make progress when clock auto-advancement is disabled. |
+
+#### `performScrollToIndex`
+
+Scrolls a scrollable container with items to the item with the given index.
+
+Note that not all scrollable containers have item indices.
+
+For example, a scrollable doesn't have items with an index, while `LazyColumn` does.
+
+This action should be performed on a node that is a scrollable container, not on a node that is part of the content of that container.
+
+#### `performScrollToKey`
+
+Scrolls a scrollable container with keyed items to the item with the given key, such as `LazyColumn` or `LazyRow`.
+
+This action should be performed on a node that is a scrollable container, not on a node that is part of the content of that container.
+
+#### `performScrollToNode`
+
+Scrolls a scrollable container to the content that matches the given matcher.
+
+If the content isn't yet visible, the scrollable container will be scrolled from the start till the end till it finds the content we're looking for.
 
 ## Chaining Actions and Assertions
 
@@ -364,11 +473,14 @@ composeTestRule.onNode(isToggleable()).performClick().assertIsOn()
 ## Anti-Patterns to Avoid
 
 - You cannot chain actions inside a perform function. Instead, make multiple `perform...()` calls.
-- `performGesture`: This function is deprecated. Replaced by performTouchInput, use this instead: performTouchInput(block)
-- `assertExists`: If you are using fetchSemanticsNode you don't need to call this. In fact you would just introduce additional overhead.
-- `performScrollTo`: This action should be performed on the node that is part of the scrollable content, not on the scrollable container.
-- `performScrollToIndex`: This action should be performed on a node that is a scrollable container, not on a node that is part of the content of that container.
-- `performScrollToKey`: This action should be performed on a node that is a scrollable container, not on a node that is part of the content of that container.
+
+### `performGesture`
+
+This function is deprecated. Replaced by performTouchInput, use this instead:
+
+```kotlin
+performTouchInput(block)
+```
 
 ## Related References
 

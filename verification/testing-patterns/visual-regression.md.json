@@ -139,6 +139,20 @@
       ]
     },
     {
+      "text": "This simulator example launches the Activity with `Robolectric.setupActivity`, which the Robolectric 4.2 upgrade notes list as deprecated with `ActivityScenario` as the replacement. The Robolectric simulator page still shows this call.",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://robolectric.org/upgrade_to_version_4",
+          "quote": "Robolectric#setupActivity ActivityScenario"
+        },
+        {
+          "url": "https://robolectric.org/simulator",
+          "quote": "Robolectric.setupActivity(MainActivity::class.java)"
+        }
+      ]
+    },
+    {
       "text": "The experimental Compose Preview Screenshot Testing tool is an integration with Compose Previews, which runs the tests on the host, using Layoutlib to render the screenshots.",
       "quotes": [
         {

@@ -57,7 +57,7 @@ Returns whether the Compose UI has any pending work.
 
 This performs a passive check of the `mainClock`, snapshot state, and recomposer to determine if there is any pending work. Unlike `waitForIdle`, calling this method does not advance the clock or drain the main message queue.
 
-This is particularly useful when `autoAdvance` is disabled, allowing you to inspect the state of the UI while an animation or other work is still active.
+This is particularly useful when `autoAdvance` is disabled, allowing you to inspect the state of the UI while an animation or other work is still active. If `autoAdvance` is `true`, the testing framework continuously processes pending work. In that scenario, calling this method acts as a momentary snapshot and will generally return `false`. It may briefly return `true` if work is queued but the framework hasn't auto-advanced yet, making the result fleeting and unreliable for driving test logic.
 
 ## Time Advancement
 
@@ -125,6 +125,8 @@ Compose offers `ComposeTestRule` that lets you write tests for animations in a d
 You can set the `autoAdvance` property to false to control the clock in your test code. After initiating the animation you want to test, the clock can be moved forward with `advanceTimeBy`.
 
 ## Optimize animation tests
+
+Note: The `runWithoutImplicitWait` API is included in `androidx.compose.ui:ui-test-junit4:1.12.0-alpha03+` and `androidx.compose.ui:ui-test:1.12.0-alpha03+`.
 
 When testing high-fidelity animations, you often need to disable auto-advance and manually step through frames to assert intermediate UI states. For these specific frame-by-frame loops, use the `runWithoutImplicitWait` method to execute your assertions. Standard node queries (like `onNodeWithTag` or `fetchSemanticsNode`) trigger implicit synchronizations that are redundant when you are manually controlling the clock, so bypassing them significantly speeds up your test runtimes.
 

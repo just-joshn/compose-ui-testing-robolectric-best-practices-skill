@@ -24,6 +24,14 @@ fun AppNavHost(navController: NavHostController){
 }
 ```
 
+To begin testing your `NavHost`, add the navigation-testing dependency. This local test example adapts the Navigation dependency line to `testImplementation` and uses the local test configuration from the Android local tests guide, because the Navigation page shows `androidTestImplementation`.
+
+```kotlin
+dependencies {
+    testImplementation("androidx.navigation:navigation-testing:$navigationVersion")
+}
+```
+
 Now you can test `AppNavHost` and all the navigation logic defined inside `NavHost` by passing an instance of the navigation testing artifact `TestNavHostController`. A UI test that verifies the start destination of your app and `NavHost` would look like this:
 
 ```kotlin
@@ -78,8 +86,73 @@ dependencies {
     // For Robolectric tests.
     testImplementation("com.google.dagger:hilt-android-testing:2.57.1")
     kspTest("com.google.dagger:hilt-android-compiler:2.57.1")
+
+    // For instrumented tests.
+    androidTestImplementation("com.google.dagger:hilt-android-testing:2.57.1")
+    kspAndroidTest("com.google.dagger:hilt-android-compiler:2.57.1")
+
+    // Compose UI test rule.
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+
 }
 ```
+
+Note: If you use Jetpack integrations (like `hilt-navigation-compose` to obtain a ViewModel through `hiltViewModel()`), you must also add their annotation processors to your test dependencies.
+
+### UI Test Setup
+
+You must annotate any UI test that uses Hilt with `@HiltAndroidTest`. This annotation is responsible for generating the Hilt components for each test.
+
+Also, you need to add the `HiltAndroidRule` to the test class. It manages the components' state and is used to perform injection on your test:
+
+```kotlin
+@HiltAndroidTest
+class SettingsScreenTest {
+
+    @get:Rule(order = 0)
+    val hiltRule = HiltAndroidRule(this)
+
+    @get:Rule(order = 1)
+    val composeRule = createAndroidComposeRule<HiltTestActivity>()
+
+    // Compose UI tests here.
+}
+```
+
+To let Hilt inject dependencies, you must create an empty activity named `HiltTestActivity` in your `androidTest` source set and annotate it with `@AndroidEntryPoint`. `createAndroidComposeRule` then uses this activity as the host for your composable content.
+
+### Set the Test Application in Instrumented Tests
+
+You must execute instrumented tests that use Hilt in an `Application` object that supports Hilt. The library provides `HiltTestApplication` for use in tests.
+
+To use the Hilt test application in instrumented tests, you need to configure a new test runner. This makes Hilt work for all of the instrumented tests in your project. Perform the following steps:
+
+1. Create a custom class that extends `AndroidJUnitRunner` in the `androidTest` folder.
+2. Override the `newApplication` function and pass in the name of the generated Hilt test application.
+
+```kotlin
+// A custom runner to set up the instrumented application class for tests.
+class CustomTestRunner : AndroidJUnitRunner() {
+
+    override fun newApplication(cl: ClassLoader?, name: String?, context: Context?): Application {
+        return super.newApplication(cl, HiltTestApplication::class.java.name, context)
+    }
+}
+```
+
+Next, configure this test runner in your Gradle file as described in the instrumented unit test guide. Make sure you use the full classpath:
+
+```kotlin
+android {
+    defaultConfig {
+        // Replace com.example.android.dagger with your class path.
+        testInstrumentationRunner = "com.example.android.dagger.CustomTestRunner"
+    }
+}
+```
+
+### Set the Test Application in Robolectric Tests
 
 If you use Robolectric to test your UI layer, you can specify which application to use in the `robolectric.properties` file:
 
@@ -94,15 +167,18 @@ Alternatively, you can configure the application on each test individually by us
 @Config(application = HiltTestApplication::class)
 class SettingsScreenTest {
 
-    @get:Rule var hiltRule = HiltAndroidRule(this)
+  @get:Rule
+  var hiltRule = HiltAndroidRule(this)
 
-    // Robolectric tests here.
+  // Robolectric tests here.
 }
 ```
 
 ### Inject Types in Tests
 
 To inject types into a test, use `@Inject` for field injection. To tell Hilt to populate the `@Inject` fields, call `hiltRule.inject()`.
+
+See the following example of an instrumented test:
 
 ```kotlin
 @HiltAndroidTest
@@ -121,6 +197,15 @@ class SettingsScreenTest {
     fun init() {
         hiltRule.inject()
     }
+
+    @Test
+    fun settingsScreen_showsTitle() {
+        composeRule.setContent {
+            SettingsScreen()
+        }
+        composeRule.onNodeWithText("Settings").assertIsDisplayed()
+        // analyticsRepository is available here.
+    }
 }
 ```
 
@@ -131,8 +216,11 @@ The Glance unit test API lets you test your Glance code without inflating views 
 The test doesn't render the composables under test, so it doesn't let you perform clicks. Instead, it uses matchers, which let you perform assertions on actions in clickables such as starting a service or activity.
 
 ```groovy
+// Other Glance and Compose runtime dependencies.
+...
 testImplementation 'androidx.glance:glance-testing:1.2.0'
 testImplementation 'androidx.glance:glance-appwidget-testing:1.2.0'
+...
 // You may include additional dependencies, such as Robolectric, if your test
 // needs to set a LocalContext.
 ```
@@ -153,6 +241,17 @@ class MyGlanceComposableTest {
         // Perform assertions
         onNode(hasTestTag("headline"))
             .assertHasText(FAKE_HEADLINE)
+    }
+
+
+    @Composable
+    fun MyNewsItemComposable(headline: String) {
+        Row {
+            Text(
+                text = headline,
+                modifier = GlanceModifier.semantics { testTag = "headline" },
+            )
+        }
     }
 }
 ```
@@ -235,6 +334,7 @@ fun button_resolvesStubChildAndDispatchesAction() = runComposeUiTest {
 ## Sources
 
 - https://developer.android.com/develop/ui/compose/navigation#testing
+- https://developer.android.com/training/testing/local-tests
 - https://developer.android.com/training/dependency-injection/hilt-testing
 - https://developer.android.com/develop/ui/compose/glance/testing
 - https://developer.android.com/develop/ui/compose/agentic/testing

@@ -96,9 +96,19 @@ A `TestFailurePolicy` dictates what diagnostic artifacts the testing framework s
 
 Debugging UI tests often requires inspecting the screen state and composition hierarchy when an assertion fails. Compose provides a native failure handling pipeline to streamline diagnostics. You can automatically capture screenshots and UI hierarchies upon failure, or register custom handlers to forward crash telemetry to external tools.
 
+Note: The APIs associated with the failure handler pipeline (`TestFailurePolicy`, `TestFailureHandler`, and `FailureContext`) are included in `androidx.compose.ui:ui-test:1.13.0-alpha01+` and `androidx.compose.ui:ui-test-junit4:1.13.0-alpha01+`.
+
 ### Capture Screenshots and UI Hierarchies
 
 To configure failure handling, pass a `TestFailurePolicy` object to `ComposeUiTestConfig`. To capture screenshots and UI hierarchies upon test failure, set the `screenshotCaptureMode` and `uiHierarchyCaptureMode` properties in `TestFailurePolicy`.
+
+This import list adapts the v2 package names from the Compose UI release notes and the `runComposeUiTest` reference, so the configuration examples below use the v2 overloads.
+
+```kotlin
+import androidx.compose.ui.test.ComposeUiTestConfig
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.v2.runComposeUiTest
+```
 
 ```kotlin
 class MyComposeTest {
@@ -239,6 +249,8 @@ class MainActivityTest {
 }
 ```
 
+This simulator example launches the Activity with `Robolectric.setupActivity`, which the Robolectric 4.2 upgrade notes list as deprecated with `ActivityScenario` as the replacement. The Robolectric simulator page still shows this call.
+
 ### Looper Warnings
 
 `LooperMode.PAUSED`: Robolectric will warn users if a test fails with unexecuted tasks in the main Looper queue.
@@ -349,3 +361,5 @@ Robolectric provides enough fidelity to run most UI tests but some cases will st
 - https://developer.android.com/develop/ui/compose/testing/synchronization
 - https://developer.android.com/develop/ui/compose/testing/interoperability
 - https://robolectric.org/best-practices
+- https://developer.android.com/jetpack/androidx/releases/compose-ui
+- https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary

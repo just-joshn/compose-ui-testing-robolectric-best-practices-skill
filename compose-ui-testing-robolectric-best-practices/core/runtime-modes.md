@@ -6,7 +6,7 @@
 2. [Looper Mode](#looper-mode)
 3. [Graphics Mode](#graphics-mode)
 4. [SQLite Mode](#sqlite-mode)
-5. [Other Modes](#other-modes)
+5. [Other Modes (Robolectric 4.18)](#other-modes-robolectric-418)
 6. [Accessibility Checks on Robolectric](#accessibility-checks-on-robolectric)
 7. [Deprecations](#deprecations)
 8. [Related References](#related-references)
@@ -19,6 +19,8 @@
 | `LooperMode` | A Configurer annotation for controlling Robolectric's Looper behavior. |
 | `GraphicsMode` | A Configurer annotation for controlling which graphics shadow implementation is used for the android.graphics package. |
 | `SQLiteMode` | Deprecated. This annotation will be deleted in a forthcoming Robolectric release. A Configurer annotation for controlling which SQLite shadow implementation is used for the android.database package. |
+
+This summary adapts the Robolectric 4.18 Javadoc for the three mode enums: `LEGACY` names a different mode in `GraphicsMode.Mode`, `LooperMode.Mode`, and `SQLiteMode.Mode`. The Javadoc marks the Looper and SQLite versions as deprecated and describes the Graphics version as legacy graphics shadows that are no-ops and fakes.
 
 ## Looper Mode
 
@@ -78,6 +80,8 @@ It is recommended to use this mode in tests that mostly use `androidx.test` APIs
 | `NATIVE` | Use graphics shadows libraries backed by native Android graphics code. |
 | `LEGACY` | Use legacy graphics shadows that are no-ops and fakes. |
 
+### Linux arm64 (Robolectric 4.18)
+
 Robolectric's native runtime now includes Linux arm64 (aarch64) native libraries, so tests that use native SQLite (the default) and native graphics (`@GraphicsMode(NATIVE)`) can run on Linux arm64 environments, such as GitHub's ubuntu-24.04-arm runners, AWS Graviton machines, and arm64 Docker containers on Apple silicon. No configuration is needed.
 
 ## SQLite Mode
@@ -86,9 +90,12 @@ Deprecated. This annotation will be deleted in a forthcoming Robolectric release
 
 - `SQLiteMode.Mode.NATIVE`: NATIVE is the default mode and does not need to be stated explicitly.
 - `SQLiteMode.Mode.LEGACY`: This mode is obsolete and will be removed soon.
+
+### Linux arm64 (Robolectric 4.18)
+
 - As on Apple silicon, the legacy SQLite mode (`SQLiteMode.Mode.LEGACY`) isn't supported on Linux arm64.
 
-## Other Modes
+## Other Modes (Robolectric 4.18)
 
 - `@TextLayoutMode` has been removed. Realistic text layout, the default since 2019, is now always used.
 - Native resources (`ResourcesMode.NATIVE`) now work on SDK 36 and above, not only SDK 36.

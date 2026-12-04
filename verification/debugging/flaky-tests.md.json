@@ -570,11 +570,90 @@
    ]
   },
   {
-   "text": "Within the setup functions for tests, the system enforces `InputMode.Touch` by default at the start of each test for more determinism and to prevent state leakage, overriding ambient device state and pre-test setup. To resolve this, specify the required input mode in `ComposeUiTestConfig`:",
+   "text": "Within the setup functions for tests, the system enforces `InputMode.Touch` by default at the start of each test for more determinism and to prevent state leakage, overriding ambient device state and pre-test setup.",
    "quotes": [
     {
      "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2",
-     "quote": "Within the setup functions for tests, the system enforces InputMode.Touch by default at the start of each test for more determinism and to prevent state leakage, overriding ambient device state and pre-test setup. To resolve this, specify the required input mode in ComposeUiTestConfig:"
+     "quote": "Within the setup functions for tests, the system enforces InputMode.Touch by default at the start of each test for more determinism and to prevent state leakage, overriding ambient device state and pre-test setup."
+    }
+   ]
+  },
+  {
+   "text": "This default input mode applies to the v2 overloads and needs Compose UI 1.13.0-alpha01 or later, as the release notes and the migration guide describe.",
+   "adapted": true,
+   "quotes": [
+    {
+     "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui",
+     "quote": "Calls to runComposeUiTest, runAndroidComposeUiTest, and AndroidComposeUiTestEnvironment with only a trailing lambda now use a default ComposeUiTestConfig, which sets the initial input mode to InputMode.Touch at the start of each test"
+    },
+    {
+     "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2",
+     "quote": "Compose test v2 APIs enforce InputMode.Touch by default at the start of each test"
+    },
+    {
+     "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2",
+     "quote": "androidx.compose.ui:ui-test-junit4:1.13.0-alpha01+"
+    }
+   ]
+  },
+  {
+   "text": "This import list adapts the v2 package names from the Compose UI release notes and the `runComposeUiTest` reference, so the configuration examples below use the v2 overloads.",
+   "adapted": true,
+   "quotes": [
+    {
+     "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui",
+     "quote": "Introduced androidx.compose.ui.test.junit4.v2.create*ComposeRule APIs."
+    },
+    {
+     "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui",
+     "quote": "Introduced androidx.compose.ui.test.v2.run*ComposeUiTest APIs."
+    },
+    {
+     "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+     "quote": "import androidx.compose.ui.test.v2.runComposeUiTest"
+    },
+    {
+     "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+     "quote": "import androidx.compose.ui.test.ComposeUiTestConfig"
+    },
+    {
+     "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+     "quote": "import androidx.compose.ui.input.InputMode"
+    }
+   ]
+  },
+  {
+   "text": "import androidx.compose.ui.input.InputMode\nimport androidx.compose.ui.test.ComposeUiTestConfig\nimport androidx.compose.ui.test.junit4.v2.createComposeRule\nimport androidx.compose.ui.test.v2.runComposeUiTest",
+   "adapted": true,
+   "quotes": [
+    {
+     "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui",
+     "quote": "Introduced androidx.compose.ui.test.junit4.v2.create*ComposeRule APIs."
+    },
+    {
+     "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui",
+     "quote": "Introduced androidx.compose.ui.test.v2.run*ComposeUiTest APIs."
+    },
+    {
+     "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+     "quote": "import androidx.compose.ui.test.v2.runComposeUiTest"
+    },
+    {
+     "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+     "quote": "import androidx.compose.ui.test.ComposeUiTestConfig"
+    },
+    {
+     "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+     "quote": "import androidx.compose.ui.input.InputMode"
+    }
+   ]
+  },
+  {
+   "text": "To resolve this, specify the required input mode in `ComposeUiTestConfig`:",
+   "quotes": [
+    {
+     "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2",
+     "quote": "To resolve this, specify the required input mode in ComposeUiTestConfig:"
     }
    ]
   },

@@ -32,6 +32,24 @@
       ]
     },
     {
+      "text": "This summary adapts the Robolectric 4.18 Javadoc for the three mode enums: `LEGACY` names a different mode in `GraphicsMode.Mode`, `LooperMode.Mode`, and `SQLiteMode.Mode`. The Javadoc marks the Looper and SQLite versions as deprecated and describes the Graphics version as legacy graphics shadows that are no-ops and fakes.",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://robolectric.org/javadoc/4.18/org/robolectric/annotation/GraphicsMode.Mode.html",
+          "quote": "LEGACY public static final GraphicsMode.Mode LEGACY Use legacy graphics shadows that are no-ops and fakes."
+        },
+        {
+          "url": "https://robolectric.org/javadoc/4.18/org/robolectric/annotation/LooperMode.Mode.html",
+          "quote": "LEGACY @Deprecated public static final LooperMode.Mode LEGACY Deprecated. use LooperMode.PAUSED."
+        },
+        {
+          "url": "https://robolectric.org/javadoc/4.18/org/robolectric/annotation/SQLiteMode.Mode.html",
+          "quote": "LEGACY @Deprecated public static final SQLiteMode.Mode LEGACY Deprecated. This mode is obsolete and will be removed soon."
+        }
+      ]
+    },
+    {
       "text": "Currently Robolectric will default to `LooperMode.Mode.PAUSED` behavior, but this can be overridden by applying a `@LooperMode(NewMode)` annotation to a test package, test class, or test method, or via the 'robolectric.looperMode' system property.",
       "quotes": [
         {

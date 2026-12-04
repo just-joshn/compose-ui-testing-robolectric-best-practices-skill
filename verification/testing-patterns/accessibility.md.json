@@ -55,6 +55,24 @@
       ]
     },
     {
+      "text": "Warning: The accessibility checks in this section are device-only. `enableAccessibilityChecks` requires API 34+ (Android U), currently does not work on Robolectric, and is supported only for `AndroidComposeTestRule`, so run these examples on an API 34+ device or emulator.",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule",
+          "quote": "This requires API 34+ (Android U), and currently does not work on Robolectric."
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule",
+          "quote": "Enabling accessibility checks is currently only supported for AndroidComposeTestRule."
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/AndroidComposeTestRule",
+          "quote": "This requires API 34+ (Android U), and currently does not work on Robolectric."
+        }
+      ]
+    },
+    {
       "text": "For automated accessibility testing, you can also use the Accessibility Test Framework—the same underlying framework that powers Accessibility Scanner and accessibility checks in Espresso—to perform some accessibility-related checks automatically, starting with Compose 1.8.0.",
       "quotes": [
         {
@@ -235,7 +253,7 @@
       ]
     },
     {
-      "text": "@RunWith(AndroidJUnit4::class)\nclass FocusNavigationTest {\n    @get:Rule\n    val composeTestRule = createComposeRule(\n        config = ComposeUiTestConfig(inputMode = InputMode.Keyboard)\n    )",
+      "text": "import androidx.compose.ui.input.InputMode\nimport androidx.compose.ui.test.ComposeUiTestConfig\nimport androidx.compose.ui.test.junit4.v2.createComposeRule\n\n@RunWith(AndroidJUnit4::class)\nclass FocusNavigationTest {\n    @get:Rule\n    val composeTestRule = createComposeRule(\n        config = ComposeUiTestConfig(inputMode = InputMode.Keyboard)\n    )",
       "adapted": true,
       "quotes": [
         {
@@ -249,11 +267,31 @@
         {
           "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary",
           "quote": "SemanticsNodeInteraction.requestFocus()"
+        },
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui",
+          "quote": "Introduced androidx.compose.ui.test.junit4.v2.create*ComposeRule APIs."
+        },
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui",
+          "quote": "Introduced androidx.compose.ui.test.v2.run*ComposeUiTest APIs."
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.test.v2.runComposeUiTest"
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.test.ComposeUiTestConfig"
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.input.InputMode"
         }
       ]
     },
     {
-      "text": "This focus test setup adds the keyboard input mode configuration from the Compose testing v2 migration guide. The focus examples focus each starting element with `requestFocus()`.",
+      "text": "This focus test setup adds the keyboard input mode configuration from the Compose testing v2 migration guide and explicit v2 imports from the release notes and the v2 reference. The focus examples focus each starting element with `requestFocus()`.",
       "adapted": true,
       "quotes": [
         {
@@ -267,6 +305,26 @@
         {
           "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary",
           "quote": "SemanticsNodeInteraction.requestFocus()"
+        },
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui",
+          "quote": "Introduced androidx.compose.ui.test.junit4.v2.create*ComposeRule APIs."
+        },
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui",
+          "quote": "Introduced androidx.compose.ui.test.v2.run*ComposeUiTest APIs."
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.test.v2.runComposeUiTest"
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.test.ComposeUiTestConfig"
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.input.InputMode"
         }
       ]
     },
@@ -320,6 +378,26 @@
         {
           "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary",
           "quote": "SemanticsNodeInteraction.requestFocus()"
+        },
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui",
+          "quote": "Introduced androidx.compose.ui.test.junit4.v2.create*ComposeRule APIs."
+        },
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui",
+          "quote": "Introduced androidx.compose.ui.test.v2.run*ComposeUiTest APIs."
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.test.v2.runComposeUiTest"
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.test.ComposeUiTestConfig"
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.input.InputMode"
         }
       ]
     },
@@ -355,6 +433,26 @@
         {
           "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary",
           "quote": "SemanticsNodeInteraction.requestFocus()"
+        },
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui",
+          "quote": "Introduced androidx.compose.ui.test.junit4.v2.create*ComposeRule APIs."
+        },
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui",
+          "quote": "Introduced androidx.compose.ui.test.v2.run*ComposeUiTest APIs."
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.test.v2.runComposeUiTest"
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.test.ComposeUiTestConfig"
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.input.InputMode"
         }
       ]
     },
@@ -398,6 +496,26 @@
         {
           "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary",
           "quote": "SemanticsNodeInteraction.requestFocus()"
+        },
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui",
+          "quote": "Introduced androidx.compose.ui.test.junit4.v2.create*ComposeRule APIs."
+        },
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui",
+          "quote": "Introduced androidx.compose.ui.test.v2.run*ComposeUiTest APIs."
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.test.v2.runComposeUiTest"
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.test.ComposeUiTestConfig"
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.input.InputMode"
         }
       ]
     },
@@ -433,6 +551,76 @@
         {
           "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2",
           "quote": "Within the setup functions for tests, the system enforces InputMode.Touch by default at the start of each test for more determinism and to prevent state leakage, overriding ambient device state and pre-test setup."
+        }
+      ]
+    },
+    {
+      "text": "This default input mode applies to the v2 overloads and needs Compose UI 1.13.0-alpha01 or later, as the release notes and the migration guide describe.",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui",
+          "quote": "Calls to runComposeUiTest, runAndroidComposeUiTest, and AndroidComposeUiTestEnvironment with only a trailing lambda now use a default ComposeUiTestConfig, which sets the initial input mode to InputMode.Touch at the start of each test"
+        },
+        {
+          "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2",
+          "quote": "Compose test v2 APIs enforce InputMode.Touch by default at the start of each test"
+        },
+        {
+          "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2",
+          "quote": "androidx.compose.ui:ui-test-junit4:1.13.0-alpha01+"
+        }
+      ]
+    },
+    {
+      "text": "This import list adapts the v2 package names from the Compose UI release notes and the `runComposeUiTest` reference, so the configuration examples below use the v2 overloads.",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui",
+          "quote": "Introduced androidx.compose.ui.test.junit4.v2.create*ComposeRule APIs."
+        },
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui",
+          "quote": "Introduced androidx.compose.ui.test.v2.run*ComposeUiTest APIs."
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.test.v2.runComposeUiTest"
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.test.ComposeUiTestConfig"
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.input.InputMode"
+        }
+      ]
+    },
+    {
+      "text": "import androidx.compose.ui.input.InputMode\nimport androidx.compose.ui.test.ComposeUiTestConfig\nimport androidx.compose.ui.test.junit4.v2.createComposeRule\nimport androidx.compose.ui.test.v2.runComposeUiTest",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui",
+          "quote": "Introduced androidx.compose.ui.test.junit4.v2.create*ComposeRule APIs."
+        },
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui",
+          "quote": "Introduced androidx.compose.ui.test.v2.run*ComposeUiTest APIs."
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.test.v2.runComposeUiTest"
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.test.ComposeUiTestConfig"
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.input.InputMode"
         }
       ]
     },

@@ -128,6 +128,14 @@ The `ComposeUiTestConfig` class is included, starting in version 1.13, in the `j
 
 Compose test v2 APIs use `ComposeUiTestConfig` to customize the test environment. APIs that create setup functions for tests, such as `createComposeRule`, `runComposeUiTest`, and other related APIs, accept `ComposeUiTestConfig`. This configuration object consolidates environmental related APIs like `effectContext`, `runTestContext`, and `testTimeout` into a single object.
 
+This import list adapts the v2 package names from the Compose UI release notes and the `runComposeUiTest` reference, so the configuration examples below use the v2 overloads.
+
+```kotlin
+import androidx.compose.ui.test.ComposeUiTestConfig
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.v2.runComposeUiTest
+```
+
 Within the overloads for creating setup functions in tests, several overloads that accept individual configuration parameters -- such as `effectContext`, `runTestContext`, or `testTimeout` -- are deprecated. Update your tests to use `ComposeUiTestConfig` instead, as shown in the following example:
 
 ```kotlin
@@ -162,3 +170,5 @@ runComposeUiTest(config = testConfig) {}
 - https://developer.android.com/develop/ui/compose/testing/migrate-v2
 - https://developer.android.com/develop/ui/compose/testing/synchronization
 - https://developer.android.com/reference/kotlin/androidx/compose/ui/test/ComposeUiTestConfig
+- https://developer.android.com/jetpack/androidx/releases/compose-ui
+- https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary

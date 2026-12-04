@@ -37,6 +37,34 @@
       ]
     },
     {
+      "text": "To begin testing your `NavHost`, add the navigation-testing dependency. This local test example adapts the Navigation dependency line to `testImplementation` and uses the local test configuration from the Android local tests guide, because the Navigation page shows `androidTestImplementation`.",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/navigation",
+          "quote": "androidTestImplementation \"androidx.navigation:navigation-testing:$navigationVersion\""
+        },
+        {
+          "url": "https://developer.android.com/training/testing/local-tests",
+          "quote": "testImplementation adds dependencies for local tests and androidTestImplementation adds dependencies for Instrumented tests."
+        }
+      ]
+    },
+    {
+      "text": "dependencies {\n    testImplementation(\"androidx.navigation:navigation-testing:$navigationVersion\")\n}",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/navigation",
+          "quote": "androidTestImplementation \"androidx.navigation:navigation-testing:$navigationVersion\""
+        },
+        {
+          "url": "https://developer.android.com/training/testing/local-tests",
+          "quote": "testImplementation adds dependencies for local tests and androidTestImplementation adds dependencies for Instrumented tests."
+        }
+      ]
+    },
+    {
       "text": "Now you can test `AppNavHost` and all the navigation logic defined inside `NavHost` by passing an instance of the navigation testing artifact `TestNavHostController`. A UI test that verifies the start destination of your app and `NavHost` would look like this:",
       "quotes": [
         {
@@ -100,19 +128,119 @@
       ]
     },
     {
-      "text": "dependencies {\n    // For Robolectric tests.\n    testImplementation(\"com.google.dagger:hilt-android-testing:2.57.1\")\n    kspTest(\"com.google.dagger:hilt-android-compiler:2.57.1\")\n}",
+      "text": "dependencies {\n    // For Robolectric tests.\n    testImplementation(\"com.google.dagger:hilt-android-testing:2.57.1\")\n    kspTest(\"com.google.dagger:hilt-android-compiler:2.57.1\")\n\n    // For instrumented tests.\n    androidTestImplementation(\"com.google.dagger:hilt-android-testing:2.57.1\")\n    kspAndroidTest(\"com.google.dagger:hilt-android-compiler:2.57.1\")\n\n    // Compose UI test rule.\n    androidTestImplementation(\"androidx.compose.ui:ui-test-junit4\")\n    debugImplementation(\"androidx.compose.ui:ui-test-manifest\")\n\n}",
       "quotes": [
         {
           "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
-          "quote": "// For Robolectric tests."
-        },
+          "quote": "dependencies { // For Robolectric tests. testImplementation(\"com.google.dagger:hilt-android-testing:2.57.1\") kspTest(\"com.google.dagger:hilt-android-compiler:2.57.1\") // For instrumented tests. androidTestImplementation(\"com.google.dagger:hilt-android-testing:2.57.1\") kspAndroidTest(\"com.google.dagger:hilt-android-compiler:2.57.1\") // Compose UI test rule. androidTestImplementation(\"androidx.compose.ui:ui-test-junit4\") debugImplementation(\"androidx.compose.ui:ui-test-manifest\") }"
+        }
+      ]
+    },
+    {
+      "text": "Note: If you use Jetpack integrations (like `hilt-navigation-compose` to obtain a ViewModel through `hiltViewModel()`), you must also add their annotation processors to your test dependencies.",
+      "quotes": [
         {
           "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
-          "quote": "testImplementation(\"com.google.dagger:hilt-android-testing:2.57.1\")"
-        },
+          "quote": "Note: If you use Jetpack integrations (like hilt-navigation-compose to obtain a ViewModel through hiltViewModel()), you must also add their annotation processors to your test dependencies."
+        }
+      ]
+    },
+    {
+      "text": "You must annotate any UI test that uses Hilt with `@HiltAndroidTest`. This annotation is responsible for generating the Hilt components for each test.",
+      "quotes": [
         {
           "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
-          "quote": "kspTest(\"com.google.dagger:hilt-android-compiler:2.57.1\")"
+          "quote": "You must annotate any UI test that uses Hilt with @HiltAndroidTest. This annotation is responsible for generating the Hilt components for each test."
+        }
+      ]
+    },
+    {
+      "text": "Also, you need to add the `HiltAndroidRule` to the test class. It manages the components' state and is used to perform injection on your test:",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "Also, you need to add the HiltAndroidRule to the test class. It manages the components' state and is used to perform injection on your test:"
+        }
+      ]
+    },
+    {
+      "text": "@HiltAndroidTest\nclass SettingsScreenTest {\n\n    @get:Rule(order = 0)\n    val hiltRule = HiltAndroidRule(this)\n\n    @get:Rule(order = 1)\n    val composeRule = createAndroidComposeRule<HiltTestActivity>()\n\n    // Compose UI tests here.\n}",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "@HiltAndroidTest class SettingsScreenTest { @get:Rule(order = 0) val hiltRule = HiltAndroidRule(this) @get:Rule(order = 1) val composeRule = createAndroidComposeRule<HiltTestActivity>() // Compose UI tests here. }"
+        }
+      ]
+    },
+    {
+      "text": "To let Hilt inject dependencies, you must create an empty activity named `HiltTestActivity` in your `androidTest` source set and annotate it with `@AndroidEntryPoint`. `createAndroidComposeRule` then uses this activity as the host for your composable content.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "To let Hilt inject dependencies, you must create an empty activity named HiltTestActivity in your androidTest source set and annotate it with @AndroidEntryPoint. createAndroidComposeRule then uses this activity as the host for your composable content."
+        }
+      ]
+    },
+    {
+      "text": "You must execute instrumented tests that use Hilt in an `Application` object that supports Hilt. The library provides `HiltTestApplication` for use in tests.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "You must execute instrumented tests that use Hilt in an Application object that supports Hilt. The library provides HiltTestApplication for use in tests."
+        }
+      ]
+    },
+    {
+      "text": "To use the Hilt test application in instrumented tests, you need to configure a new test runner. This makes Hilt work for all of the instrumented tests in your project. Perform the following steps:",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "To use the Hilt test application in instrumented tests, you need to configure a new test runner. This makes Hilt work for all of the instrumented tests in your project. Perform the following steps:"
+        }
+      ]
+    },
+    {
+      "text": "1. Create a custom class that extends `AndroidJUnitRunner` in the `androidTest` folder.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "1. Create a custom class that extends AndroidJUnitRunner in the androidTest folder."
+        }
+      ]
+    },
+    {
+      "text": "2. Override the `newApplication` function and pass in the name of the generated Hilt test application.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "2. Override the newApplication function and pass in the name of the generated Hilt test application."
+        }
+      ]
+    },
+    {
+      "text": "// A custom runner to set up the instrumented application class for tests.\nclass CustomTestRunner : AndroidJUnitRunner() {\n\n    override fun newApplication(cl: ClassLoader?, name: String?, context: Context?): Application {\n        return super.newApplication(cl, HiltTestApplication::class.java.name, context)\n    }\n}",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "// A custom runner to set up the instrumented application class for tests. class CustomTestRunner : AndroidJUnitRunner() { override fun newApplication(cl: ClassLoader?, name: String?, context: Context?): Application { return super.newApplication(cl, HiltTestApplication::class.java.name, context) } }"
+        }
+      ]
+    },
+    {
+      "text": "Next, configure this test runner in your Gradle file as described in the instrumented unit test guide. Make sure you use the full classpath:",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "Next, configure this test runner in your Gradle file as described in the instrumented unit test guide. Make sure you use the full classpath:"
+        }
+      ]
+    },
+    {
+      "text": "android {\n    defaultConfig {\n        // Replace com.example.android.dagger with your class path.\n        testInstrumentationRunner = \"com.example.android.dagger.CustomTestRunner\"\n    }\n}",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "android { defaultConfig { // Replace com.example.android.dagger with your class path. testInstrumentationRunner = \"com.example.android.dagger.CustomTestRunner\" } }"
         }
       ]
     },
@@ -162,39 +290,20 @@
       ]
     },
     {
-      "text": "@HiltAndroidTest\nclass SettingsScreenTest {\n\n    @get:Rule(order = 0)\n    val hiltRule = HiltAndroidRule(this)\n\n    @get:Rule(order = 1)\n    val composeRule = createAndroidComposeRule<HiltTestActivity>()\n\n    @Inject\n    lateinit var analyticsAdapter: AnalyticsAdapter\n\n    @Before\n    fun init() {\n        hiltRule.inject()\n    }\n}",
+      "text": "See the following example of an instrumented test:",
       "quotes": [
         {
           "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
-          "quote": "@HiltAndroidTest"
-        },
+          "quote": "See the following example of an instrumented test:"
+        }
+      ]
+    },
+    {
+      "text": "@HiltAndroidTest\nclass SettingsScreenTest {\n\n    @get:Rule(order = 0)\n    val hiltRule = HiltAndroidRule(this)\n\n    @get:Rule(order = 1)\n    val composeRule = createAndroidComposeRule<HiltTestActivity>()\n\n    @Inject\n    lateinit var analyticsAdapter: AnalyticsAdapter\n\n    @Before\n    fun init() {\n        hiltRule.inject()\n    }\n\n    @Test\n    fun settingsScreen_showsTitle() {\n        composeRule.setContent {\n            SettingsScreen()\n        }\n        composeRule.onNodeWithText(\"Settings\").assertIsDisplayed()\n        // analyticsRepository is available here.\n    }\n}",
+      "quotes": [
         {
           "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
-          "quote": "class SettingsScreenTest {"
-        },
-        {
-          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
-          "quote": "@get:Rule(order = 0)"
-        },
-        {
-          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
-          "quote": "val hiltRule = HiltAndroidRule(this)"
-        },
-        {
-          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
-          "quote": "@get:Rule(order = 1)"
-        },
-        {
-          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
-          "quote": "val composeRule = createAndroidComposeRule<HiltTestActivity>()"
-        },
-        {
-          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
-          "quote": "lateinit var analyticsAdapter: AnalyticsAdapter"
-        },
-        {
-          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
-          "quote": "hiltRule.inject()"
+          "quote": "@HiltAndroidTest class SettingsScreenTest { @get:Rule(order = 0) val hiltRule = HiltAndroidRule(this) @get:Rule(order = 1) val composeRule = createAndroidComposeRule<HiltTestActivity>() @Inject lateinit var analyticsAdapter: AnalyticsAdapter @Before fun init() { hiltRule.inject() } @Test fun settingsScreen_showsTitle() { composeRule.setContent { SettingsScreen() } composeRule.onNodeWithText(\"Settings\").assertIsDisplayed() // analyticsRepository is available here. } }"
         }
       ]
     },
@@ -217,23 +326,11 @@
       ]
     },
     {
-      "text": "testImplementation 'androidx.glance:glance-testing:1.2.0'\ntestImplementation 'androidx.glance:glance-appwidget-testing:1.2.0'\n// You may include additional dependencies, such as Robolectric, if your test\n// needs to set a LocalContext.",
+      "text": "// Other Glance and Compose runtime dependencies.\n...\ntestImplementation 'androidx.glance:glance-testing:1.2.0'\ntestImplementation 'androidx.glance:glance-appwidget-testing:1.2.0'\n...\n// You may include additional dependencies, such as Robolectric, if your test\n// needs to set a LocalContext.",
       "quotes": [
         {
           "url": "https://developer.android.com/develop/ui/compose/glance/testing",
-          "quote": "testImplementation 'androidx.glance:glance-testing:1.2.0'"
-        },
-        {
-          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
-          "quote": "testImplementation 'androidx.glance:glance-appwidget-testing:1.2.0'"
-        },
-        {
-          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
-          "quote": "// You may include additional dependencies, such as Robolectric, if your test"
-        },
-        {
-          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
-          "quote": "// needs to set a LocalContext."
+          "quote": "// Other Glance and Compose runtime dependencies. ... testImplementation 'androidx.glance:glance-testing:1.2.0' testImplementation 'androidx.glance:glance-appwidget-testing:1.2.0' ... // You may include additional dependencies, such as Robolectric, if your test // needs to set a LocalContext."
         }
       ]
     },
@@ -247,43 +344,11 @@
       ]
     },
     {
-      "text": "private const val FAKE_HEADLINE = \"EXTRA! EXTRA! READ ALL ABOUT IT!\"\n\nclass MyGlanceComposableTest {\n    @Test\n    fun myNewsItemComposable_largeSize_hasHeadline() = runGlanceAppWidgetUnitTest {\n        // Set the composable to test\n        provideComposable {\n            MyNewsItemComposable(FAKE_HEADLINE)\n        }\n\n        // Perform assertions\n        onNode(hasTestTag(\"headline\"))\n            .assertHasText(FAKE_HEADLINE)\n    }\n}",
+      "text": "private const val FAKE_HEADLINE = \"EXTRA! EXTRA! READ ALL ABOUT IT!\"\n\nclass MyGlanceComposableTest {\n    @Test\n    fun myNewsItemComposable_largeSize_hasHeadline() = runGlanceAppWidgetUnitTest {\n        // Set the composable to test\n        provideComposable {\n            MyNewsItemComposable(FAKE_HEADLINE)\n        }\n\n        // Perform assertions\n        onNode(hasTestTag(\"headline\"))\n            .assertHasText(FAKE_HEADLINE)\n    }\n\n\n    @Composable\n    fun MyNewsItemComposable(headline: String) {\n        Row {\n            Text(\n                text = headline,\n                modifier = GlanceModifier.semantics { testTag = \"headline\" },\n            )\n        }\n    }\n}",
       "quotes": [
         {
           "url": "https://developer.android.com/develop/ui/compose/glance/testing",
-          "quote": "private const val FAKE_HEADLINE = \"EXTRA! EXTRA! READ ALL ABOUT IT!\""
-        },
-        {
-          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
-          "quote": "class MyGlanceComposableTest {"
-        },
-        {
-          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
-          "quote": "fun myNewsItemComposable_largeSize_hasHeadline() = runGlanceAppWidgetUnitTest {"
-        },
-        {
-          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
-          "quote": "// Set the composable to test"
-        },
-        {
-          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
-          "quote": "provideComposable {"
-        },
-        {
-          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
-          "quote": "MyNewsItemComposable(FAKE_HEADLINE)"
-        },
-        {
-          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
-          "quote": "// Perform assertions"
-        },
-        {
-          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
-          "quote": "onNode(hasTestTag(\"headline\"))"
-        },
-        {
-          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
-          "quote": ".assertHasText(FAKE_HEADLINE)"
+          "quote": "private const val FAKE_HEADLINE = \"EXTRA! EXTRA! READ ALL ABOUT IT!\" class MyGlanceComposableTest { @Test fun myNewsItemComposable_largeSize_hasHeadline() = runGlanceAppWidgetUnitTest { // Set the composable to test provideComposable { MyNewsItemComposable(FAKE_HEADLINE) } // Perform assertions onNode(hasTestTag(\"headline\")) .assertHasText(FAKE_HEADLINE) } @Composable fun MyNewsItemComposable(headline: String) { Row { Text( text = headline, modifier = GlanceModifier.semantics { testTag = \"headline\" }, ) } } }"
         }
       ]
     },

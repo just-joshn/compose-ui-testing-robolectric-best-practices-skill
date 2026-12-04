@@ -202,6 +202,10 @@ composeTestRule.onNodeWithTag("myComponent").performTouchInput {
 To write focus tests, use `createComposeRule()` from the Compose testing library:
 
 ```kotlin
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.test.ComposeUiTestConfig
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+
 @RunWith(AndroidJUnit4::class)
 class FocusNavigationTest {
     @get:Rule
@@ -210,7 +214,7 @@ class FocusNavigationTest {
     )
 ```
 
-This focus test setup adds the keyboard input mode configuration from the Compose testing v2 migration guide. The focus examples focus each starting element with `requestFocus()`.
+This focus test setup adds the keyboard input mode configuration from the Compose testing v2 migration guide and explicit v2 imports from the release notes and the v2 reference. The focus examples focus each starting element with `requestFocus()`.
 
 The `ComposeUiTestConfig` class is included, starting in version 1.13, in the `junit4` and `ui-test` parts of the `androidx.compose.ui` AndroidX artifact.
 
@@ -287,6 +291,17 @@ Simulate arrow keys or D-pad directional keys using `Key.DirectionDown`, `Key.Di
 ### Input Mode
 
 Tests can fail during migration if they rely on non-touch input modes configured through instrumentation APIs before the test starts. Within the setup functions for tests, the system enforces `InputMode.Touch` by default at the start of each test for more determinism and to prevent state leakage, overriding ambient device state and pre-test setup.
+
+This default input mode applies to the v2 overloads and needs Compose UI 1.13.0-alpha01 or later, as the release notes and the migration guide describe.
+
+This import list adapts the v2 package names from the Compose UI release notes and the `runComposeUiTest` reference, so the configuration examples below use the v2 overloads.
+
+```kotlin
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.test.ComposeUiTestConfig
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.v2.runComposeUiTest
+```
 
 To resolve this, specify the required input mode in `ComposeUiTestConfig`:
 
@@ -370,3 +385,5 @@ composeTestRule.onNode(isToggleable()).performClick().assertIsOn()
 - https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary
 - https://developer.android.com/develop/ui/compose/touch-input/focus/testing-focus
 - https://developer.android.com/develop/ui/compose/testing/migrate-v2
+- https://developer.android.com/jetpack/androidx/releases/compose-ui
+- https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary

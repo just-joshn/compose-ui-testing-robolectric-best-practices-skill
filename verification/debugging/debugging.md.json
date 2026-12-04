@@ -229,6 +229,15 @@
       ]
     },
     {
+      "text": "Note: The APIs associated with the failure handler pipeline (`TestFailurePolicy`, `TestFailureHandler`, and `FailureContext`) are included in `androidx.compose.ui:ui-test:1.13.0-alpha01+` and `androidx.compose.ui:ui-test-junit4:1.13.0-alpha01+`.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/testing/common-patterns",
+          "quote": "Note: The APIs associated with the failure handler pipeline (TestFailurePolicy, TestFailureHandler, and FailureContext) are included in androidx.compose.ui:ui-test:1.13.0-alpha01+ and androidx.compose.ui:ui-test-junit4:1.13.0-alpha01+."
+        }
+      ]
+    },
+    {
       "text": "To configure failure handling, pass a `TestFailurePolicy` object to `ComposeUiTestConfig`. To capture screenshots and UI hierarchies upon test failure, set the `screenshotCaptureMode` and `uiHierarchyCaptureMode` properties in `TestFailurePolicy`.",
       "quotes": [
         {
@@ -242,6 +251,58 @@
         {
           "url": "https://developer.android.com/develop/ui/compose/testing/common-patterns",
           "quote": "To capture screenshots and UI hierarchies upon test failure, set the screenshotCaptureMode and uiHierarchyCaptureMode properties in TestFailurePolicy"
+        }
+      ]
+    },
+    {
+      "text": "This import list adapts the v2 package names from the Compose UI release notes and the `runComposeUiTest` reference, so the configuration examples below use the v2 overloads.",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui",
+          "quote": "Introduced androidx.compose.ui.test.junit4.v2.create*ComposeRule APIs."
+        },
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui",
+          "quote": "Introduced androidx.compose.ui.test.v2.run*ComposeUiTest APIs."
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.test.v2.runComposeUiTest"
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.test.ComposeUiTestConfig"
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.input.InputMode"
+        }
+      ]
+    },
+    {
+      "text": "import androidx.compose.ui.test.ComposeUiTestConfig\nimport androidx.compose.ui.test.junit4.v2.createComposeRule\nimport androidx.compose.ui.test.v2.runComposeUiTest",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui",
+          "quote": "Introduced androidx.compose.ui.test.junit4.v2.create*ComposeRule APIs."
+        },
+        {
+          "url": "https://developer.android.com/jetpack/androidx/releases/compose-ui",
+          "quote": "Introduced androidx.compose.ui.test.v2.run*ComposeUiTest APIs."
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.test.v2.runComposeUiTest"
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.test.ComposeUiTestConfig"
+        },
+        {
+          "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary",
+          "quote": "import androidx.compose.ui.input.InputMode"
         }
       ]
     },
@@ -448,6 +509,20 @@
         {
           "url": "https://robolectric.org/simulator",
           "quote": "import android.os.Build.VERSION_CODES.VANILLA_ICE_CREAM import org.junit.Test import org.junit.runner.RunWith import org.robolectric.Robolectric import org.robolectric.RobolectricTestRunner import org.robolectric.annotation.Config import org.robolectric.annotation.GraphicsMode import org.robolectric.simulator.Simulator @RunWith(RobolectricTestRunner::class) @Config(sdk = [VANILLA_ICE_CREAM]) @GraphicsMode(GraphicsMode.Mode.NATIVE) class MainActivityTest { @Test fun simulateMainActivity() { Robolectric.setupActivity(MainActivity::class.java) Simulator().start() } }"
+        }
+      ]
+    },
+    {
+      "text": "This simulator example launches the Activity with `Robolectric.setupActivity`, which the Robolectric 4.2 upgrade notes list as deprecated with `ActivityScenario` as the replacement. The Robolectric simulator page still shows this call.",
+      "adapted": true,
+      "quotes": [
+        {
+          "url": "https://robolectric.org/upgrade_to_version_4",
+          "quote": "Robolectric#setupActivity ActivityScenario"
+        },
+        {
+          "url": "https://robolectric.org/simulator",
+          "quote": "Robolectric.setupActivity(MainActivity::class.java)"
         }
       ]
     },

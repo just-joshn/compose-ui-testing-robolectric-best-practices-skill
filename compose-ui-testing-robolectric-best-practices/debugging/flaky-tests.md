@@ -182,7 +182,20 @@ DON'T mock or spy on Android classes that will be acted on by other Android code
 
 Tests can fail during migration if they rely on non-touch input modes configured through instrumentation APIs before the test starts.
 
-Within the setup functions for tests, the system enforces `InputMode.Touch` by default at the start of each test for more determinism and to prevent state leakage, overriding ambient device state and pre-test setup. To resolve this, specify the required input mode in `ComposeUiTestConfig`:
+Within the setup functions for tests, the system enforces `InputMode.Touch` by default at the start of each test for more determinism and to prevent state leakage, overriding ambient device state and pre-test setup.
+
+This default input mode applies to the v2 overloads and needs Compose UI 1.13.0-alpha01 or later, as the release notes and the migration guide describe.
+
+This import list adapts the v2 package names from the Compose UI release notes and the `runComposeUiTest` reference, so the configuration examples below use the v2 overloads.
+
+```kotlin
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.test.ComposeUiTestConfig
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.v2.runComposeUiTest
+```
+
+To resolve this, specify the required input mode in `ComposeUiTestConfig`:
 
 ```kotlin
 class FocusTest {
@@ -230,3 +243,5 @@ class FocusTest {
 - https://robolectric.org/upgrade_to_version_4
 - https://robolectric.org/javadoc/4.18/org/robolectric/annotation/LooperMode.Mode.html
 - https://robolectric.org/best-practices
+- https://developer.android.com/jetpack/androidx/releases/compose-ui
+- https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary

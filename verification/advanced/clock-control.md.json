@@ -275,11 +275,11 @@
       ]
     },
     {
-      "text": "This is particularly useful when `autoAdvance` is disabled, allowing you to inspect the state of the UI while an animation or other work is still active.",
+      "text": "This is particularly useful when `autoAdvance` is disabled, allowing you to inspect the state of the UI while an animation or other work is still active. If `autoAdvance` is `true`, the testing framework continuously processes pending work. In that scenario, calling this method acts as a momentary snapshot and will generally return `false`. It may briefly return `true` if work is queued but the framework hasn't auto-advanced yet, making the result fleeting and unreliable for driving test logic.",
       "quotes": [
         {
           "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule",
-          "quote": "This is particularly useful when autoAdvance is disabled, allowing you to inspect the state of the UI while an animation or other work is still active."
+          "quote": "This is particularly useful when autoAdvance is disabled, allowing you to inspect the state of the UI while an animation or other work is still active. If autoAdvance is true, the testing framework continuously processes pending work. In that scenario, calling this method acts as a momentary snapshot and will generally return false. It may briefly return true if work is queued but the framework hasn't auto-advanced yet, making the result fleeting and unreliable for driving test logic."
         }
       ]
     },
@@ -710,6 +710,15 @@
         {
           "url": "https://developer.android.com/develop/ui/compose/animation/testing",
           "quote": "You can set the autoAdvance property to false to control the clock in your test code. After initiating the animation you want to test, the clock can be moved forward with advanceTimeBy."
+        }
+      ]
+    },
+    {
+      "text": "Note: The `runWithoutImplicitWait` API is included in `androidx.compose.ui:ui-test-junit4:1.12.0-alpha03+` and `androidx.compose.ui:ui-test:1.12.0-alpha03+`.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/animation/testing",
+          "quote": "Note: The runWithoutImplicitWait API is included in androidx.compose.ui:ui-test-junit4:1.12.0-alpha03+ and androidx.compose.ui:ui-test:1.12.0-alpha03+."
         }
       ]
     },

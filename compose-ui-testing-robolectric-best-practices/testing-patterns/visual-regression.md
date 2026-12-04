@@ -36,6 +36,8 @@ A Configurer annotation for controlling which graphics shadow implementation is 
 | `NATIVE` | Use graphics shadows libraries backed by native Android graphics code. |
 | `LEGACY` | Use legacy graphics shadows that are no-ops and fakes. |
 
+### Linux arm64 (Robolectric 4.18)
+
 Robolectric's native runtime now includes Linux arm64 (aarch64) native libraries, so tests that use native SQLite (the default) and native graphics (`@GraphicsMode(NATIVE)`) can run on Linux arm64 environments, such as GitHub's `ubuntu-24.04-arm` runners, AWS Graviton machines, and arm64 Docker containers on Apple silicon. No configuration is needed.
 
 ### Preview in the Simulator
@@ -60,6 +62,8 @@ class MainActivityTest {
     }
 }
 ```
+
+This simulator example launches the Activity with `Robolectric.setupActivity`, which the Robolectric 4.2 upgrade notes list as deprecated with `ActivityScenario` as the replacement. The Robolectric simulator page still shows this call.
 
 ## Compose Preview Screenshot Testing
 
@@ -124,3 +128,4 @@ Using custom Semantics properties to expose visual properties such as colors, fo
 - https://developer.android.com/training/testing/ui-tests/screenshot
 - https://developer.android.com/studio/preview/compose-screenshot-testing
 - https://developer.android.com/studio/preview/compose-screenshot-testing-with-testsuites
+- https://robolectric.org/upgrade_to_version_4

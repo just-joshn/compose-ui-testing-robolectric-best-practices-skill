@@ -33,6 +33,8 @@ MyButton(
 
 ## Accessibility Checks
 
+Warning: The accessibility checks in this section are device-only. `enableAccessibilityChecks` requires API 34+ (Android U), currently does not work on Robolectric, and is supported only for `AndroidComposeTestRule`, so run these examples on an API 34+ device or emulator.
+
 ### Enable the Checks
 
 For automated accessibility testing, you can also use the Accessibility Test Framework—the same underlying framework that powers Accessibility Scanner and accessibility checks in Espresso—to perform some accessibility-related checks automatically, starting with Compose 1.8.0.
@@ -133,6 +135,10 @@ Automating focus navigation tests ensures your app delivers a consistent and pre
 To write focus tests, use `createComposeRule()` from the Compose testing library:
 
 ```kotlin
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.test.ComposeUiTestConfig
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+
 @RunWith(AndroidJUnit4::class)
 class FocusNavigationTest {
     @get:Rule
@@ -141,7 +147,7 @@ class FocusNavigationTest {
     )
 ```
 
-This focus test setup adds the keyboard input mode configuration from the Compose testing v2 migration guide. The focus examples focus each starting element with `requestFocus()`.
+This focus test setup adds the keyboard input mode configuration from the Compose testing v2 migration guide and explicit v2 imports from the release notes and the v2 reference. The focus examples focus each starting element with `requestFocus()`.
 
 The `ComposeUiTestConfig` class is included, starting in version 1.13, in the `junit4` and `ui-test` parts of the `androidx.compose.ui` AndroidX artifact.
 
@@ -286,7 +292,18 @@ fun textField_handlesTabAccordingToLineLimits() {
 
 Tests can fail during migration if they rely on non-touch input modes configured through instrumentation APIs before the test starts. Within the setup functions for tests, the system enforces `InputMode.Touch` by default at the start of each test for more determinism and to prevent state leakage, overriding ambient device state and pre-test setup.
 
+This default input mode applies to the v2 overloads and needs Compose UI 1.13.0-alpha01 or later, as the release notes and the migration guide describe.
+
 ### Set the Input Mode for a Test Class
+
+This import list adapts the v2 package names from the Compose UI release notes and the `runComposeUiTest` reference, so the configuration examples below use the v2 overloads.
+
+```kotlin
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.test.ComposeUiTestConfig
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.v2.runComposeUiTest
+```
 
 To resolve this, specify the required input mode in `ComposeUiTestConfig`:
 
@@ -345,3 +362,5 @@ class FocusTest {
 - https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule
 - https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/AndroidComposeTestRule
 - https://developer.android.com/reference/kotlin/androidx/compose/ui/test/ComposeUiTestConfig
+- https://developer.android.com/jetpack/androidx/releases/compose-ui
+- https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary

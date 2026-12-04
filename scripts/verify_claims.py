@@ -126,6 +126,7 @@ def check_file(rel, corpus):
     if not led_path.exists():
         return [f"{rel}: missing source ledger"]
     ledger = json.loads(led_path.read_text())["units"]
+    listed = {canonical(u) for u in re.findall(r"^- (https?://\S+)", md.partition("## Sources")[2], re.M)}
     by_text = {normalize(u["text"]): u for u in ledger}
     seen = set()
     for kind, text in units(md):
@@ -147,6 +148,8 @@ def check_file(rel, corpus):
         if entry.get("adapted"):
             if len(urls) < 2:
                 problems.append(f"{rel}: adapted example needs at least two sources: {short}")
+            for url in sorted(urls - listed):
+                problems.append(f"{rel}: adapted example cites {url}, which its Sources section does not list")
         else:
             pages = [t for url in urls for t in page_texts(url)]
             for piece in not_verbatim(kind, text, pages):

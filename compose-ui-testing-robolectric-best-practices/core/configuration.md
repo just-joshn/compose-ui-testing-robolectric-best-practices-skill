@@ -335,3 +335,4 @@ To access merged Android resources, assets, manifests, and `R` classes, such as 
 - https://robolectric.org/compatibility_table/
 - https://robolectric.org/javadoc/4.18/org/robolectric/annotation/Config.html
 - https://github.com/robolectric/robolectric/releases
+- https://robolectric.org/getting-started

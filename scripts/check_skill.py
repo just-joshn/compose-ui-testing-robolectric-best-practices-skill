@@ -6,6 +6,11 @@ import sys
 from official import ROOT, SKILL, LEDGER, is_allowed
 
 REQUIRED = ["Table of Contents", "Related References", "Sources"]
+UNVERIFIED_SECTION_LINE = {
+    "Table of Contents": re.compile(r"\d+\. \[[^\]]+\]\(#[\w-]+\)"),
+    "Related References": re.compile(r"- .*\]\((?!https?:)[^)\s]+\.md(?:#[\w-]+)?\).*"),
+    "Sources": re.compile(r"- https?://\S+"),
+}
 SKILL_REQUIRED = ["Activity-Based Reference Guide", "Quick Decision Tree",
                   "Official Documentation", "Test Validation Loop"]
 
@@ -19,6 +24,16 @@ def slug(heading):
     s = heading.strip().lower()
     s = re.sub(r"[^\w\- ]", "", s)
     return s.replace(" ", "-")
+
+
+def section_lines(text, heading):
+    match = re.search(rf"^## {heading}\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    return [line for line in match.group(1).splitlines() if line.strip()] if match else []
+
+
+def is_claim(line):
+    rest = re.sub(r"`[^`\n]*`", "", LINK.sub("", line))
+    return len(rest) > 90 or bool(re.search(r"[.!?]", rest))
 
 
 def anchors(path):
@@ -68,8 +83,12 @@ def main():
             for section in REQUIRED:
                 if not re.search(rf"^## {section}$", prose, re.M):
                     errors.append(f"{rel}: missing '## {section}'")
-            if not re.search(r"^## Sources\n(?:\s*\n)*- https?://", text, re.M):
+            if not section_lines(text, "Sources"):
                 errors.append(f"{rel}: Sources section lists no URLs")
+            for section, shape in UNVERIFIED_SECTION_LINE.items():
+                for line in section_lines(text, section):
+                    if not shape.fullmatch(line) or (section == "Related References" and is_claim(line)):
+                        errors.append(f"{rel}: '## {section}' may only hold links, not: {line[:80]}")
             if md.relative_to(SKILL).as_posix() not in routes:
                 errors.append(f"{rel}: not linked from the activity guide")
         for target in LINK.findall(prose):

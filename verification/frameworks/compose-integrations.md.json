@@ -1,0 +1,103 @@
+{
+  "units": [
+    {
+      "text": "Decouple the navigation code from your composable destinations to enable testing each composable in isolation, separate from the `NavHost` composable.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/navigation",
+          "quote": "Decouple the navigation code from your composable destinations to enable testing each composable in isolation, separate from the NavHost composable."
+        }
+      ]
+    },
+    {
+      "text": "It is recommended to write tests that cover your app navigation requirements by testing the `NavHost`, navigation actions passed to your composables as well as your individual screen composables.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/navigation",
+          "quote": "It is recommended to write tests that cover your app navigation requirements by testing the NavHost, navigation actions passed to your composables as well as your individual screen composables."
+        }
+      ]
+    },
+    {
+      "text": "Wrap your app's `NavHost` in a composable which accepts a `NavHostController` as a parameter.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/navigation",
+          "quote": "Wrap your app's NavHost in a composable which accepts a NavHostController as a parameter."
+        }
+      ]
+    },
+    {
+      "text": "You can test your navigation implementation in multiple ways, by performing clicks on the UI elements and then either verifying the displayed destination or by comparing the expected route against the current route.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/navigation",
+          "quote": "You can test your navigation implementation in multiple ways, by performing clicks on the UI elements and then either verifying the displayed destination or by comparing the expected route against the current route."
+        }
+      ]
+    },
+    {
+      "text": "As you want to test your concrete app's implementation, clicks on the UI are preferable.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/navigation",
+          "quote": "As you want to test your concrete app's implementation, clicks on the UI are preferable."
+        }
+      ]
+    },
+    {
+      "text": "If you use Robolectric to test your UI layer, you can specify which application to use in the `robolectric.properties` file:",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "If you use Robolectric to test your UI layer, you can specify which application to use in the robolectric.properties file:"
+        }
+      ]
+    },
+    {
+      "text": "application = dagger.hilt.android.testing.HiltTestApplication",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "application = dagger.hilt.android.testing.HiltTestApplication"
+        }
+      ]
+    },
+    {
+      "text": "Alternatively, you can configure the application on each test individually by using Robolectric's `@Config` annotation:",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "Alternatively, you can configure the application on each test individually by using Robolectric's @Config annotation:"
+        }
+      ]
+    },
+    {
+      "text": "@HiltAndroidTest\n@Config(application = HiltTestApplication::class)\nclass SettingsScreenTest {\n\n    @get:Rule var hiltRule = HiltAndroidRule(this)\n\n    // Robolectric tests here.\n}",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/training/dependency-injection/hilt-testing",
+          "quote": "@HiltAndroidTest @Config(application = HiltTestApplication::class) class SettingsScreenTest { @get:Rule var hiltRule = HiltAndroidRule(this) // Robolectric tests here. }"
+        }
+      ]
+    },
+    {
+      "text": "You can use any JVM-based Android unit testing framework, such as Robolectric, to provide the context.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/glance/testing",
+          "quote": "You can use any JVM-based Android unit testing framework, such as Robolectric, to provide the context."
+        }
+      ]
+    },
+    {
+      "text": "The testing APIs simplify test setup while provisioning real `A2uiMessageProcessor` instances, running their coroutines bound to the Compose test environment.",
+      "quotes": [
+        {
+          "url": "https://developer.android.com/develop/ui/compose/agentic/testing",
+          "quote": "The testing APIs simplify test setup while provisioning real A2uiMessageProcessor instances, running their coroutines bound to the Compose test environment."
+        }
+      ]
+    }
+  ]
+}

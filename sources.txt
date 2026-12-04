@@ -1,6 +1,6 @@
 # The only sources of truth: current official Compose UI testing and Robolectric documentation.
 # A cited URL is allowed when it equals one of these prefixes or continues it with "/".
-# Compose UI testing: the Testing section of the Compose docs, the ui-test API reference, and ui-test release notes.
+# Compose UI testing, integrations, and Android build and test documentation.
 https://developer.android.com/develop/ui/compose/testing
 https://developer.android.com/develop/ui/compose/accessibility/testing
 https://developer.android.com/develop/ui/compose/animation/testing
@@ -9,11 +9,26 @@ https://developer.android.com/develop/ui/compose/glance/testing
 https://developer.android.com/develop/ui/compose/agentic/testing
 https://developer.android.com/develop/ui/compose/system/predictive-back-test
 https://developer.android.com/develop/ui/compose/system/test-cutouts
+https://developer.android.com/develop/ui/compose/navigation
+https://developer.android.com/training/dependency-injection/hilt-testing
 https://developer.android.com/reference/kotlin/androidx/compose/ui/test
 https://developer.android.com/jetpack/androidx/releases/compose-ui
-# Robolectric: robolectric.org, its latest GitHub release, and Android's Robolectric page.
+https://developer.android.com/studio/test/command-line
+https://developer.android.com/studio/test/coverage-report
+https://developer.android.com/training/testing/continuous-integration
+https://developer.android.com/training/testing/different-screens
+https://developer.android.com/training/testing/ui-tests
+https://developer.android.com/training/testing/local-tests
+https://developer.android.com/training/testing/fundamentals/test-doubles
+https://developer.android.com/studio/preview/compose-screenshot-testing
+https://developer.android.com/studio/preview/compose-screenshot-testing-with-testsuites
+https://developer.android.com/studio/preview/test-suites
+https://developer.android.com/studio/preview/unit-test-suites
+# Gradle's official documentation for running and selecting local tests.
+https://docs.gradle.org/current/userguide/java_testing.html
+https://junit.org/junit4/javadoc/latest/org/junit/Ignore.html
+# Robolectric guides, Javadoc, and release notes.
 https://robolectric.org
 https://github.com/robolectric/robolectric/releases
-https://developer.android.com/training/testing/local-tests/robolectric
 # Excluded: blog posts are dated or self-described as unofficial, so they are not current documentation.
 !https://robolectric.org/blog

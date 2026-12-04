@@ -1,9 +1,6 @@
 #!/usr/bin/env python3
 """Fetch the current text of every official page the skill cites into .cache/sources/.
 
-Release notes are cut to current releases: the latest Robolectric release and the current
-stable and newer Compose UI lines.
-
 Usage: fetch_sources.py [URL ...]   (no arguments: every URL cited by the skill or its ledgers)
 """
 import html
@@ -15,7 +12,7 @@ import urllib.request
 
 from official import CACHE, cache_file, canonical, cited_urls, is_allowed, rendered_file
 
-LATEST_RELEASE_API = "https://api.github.com/repos/robolectric/robolectric/releases/latest"
+ROBOLECTRIC_RELEASES_API = "https://api.github.com/repos/robolectric/robolectric/releases"
 
 
 def get(url):
@@ -40,22 +37,15 @@ def article_text(raw):
     return html_to_text(m.group(0) if m else raw)
 
 
-def current_release_notes(text):
-    """Keep the version table and the notes for the current stable and newer lines only."""
-    stable = re.search(r"\|\s*\w+ \d+, \d{4}\s*\|\s*\[?(\d+\.\d+)\.\d+", text).group(1)
-    start = text.index(f"\n## Version {stable}\n")
-    nxt = text.find("\n## Version ", start + 1)
-    return text if nxt < 0 else text[:nxt]
-
-
 def fetch(url):
-    if url.startswith("https://github.com/robolectric/robolectric/releases"):
-        r = json.loads(get(LATEST_RELEASE_API))
+    if "/releases/tag/" in url and url.startswith("https://github.com/robolectric/robolectric/"):
+        tag = url.rsplit("/", 1)[1]
+        r = json.loads(get(f"{ROBOLECTRIC_RELEASES_API}/tags/{tag}"))
         return f"# {r['name'] or r['tag_name']} ({r['published_at']})\n{r['body'] or ''}"
-    if url.startswith("https://developer.android.com/jetpack/androidx/releases/"):
-        return current_release_notes(get(url + ".md.txt"))
     if url.startswith("https://developer.android.com/"):
         return get(url + ".md.txt")
+    if url.startswith("https://docs.gradle.org/"):
+        return get(url.removesuffix(".html") + ".md")
     return html_to_text(get(url))
 
 

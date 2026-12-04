@@ -1,14 +1,9 @@
 #!/usr/bin/env python3
-"""Verify every claim in the skill against the cached text of official pages.
+"""Verify the bundled references against the cached text of official pages.
 
-Each prose unit (paragraph, list item, table row) and each code block of a reference file must have
-an entry in verification/<file>.json whose quotes appear word for word in an allowed official page.
-Units in SKILL.md and playbooks/ that are workflow instructions, not technical claims, may be marked
-"meta": true instead; a meta unit may not name an API in code formatting.
-Every API-shaped identifier in code must appear in those pages or be declared in the same code block.
-A prose unit that gives advice (should, avoid, prefer, ...) needs a quote that gives that advice too.
-Files under references/ must also be verbatim: every sentence and every code line must appear word for
-word on the pages its quotes come from.
+Each prose unit and code block needs source quotes in verification/<file>.json.
+The quotes and the reference text must appear on the cited pages. An adapted
+example has its own ledger entries and must cite at least two official sources.
 Run scripts/fetch_sources.py first.
 
 Usage: verify_claims.py [skill-relative file ...]
@@ -28,18 +23,11 @@ DECL = re.compile(r"\b(?:fun|val|var|class|object|interface|typealias)\s+(?:<[^>
 PARAM = re.compile(r"[({,]\s*([a-z_]\w*)\s*(?::|->)")
 
 
-def units(rel, text):
+def units(text):
     """Split a markdown file into claim units: (kind, text)."""
     out = []
     lines = text.splitlines()
     i, section = 0, ""
-    is_skill = rel == "SKILL.md"
-    if lines and lines[0] == "---":
-        end = lines.index("---", 1)
-        for line in lines[1:end]:
-            if is_skill and re.match(r"\s*(description|compatibility):", line):
-                out.append(("prose", line.split(":", 1)[1]))
-        i = end + 1
     para = []
 
     def flush():
@@ -62,7 +50,7 @@ def units(rel, text):
             j = i + 1
             while j < len(lines) and not lines[j].lstrip().startswith(fence):
                 j += 1
-            if not exempt and not is_skill:
+            if not exempt:
                 out.append(("code", "\n".join(lines[i + 1 : j])))
             i = j + 1
             continue
@@ -75,7 +63,7 @@ def units(rel, text):
             nxt = lines[i + 1] if i + 1 < len(lines) else ""
             is_sep = re.fullmatch(r"\s*\|[\s|:-]+\|\s*", line)
             is_header = re.fullmatch(r"\s*\|[\s|:-]+\|\s*", nxt)
-            if not (is_sep or is_header or is_skill):
+            if not (is_sep or is_header):
                 out.append(("prose", line))
         elif re.match(r"\s*([-*]|\d+\.)\s", line):
             flush()
@@ -135,10 +123,12 @@ def check_file(rel, corpus):
     problems = []
     md = (SKILL / rel).read_text()
     led_path = LEDGER / (rel + ".json")
-    ledger = json.loads(led_path.read_text())["units"] if led_path.exists() else []
+    if not led_path.exists():
+        return [f"{rel}: missing source ledger"]
+    ledger = json.loads(led_path.read_text())["units"]
     by_text = {normalize(u["text"]): u for u in ledger}
     seen = set()
-    for kind, text in units(rel, md):
+    for kind, text in units(md):
         key = normalize(text)
         seen.add(key)
         entry = by_text.get(key)
@@ -147,18 +137,18 @@ def check_file(rel, corpus):
         for tok in sorted(api_tokens(code)):
             if not re.search(r"(?<![\w@])" + re.escape(tok) + r"(?!\w)", corpus):
                 problems.append(f"{rel}: identifier not in official pages: {tok} (in: {short[:50]})")
-        if entry and entry.get("meta") and (rel == "SKILL.md" or rel.startswith("playbooks/")):
-            if re.search(r"`[^`]+`", text):
-                problems.append(f"{rel}: meta unit names code, so it needs quotes: {short}")
-            continue
         if not entry or not entry.get("quotes"):
             problems.append(f"{rel}: unsupported {kind}: {short}")
             continue
         if kind == "prose" and DIRECTIVE.search(normalize(text)) and not any(
                 DIRECTIVE.search(normalize(q["quote"])) for q in entry["quotes"]):
             problems.append(f"{rel}: directive with no directive in its quotes: {short}")
-        if rel.startswith("references/"):
-            pages = [t for q in entry["quotes"] for t in page_texts(canonical(q["url"]))]
+        urls = {canonical(q["url"]) for q in entry["quotes"]}
+        if entry.get("adapted"):
+            if len(urls) < 2:
+                problems.append(f"{rel}: adapted example needs at least two sources: {short}")
+        else:
+            pages = [t for url in urls for t in page_texts(url)]
             for piece in not_verbatim(kind, text, pages):
                 problems.append(f"{rel}: not verbatim on its quoted pages: {flat(piece)[:90]}")
         for q in entry["quotes"]:
@@ -175,7 +165,8 @@ def check_file(rel, corpus):
 
 
 def main(argv):
-    files = argv or sorted(str(p.relative_to(SKILL)) for p in SKILL.rglob("*.md"))
+    files = argv or sorted(p.relative_to(SKILL).as_posix()
+                           for p in SKILL.rglob("*.md") if p != SKILL / "SKILL.md")
     corpus = "\n".join(p.read_text() for p in cache_file("x").parent.glob("*.txt"))  # includes rendered text
     problems = []
     for rel in files:

@@ -18,31 +18,14 @@
 
 #### `fun advanceTimeBy(milliseconds: Long, ignoreFrameDuration: Boolean = false): Unit`
 
-Advances the clock by the given duration.
-
-#### `fun advanceTimeByFrame(): Unit`
-
-Advances the main clock by the duration of one frame.
-
-#### `var autoAdvance: Boolean`
-
-Whether the clock should be advanced by the testing framework while awaiting idleness in order to process any pending work that is driven by this clock.
+| Parameters |
+|---|---|
+| milliseconds: Long | The minimal duration to advance the main clock by. Will be rounded up to the nearest frame duration, unless `ignoreFrameDuration` is true. |
+| ignoreFrameDuration: Boolean = false | Whether to avoid rounding up the `milliseconds` to the nearest multiple of the frame duration. false by default. |
 
 #### `val currentTime: Long`
 
 The current time of this clock in milliseconds.
-
-#### `open val scheduler: TestCoroutineScheduler`
-
-The `TestCoroutineScheduler` on which this clock is built.
-
-### MainTestClock
-
-This clock is ultimately responsible for driving all recompositions, all subscribers to `withFrameNanos` (all compose animations) and all coroutines launched with `LaunchedEffect` (for example gesture detection). It is important to realize that if this clock does not tick, recomposition will not happen and animations are frozen.
-
-Measure, layout and draw passes may be driven by this clock, depending on the platform. On Desktop, these are all driven by this clock, but on Android only measure and layout are performed synchronously. The draw pass on Android is driven by the Choreographer and will not happen as a result of forwarding this clock.
-
-Note that the Choreographer will also perform measure and layout passes, but these are mostly redundant because we will already have done the measure and layout pass as a result of forwarding this clock to recompose. That means that measure, layout and draw passes can still occur on Android even if this clock is paused.
 
 ## Disable automatic synchronization
 
@@ -85,8 +68,6 @@ Advances the clock by the given duration. The duration is rounded up to the near
 
 Note that if `ignoreFrameDuration` is true, the last few milliseconds that are advanced might not be observed by anyone, since most processes are only triggered when a frame is produced.
 
-`advanceTimeBy` doesn't move the clock exactly by the specified duration. Rather, it rounds it up to the nearest duration that is a multiple of the frame duration.
-
 When using this method to advance the time by several frames in one invocation, recomposition is done after each produced frame, but whether measure, layout and draw happen is platform dependent. On Android, measure and layout will be done, but not draw. On Desktop, measure, layout and draw will happen. Frames are only produced if there is a need for them, e.g. when an animation is running, or if state is changed.
 
 It is recommended to set `autoAdvance` to false when using this method, but it is not strictly necessary. Manually advancing the time is just as fast as automatic advancement and vice versa.
@@ -111,11 +92,24 @@ On Android and Desktop, measure and layout are happening, but draw only happens 
 
 If your condition relies on the result of draw, use `androidx.compose.ui.test.junit4.ComposeTestRule.waitUntil` instead.
 
-The time after which this method throws an exception if the given condition is not satisfied. This is test clock time, not the wall clock or cpu time.
+| Parameters |
+|---|---|
+| timeoutMillis: Long | The time after which this method throws an exception if the given condition is not satisfied. This is test clock time, not the wall clock or cpu time. |
+| condition: () -> Boolean | A function returning true if the condition is satisfied and false if it is not. |
 
-the condition is not satisfied after `timeoutMillis`.
+| Throws |
+|---|---|
+| ComposeTimeoutException | the condition is not satisfied after `timeoutMillis`. |
 
 ## Things to Realize When Controlling the Clock
+
+### `MainTestClock`
+
+The clock that drives frames, recompositions and launched effects in compose tests.
+
+This clock is ultimately responsible for driving all recompositions, all subscribers to `withFrameNanos` (all compose animations) and all coroutines launched with `LaunchedEffect` (for example gesture detection). It is important to realize that if this clock does not tick, recomposition will not happen and animations are frozen.
+
+Measure, layout and draw passes may be driven by this clock, depending on the platform. On Desktop, these are all driven by this clock, but on Android only measure and layout are performed synchronously. The draw pass on Android is driven by the Choreographer and will not happen as a result of forwarding this clock. Note that the Choreographer will also perform measure and layout passes, but these are mostly redundant because we will already have done the measure and layout pass as a result of forwarding this clock to recompose. That means that measure, layout and draw passes can still occur on Android even if this clock is paused.
 
 Therefore, when setting `autoAdvance` to `false` and taking control over this clock, there are several things to realize:
 
@@ -157,7 +151,7 @@ Note: The `runWithoutImplicitWait` API is included in `androidx.compose.ui:ui-te
 
 When testing high-fidelity animations, you often need to disable auto-advance and manually step through frames to assert intermediate UI states. For these specific frame-by-frame loops, use the `runWithoutImplicitWait` method to execute your assertions. Standard node queries (like `onNodeWithTag` or `fetchSemanticsNode`) trigger implicit synchronizations that are redundant when you are manually controlling the clock, so bypassing them significantly speeds up your test runtimes.
 
-This API is a specialized performance optimization designed strictly for manual frame-by-frame animation testing. It is not intended for general-purpose UI tests and won't provide meaningful performance improvements outside of manual clock advancement loops.
+Note: This API is a specialized performance optimization designed strictly for manual frame-by-frame animation testing. It is not intended for general-purpose UI tests and won't provide meaningful performance improvements outside of manual clock advancement loops.
 
 #### Manual clock management
 

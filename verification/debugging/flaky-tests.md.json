@@ -137,14 +137,6 @@
       "url": "https://developer.android.com/develop/ui/compose/testing/migrate-v2"
     },
     {
-      "text": "This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default)",
-      "url": "https://robolectric.org/upgrade_to_version_4"
-    },
-    {
-      "text": "This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default)",
-      "url": "https://robolectric.org/upgrade_to_version_4"
-    },
-    {
       "text": "A mode that more accurately models real Android's Looper behavior.",
       "url": "https://robolectric.org/javadoc/4.18/org/robolectric/annotation/LooperMode.Mode.html"
     },
@@ -169,11 +161,11 @@
       "url": "https://robolectric.org/javadoc/4.18/org/robolectric/annotation/LooperMode.Mode.html"
     },
     {
-      "text": "Robolectric will warn users if a test fails with unexecuted tasks in the main Looper queue",
+      "text": "- Robolectric will warn users if a test fails with unexecuted tasks in the main Looper queue",
       "url": "https://robolectric.org/javadoc/4.18/org/robolectric/annotation/LooperMode.Mode.html"
     },
     {
-      "text": "Robolectric test APIs, like `ActivityController.setup()`, will automatically idle the main Looper",
+      "text": "- Robolectric test APIs, like `ActivityController.setup()`, will automatically idle the main Looper",
       "url": "https://robolectric.org/javadoc/4.18/org/robolectric/annotation/LooperMode.Mode.html"
     },
     {
@@ -187,6 +179,10 @@
     {
       "text": "Deprecated. use `LooperMode.PAUSED`. LEGACY mode is not supported on Android SDKs > Baklava",
       "url": "https://robolectric.org/javadoc/4.18/org/robolectric/annotation/LooperMode.Mode.html"
+    },
+    {
+      "text": "| Deprecated symbol | Replacement |\n| --- | --- |\n| Robolectric#getBackgroundThreadScheduler() | This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default) |\n| Robolectric#getForegroundThreadScheduler() | This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default) |\n| RuntimeEnvironment#getMasterScheduler() | This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default) |\n| RuntimeEnvironment#setMasterScheduler() | This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default) |\n| ShadowApplication#runBackgroundTasks() | This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default) |",
+      "url": "https://robolectric.org/upgrade_to_version_4"
     },
     {
       "text": "DO limit the number of threads that are running during each test. Rogue threads often cause test pollution because they are not automatically cleaned up between tests. Oftentimes threads are inadvertently spawned when using third-party libraries (e.g., for networking) or background processing components. One of the main sources of additional threads during tests are `ExecutorServices` that maintain thread pools. If possible, mock dependent components that spawn threads, or use `MoreExecutors.directExecutor()`. If it's necessary to run multiple threads during a test, make sure to explicitly stop all threads and `ExecutorServices` to avoid test pollution.",

@@ -18,15 +18,17 @@ Compose offers `ComposeTestRule` that lets you write tests for animations in a d
 
 `ComposeTestRule` exposes its test clock as `mainClock`. You can set the `autoAdvance` property to false to control the clock in your test code. After initiating the animation you want to test, the clock can be moved forward with `advanceTimeBy`.
 
-`advanceTimeBy` doesn't move the clock exactly by the specified duration. Rather, it rounds it up to the nearest duration that is a multiple of the frame duration.
+One thing to note here is that `advanceTimeBy` doesn't move the clock exactly by the specified duration. Rather, it rounds it up to the nearest duration that is a multiple of the frame duration.
 
 ### Disable Automatic Synchronization
 
-To disable automatic synchronization, set the `autoAdvance` property in the `mainClock` to `false`:
+When you call an assertion or action through the `ComposeTestRule` such as `assertExists()`, your test is synchronized with the Compose UI. In some cases you might want to stop this synchronization and control the clock yourself. For example, you can control time to take accurate screenshots of an animation at a point where the UI would still be busy. To disable automatic synchronization, set the `autoAdvance` property in the `mainClock` to `false`:
 
-Typically you will then advance the time yourself.
+```kotlin
+composeTestRule.mainClock.autoAdvance = false
+```
 
-You can advance exactly one frame with `advanceTimeByFrame()` or by a specific duration with `advanceTimeBy()`:
+Typically you will then advance the time yourself. You can advance exactly one frame with `advanceTimeByFrame()` or by a specific duration with `advanceTimeBy()`:
 
 ```kotlin
 composeTestRule.mainClock.advanceTimeByFrame()
@@ -35,21 +37,13 @@ composeTestRule.mainClock.advanceTimeBy(milliseconds)
 
 `MainTestClock` is responsible for driving all the recompositions, animations, and gestures. The API doesn't control Android's measure and draw passes.
 
-Advances the clock by the given duration.
-
-The duration is rounded up to the nearest multiple of the frame duration by default to always produce the same number of frames regardless of the current time of the clock.
-
-The frame duration is platform dependent.
-
-For example, on a JVM (Android and Desktop) it is 16ms.
-
 ### MainTestClock API
 
-#### `advanceTimeBy(milliseconds: Long, ignoreFrameDuration: Boolean)`
+#### `advanceTimeBy`
 
-Advances the clock by the given duration. The duration is rounded up to the nearest multiple of the frame duration by default
+Advances the clock by the given duration. The duration is rounded up to the nearest multiple of the frame duration by default to always produce the same number of frames regardless of the current time of the clock. Use `ignoreFrameDuration` to disable this behavior. The frame duration is platform dependent. For example, on a JVM (Android and Desktop) it is 16ms.
 
-#### `advanceTimeByFrame()`
+#### `advanceTimeByFrame`
 
 Advances the main clock by the duration of one frame.
 
@@ -63,15 +57,11 @@ The current time of this clock in milliseconds.
 
 ## Frames and the Main Test Clock
 
-It is important to realize that if this clock does not tick, recomposition will not happen and animations are frozen.
+The clock that drives frames, recompositions and launched effects in compose tests.
 
-Measure, layout and draw passes may be driven by this clock, depending on the platform.
+This clock is ultimately responsible for driving all recompositions, all subscribers to `withFrameNanos` (all compose animations) and all coroutines launched with `LaunchedEffect` (for example gesture detection). It is important to realize that if this clock does not tick, recomposition will not happen and animations are frozen.
 
-On Desktop, these are all driven by this clock, but on Android only measure and layout are performed synchronously.
-
-The draw pass on Android is driven by the Choreographer and will not happen as a result of forwarding this clock.
-
-That means that measure, layout and draw passes can still occur on Android even if this clock is paused.
+Measure, layout and draw passes may be driven by this clock, depending on the platform. On Desktop, these are all driven by this clock, but on Android only measure and layout are performed synchronously. The draw pass on Android is driven by the Choreographer and will not happen as a result of forwarding this clock. Note that the Choreographer will also perform measure and layout passes, but these are mostly redundant because we will already have done the measure and layout pass as a result of forwarding this clock to recompose. That means that measure, layout and draw passes can still occur on Android even if this clock is paused.
 
 Therefore, when setting `autoAdvance` to `false` and taking control over this clock, there are several things to realize:
 
@@ -93,11 +83,11 @@ Therefore, when setting `autoAdvance` to `false` and taking control over this cl
 
 ## Asserting Intermediate States
 
+### `hasPendingWork`
+
 Returns whether the Compose UI has any pending work.
 
-This performs a passive check of the `mainClock`, snapshot state, and recomposer to determine if there is any pending work.
-
-Unlike `waitForIdle`, calling this method does not advance the clock or drain the main message queue.
+This performs a passive check of the `mainClock`, snapshot state, and recomposer to determine if there is any pending work. Unlike `waitForIdle`, calling this method does not advance the clock or drain the main message queue.
 
 This is particularly useful when `autoAdvance` is disabled, allowing you to inspect the state of the UI while an animation or other work is still active. If `autoAdvance` is `true`, the testing framework continuously processes pending work. In that scenario, calling this method acts as a momentary snapshot and will generally return `false`. It may briefly return `true` if work is queued but the framework hasn't auto-advanced yet, making the result fleeting and unreliable for driving test logic.
 
@@ -173,17 +163,19 @@ fun testWithCoroutines() = runComposeUiTest {
 
 ## Visual Checks of Animation Frames
 
+#### `SemanticsNodeInteraction.captureToImage`
+
 Captures the underlying semantics node's surface into an `ImageBitmap`.
 
-- `@RequiresApi(value = 26)`
+| Parameters |
+|---|---|
+| timeoutMillis: Long | The maximum time (in ms) to wait for the drawing to complete. Default is 2000 ms. |
 
-The maximum time (in ms) to wait for the drawing to complete. Default is 2000 ms.
+#### Screenshots on Robolectric
 
-Robolectric can take screenshots natively, but you need a third-party library to perform screenshot testing with it.
+Use Robolectric to take screenshots when the pixel accuracy is not critical. For example, to test how a component reacts to different font sizes or themes.
 
-Use Robolectric to take screenshots when the pixel accuracy is not critical.
-
-For example, to test how a component reacts to different font sizes or themes.
+Note: Robolectric can take screenshots natively, but you need a third-party library to perform screenshot testing with it.
 
 ## Custom semantics properties
 

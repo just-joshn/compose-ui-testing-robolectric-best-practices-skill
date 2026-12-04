@@ -154,10 +154,6 @@ fun testWithCoroutines() = runComposeUiTest {
 
 ### Looper Modes
 
-This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default)
-
-This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default)
-
 #### LooperMode.PAUSED
 
 A mode that more accurately models real Android's Looper behavior.
@@ -172,9 +168,9 @@ Conceptually `LooperMode.PAUSED` is similar to the `LEGACY` `Scheduler.IdleState
 
 However, it has the following improvements:
 
-Robolectric will warn users if a test fails with unexecuted tasks in the main Looper queue
+- Robolectric will warn users if a test fails with unexecuted tasks in the main Looper queue
 
-Robolectric test APIs, like `ActivityController.setup()`, will automatically idle the main Looper
+- Robolectric test APIs, like `ActivityController.setup()`, will automatically idle the main Looper
 
 - Each Looper has its own thread. Tasks posted to background loopers are executed asynchronously in separate threads.
 
@@ -185,6 +181,16 @@ A mode that simulates an android instrumentation test threading model, which has
 #### LooperMode.LEGACY
 
 Deprecated. use `LooperMode.PAUSED`. LEGACY mode is not supported on Android SDKs > Baklava
+
+#### Deprecated scheduler APIs
+
+| Deprecated symbol | Replacement |
+| --- | --- |
+| Robolectric#getBackgroundThreadScheduler() | This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default) |
+| Robolectric#getForegroundThreadScheduler() | This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default) |
+| RuntimeEnvironment#getMasterScheduler() | This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default) |
+| RuntimeEnvironment#setMasterScheduler() | This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default) |
+| ShadowApplication#runBackgroundTasks() | This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default) |
 
 ### Limiting Threads
 

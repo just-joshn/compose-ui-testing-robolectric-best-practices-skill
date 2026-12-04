@@ -9,19 +9,19 @@
       "url": "https://developer.android.com/develop/ui/compose/animation/testing"
     },
     {
-      "text": "`advanceTimeBy` doesn't move the clock exactly by the specified duration. Rather, it rounds it up to the nearest duration that is a multiple of the frame duration.",
+      "text": "One thing to note here is that `advanceTimeBy` doesn't move the clock exactly by the specified duration. Rather, it rounds it up to the nearest duration that is a multiple of the frame duration.",
       "url": "https://developer.android.com/develop/ui/compose/animation/testing"
     },
     {
-      "text": "To disable automatic synchronization, set the `autoAdvance` property in the `mainClock` to `false`:",
+      "text": "When you call an assertion or action through the `ComposeTestRule` such as `assertExists()`, your test is synchronized with the Compose UI. In some cases you might want to stop this synchronization and control the clock yourself. For example, you can control time to take accurate screenshots of an animation at a point where the UI would still be busy. To disable automatic synchronization, set the `autoAdvance` property in the `mainClock` to `false`:",
       "url": "https://developer.android.com/develop/ui/compose/testing/synchronization"
     },
     {
-      "text": "Typically you will then advance the time yourself.",
+      "text": "composeTestRule.mainClock.autoAdvance = false",
       "url": "https://developer.android.com/develop/ui/compose/testing/synchronization"
     },
     {
-      "text": "You can advance exactly one frame with `advanceTimeByFrame()` or by a specific duration with `advanceTimeBy()`:",
+      "text": "Typically you will then advance the time yourself. You can advance exactly one frame with `advanceTimeByFrame()` or by a specific duration with `advanceTimeBy()`:",
       "url": "https://developer.android.com/develop/ui/compose/testing/synchronization"
     },
     {
@@ -33,23 +33,7 @@
       "url": "https://developer.android.com/develop/ui/compose/testing/synchronization"
     },
     {
-      "text": "Advances the clock by the given duration.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/MainTestClock"
-    },
-    {
-      "text": "The duration is rounded up to the nearest multiple of the frame duration by default to always produce the same number of frames regardless of the current time of the clock.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/MainTestClock"
-    },
-    {
-      "text": "The frame duration is platform dependent.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/MainTestClock"
-    },
-    {
-      "text": "For example, on a JVM (Android and Desktop) it is 16ms.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/MainTestClock"
-    },
-    {
-      "text": "Advances the clock by the given duration. The duration is rounded up to the nearest multiple of the frame duration by default",
+      "text": "Advances the clock by the given duration. The duration is rounded up to the nearest multiple of the frame duration by default to always produce the same number of frames regardless of the current time of the clock. Use `ignoreFrameDuration` to disable this behavior. The frame duration is platform dependent. For example, on a JVM (Android and Desktop) it is 16ms.",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/MainTestClock"
     },
     {
@@ -65,23 +49,15 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/MainTestClock"
     },
     {
-      "text": "It is important to realize that if this clock does not tick, recomposition will not happen and animations are frozen.",
+      "text": "The clock that drives frames, recompositions and launched effects in compose tests.",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/MainTestClock"
     },
     {
-      "text": "Measure, layout and draw passes may be driven by this clock, depending on the platform.",
+      "text": "This clock is ultimately responsible for driving all recompositions, all subscribers to `withFrameNanos` (all compose animations) and all coroutines launched with `LaunchedEffect` (for example gesture detection). It is important to realize that if this clock does not tick, recomposition will not happen and animations are frozen.",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/MainTestClock"
     },
     {
-      "text": "On Desktop, these are all driven by this clock, but on Android only measure and layout are performed synchronously.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/MainTestClock"
-    },
-    {
-      "text": "The draw pass on Android is driven by the Choreographer and will not happen as a result of forwarding this clock.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/MainTestClock"
-    },
-    {
-      "text": "That means that measure, layout and draw passes can still occur on Android even if this clock is paused.",
+      "text": "Measure, layout and draw passes may be driven by this clock, depending on the platform. On Desktop, these are all driven by this clock, but on Android only measure and layout are performed synchronously. The draw pass on Android is driven by the Choreographer and will not happen as a result of forwarding this clock. Note that the Choreographer will also perform measure and layout passes, but these are mostly redundant because we will already have done the measure and layout pass as a result of forwarding this clock to recompose. That means that measure, layout and draw passes can still occur on Android even if this clock is paused.",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/MainTestClock"
     },
     {
@@ -125,11 +101,7 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/ComposeUiTest"
     },
     {
-      "text": "This performs a passive check of the `mainClock`, snapshot state, and recomposer to determine if there is any pending work.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/ComposeUiTest"
-    },
-    {
-      "text": "Unlike `waitForIdle`, calling this method does not advance the clock or drain the main message queue.",
+      "text": "This performs a passive check of the `mainClock`, snapshot state, and recomposer to determine if there is any pending work. Unlike `waitForIdle`, calling this method does not advance the clock or drain the main message queue.",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/ComposeUiTest"
     },
     {
@@ -181,23 +153,15 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary"
     },
     {
-      "text": "- `@RequiresApi(value = 26)`",
+      "text": "| Parameters |\n|---|---|\n| timeoutMillis: Long | The maximum time (in ms) to wait for the drawing to complete. Default is 2000 ms. |",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary"
     },
     {
-      "text": "The maximum time (in ms) to wait for the drawing to complete. Default is 2000 ms.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary"
-    },
-    {
-      "text": "Robolectric can take screenshots natively, but you need a third-party library to perform screenshot testing with it.",
+      "text": "Use Robolectric to take screenshots when the pixel accuracy is not critical. For example, to test how a component reacts to different font sizes or themes.",
       "url": "https://developer.android.com/training/testing/local-tests/robolectric"
     },
     {
-      "text": "Use Robolectric to take screenshots when the pixel accuracy is not critical.",
-      "url": "https://developer.android.com/training/testing/local-tests/robolectric"
-    },
-    {
-      "text": "For example, to test how a component reacts to different font sizes or themes.",
+      "text": "Note: Robolectric can take screenshots natively, but you need a third-party library to perform screenshot testing with it.",
       "url": "https://developer.android.com/training/testing/local-tests/robolectric"
     },
     {

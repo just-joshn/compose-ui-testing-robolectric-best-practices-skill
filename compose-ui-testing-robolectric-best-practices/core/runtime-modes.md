@@ -24,9 +24,7 @@ A Configurer annotation for controlling which graphics shadow implementation is 
 
 #### `SQLiteMode`
 
-Deprecated.
-
-This annotation will be deleted in a forthcoming Robolectric release.
+Deprecated. This annotation will be deleted in a forthcoming Robolectric release.
 
 A Configurer annotation for controlling which SQLite shadow implementation is used for the android.database package.
 
@@ -78,11 +76,11 @@ It is recommended to use this mode in tests that mostly use `androidx.test` APIs
 
 ### Using PAUSED
 
-Apply the `LooperMode(PAUSED)` annotation to your test package/class/method (or remove a `LooperMode(LEGACY)` annotation)
+1. Apply the `LooperMode(PAUSED)` annotation to your test package/class/method (or remove a `LooperMode(LEGACY)` annotation)
 
-Convert any background `Scheduler` for controlling Loopers to `shadowOf(looper)`
+2. Convert any background `Scheduler` for controlling Loopers to `shadowOf(looper)`
 
-Convert any `RoboExecutorService` usages to `PausedExecutorService` or `InlineExecutorService`
+3. Convert any `RoboExecutorService` usages to `PausedExecutorService` or `InlineExecutorService`
 
 4. Run your tests. If you see an test failures like 'Main looper has queued unexecuted runnables.', you may need to insert `shadowOf(getMainLooper()).idle()` calls to your test to drain the main Looper.
 
@@ -134,15 +132,23 @@ Use legacy graphics shadows that are no-ops and fakes.
 
 ### Linux arm64 (Robolectric 4.18)
 
-Robolectric's native runtime now includes Linux arm64 (aarch64) native libraries, so tests that use native SQLite (the default) and native graphics (`@GraphicsMode(NATIVE)`) can run on Linux arm64 environments, such as GitHub's ubuntu-24.04-arm runners, AWS Graviton machines, and arm64 Docker containers on Apple silicon. No configuration is needed
+Robolectric's native runtime now includes Linux arm64 (aarch64) native libraries, so tests that use native SQLite (the default) and native graphics (`@GraphicsMode(NATIVE)`) can run on Linux arm64 environments, such as GitHub's ubuntu-24.04-arm runners, AWS Graviton machines, and arm64 Docker containers on Apple silicon. No configuration is needed (#11625, #11633).
 
 ## SQLite Mode
 
 Deprecated. This annotation will be deleted in a forthcoming Robolectric release.
 
-NATIVE is the default mode and does not need to be stated explicitly.
+#### `NATIVE`
 
-This mode is obsolete and will be removed soon.
+Deprecated. NATIVE is the default mode and does not need to be stated explicitly.
+
+Use the new SQLite implementation backed by native Android code from AOSP.
+
+#### `LEGACY`
+
+Deprecated. This mode is obsolete and will be removed soon.
+
+Use the legacy SQLite implementation backed by sqlite4java.
 
 ### Legacy SQLite on Linux arm64 (Robolectric 4.18)
 
@@ -150,9 +156,9 @@ This mode is obsolete and will be removed soon.
 
 ## Other Modes (Robolectric 4.18)
 
-`@TextLayoutMode` has been removed. Realistic text layout, the default since 2019, is now always used
+`@TextLayoutMode` has been removed. Realistic text layout, the default since 2019, is now always used (#11498).
 
-Native resources (`ResourcesMode.NATIVE`) now work on SDK 36 and above, not only SDK 36
+Native resources (`ResourcesMode.NATIVE`) now work on SDK 36 and above, not only SDK 36 (#11578).
 
 ## Accessibility Checks on Robolectric
 
@@ -166,19 +172,30 @@ Requires API 34+ (Android U) and is not supported on Robolectric.
 
 ## Deprecations
 
-The default `UNPAUSED` state will execute tasks posted to a Looper inline synchronously. This differs from real Android behaviour, and can cause issues with code that expects/enforces that posted tasks execute in the correct order, such as RecyclerViews.
+### Deprecated scheduler APIs
 
-This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default)
+| Deprecated symbol | Replacement |
+| --- | --- |
+| Robolectric#getBackgroundThreadScheduler() | This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default) |
+| Robolectric#getForegroundThreadScheduler() | This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default) |
+| RuntimeEnvironment#getMasterScheduler() | This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default) |
+| RuntimeEnvironment#setMasterScheduler() | This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default) |
+| ShadowApplication#runBackgroundTasks() | This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default) |
 
-This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default)
+### Deprecated SQLite mode APIs
 
-This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default)
+| Deprecated symbol | Replacement |
+| --- | --- |
+| SQLiteMode | SQLiteMode.Mode.NATIVE is now the default, and usages of these APIs can be removed- |
+| SQLiteModeConfigurer | SQLiteMode.Mode.NATIVE is now the default, and usages of these APIs can be removed- |
 
-This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default)
+### Problems with `LEGACY` looper mode
 
-This is only needed in the LEGACY looper mode. We strongly encourage you to use the PAUSED looper mode (which is the default)
+Robolectric's default threading model prior to 4.4.
 
-`SQLiteMode.Mode.NATIVE` is now the default, and usages of these APIs can be removed
+There are multiple problems with this mode. Some of the major ones are:
+
+- The default UNPAUSED state will execute tasks posted to a Looper inline synchronously. This differs from real Android behaviour, and can cause issues with code that expects/enforces that posted tasks execute in the correct order, such as RecyclerViews.
 
 ## Related References
 

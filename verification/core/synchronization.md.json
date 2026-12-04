@@ -9,10 +9,6 @@
       "url": "https://developer.android.com/develop/ui/compose/testing/synchronization"
     },
     {
-      "text": "By default, all interactions from the test with the compose tree (finding nodes, performing gestures, making assertions) will be synchronized with pending work in Compose's internals (such as applying state changes, recomposing, measuring, etc).",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/IdlingResource"
-    },
-    {
       "text": "However, if you don't use the methods that synchronize your tests, no recomposition will occur and the UI will appear to be paused.",
       "url": "https://developer.android.com/develop/ui/compose/testing/synchronization"
     },
@@ -49,7 +45,7 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/IdlingResource"
     },
     {
-      "text": "However, any asynchronous work that is not done through one of Compose's mechanisms won't be included in the default synchronization. For such work, test authors can create an `IdlingResource` and register it into the test with `androidx.compose.ui.test.junit4.ComposeTestRule` `.registerIdlingResource`, and the interaction will wait for that resource to become idle prior to performing it.",
+      "text": "By default, all interactions from the test with the compose tree (finding nodes, performing gestures, making assertions) will be synchronized with pending work in Compose's internals (such as applying state changes, recomposing, measuring, etc). This ensures that the UI is in a stable state when the interactions are performed, so that e.g. no pending recompositions are still scheduled that could potentially change the UI. However, any asynchronous work that is not done through one of Compose's mechanisms won't be included in the default synchronization. For such work, test authors can create an `IdlingResource` and register it into the test with `androidx.compose.ui.test.junit4.ComposeTestRule` `.registerIdlingResource`, and the interaction will wait for that resource to become idle prior to performing it.",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/IdlingResource"
     },
     {
@@ -69,16 +65,20 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/IdlingResource"
     },
     {
-      "text": "Returns diagnostics that explain why the idling resource is busy, or `null` if the resource is not busy. Default implementation returns `null`.",
+      "text": "If one idling resource returns `false`, the synchronization system will keep polling all idling resources until they are all idle.",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/IdlingResource"
     },
     {
-      "text": "If one idling resource returns `false`, the synchronization system will keep polling all idling resources until they are all idle.",
+      "text": "Returns diagnostics that explain why the idling resource is busy, or `null` if the resource is not busy. Default implementation returns `null`.",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/IdlingResource"
     },
     {
       "text": "In certain cases, you have to synchronize the Compose UI with other parts of your test or the app you're testing.",
       "url": "https://developer.android.com/develop/ui/compose/testing/synchronization"
+    },
+    {
+      "text": "Waits for the UI to become idle. Quiescence is reached when there are no more pending changes (e.g. pending recompositions or a pending draw call) and all `IdlingResource`s are idle.",
+      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
     {
       "text": "The `waitForIdle()` function waits for Compose to be idle, but the function depends on the `autoAdvance` property:",
@@ -93,14 +93,6 @@
       "url": "https://developer.android.com/develop/ui/compose/testing/synchronization"
     },
     {
-      "text": "Waits for the UI to become idle. Quiescence is reached when there are no more pending changes (e.g. pending recompositions or a pending draw call) and all `IdlingResource`s are idle.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
-    },
-    {
-      "text": "Executes the given action in the same way as `runOnUiThread` but waits until the app is idle before executing the action. This is the recommended way of doing your assertions on shared variables.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
-    },
-    {
       "text": "Also, you can advance the clock until a certain condition is met with `advanceTimeUntil()`.",
       "url": "https://developer.android.com/develop/ui/compose/testing/synchronization"
     },
@@ -111,6 +103,10 @@
     {
       "text": "Note that the given condition should be checking the state that can be affected by this clock (it only works with Compose state).",
       "url": "https://developer.android.com/develop/ui/compose/testing/synchronization"
+    },
+    {
+      "text": "Executes the given action in the same way as `runOnUiThread` but waits until the app is idle before executing the action. This is the recommended way of doing your assertions on shared variables.",
+      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
     {
       "text": "Waits for the UI to become idle.",
@@ -145,15 +141,7 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
     {
-      "text": "If auto advancement is enabled on the `mainClock`, this method will actively advance the clock to process any pending composition, invalidation and animation.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
-    },
-    {
-      "text": "If auto advancement is not enabled, the clock will not be advanced actively which means that the Compose UI appears to be frozen.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
-    },
-    {
-      "text": "It is still valid to use this method in this way, if the condition will be satisfied by something not driven by our clock.",
+      "text": "If auto advancement is enabled on the `mainClock`, this method will actively advance the clock to process any pending composition, invalidation and animation. If auto advancement is not enabled, the clock will not be advanced actively which means that the Compose UI appears to be frozen. It is still valid to use this method in this way, if the condition will be satisfied by something not driven by our clock.",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
     {
@@ -161,23 +149,11 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
     {
-      "text": "An optional human-readable description of condition that will be included in the timeout exception if thrown.",
+      "text": "| Parameters |\n|---|---|\n| timeoutMillis: Long | The time after which this method throws an exception if the given condition is not satisfied. This observes wall clock time, not test clock time. |\n| condition: () -> Boolean | Condition that must be satisfied in order for this method to successfully finish. |",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
     {
-      "text": "- `MainTestClock.advanceTimeUntil`",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
-    },
-    {
-      "text": "This is test clock time, not the wall clock or cpu time.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/MainTestClock"
-    },
-    {
-      "text": "- `ComposeTestRule.waitUntil`",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/MainTestClock"
-    },
-    {
-      "text": "This observes wall clock time, not test clock time.",
+      "text": "| Parameters |\n|---|---|\n| conditionDescription: String | An optional human-readable description of condition that will be included in the timeout exception if thrown. |",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
     {
@@ -197,7 +173,15 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
     {
+      "text": "| Parameters |\n|---|---|\n| matcher: SemanticsMatcher | The matcher that will be used to filter nodes. |\n| timeoutMillis: Long | The time after which this method throws an exception if no nodes match the given matcher. This observes wall clock time, not frame time. |\n| useUnmergedTree: Boolean = false | If true, searches the unmerged semantics tree instead of the merged semantics tree. |",
+      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
+    },
+    {
       "text": "Blocks until no nodes match the given matcher.",
+      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
+    },
+    {
+      "text": "| Parameters |\n|---|---|\n| matcher: SemanticsMatcher | The matcher that will be used to filter nodes. |\n| timeoutMillis: Long | The time after which this method throws an exception if any nodes match the given matcher. This observes wall clock time, not frame time. |\n| useUnmergedTree: Boolean = false | If true, searches the unmerged semantics tree instead of the merged semantics tree. |",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
     {
@@ -205,15 +189,15 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
     {
+      "text": "| Parameters |\n|---|---|\n| matcher: SemanticsMatcher | The matcher that will be used to filter nodes. |\n| timeoutMillis: Long | The time after which this method throws an exception if exactly one node does not match the given matcher. This observes wall clock time, not frame time. |\n| useUnmergedTree: Boolean = false | If true, searches the unmerged semantics tree instead of the merged semantics tree. |",
+      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
+    },
+    {
       "text": "Blocks until the number of nodes matching the given matcher is equal to the given count.",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
     {
-      "text": "If true, searches the unmerged semantics tree instead of the merged semantics tree.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
-    },
-    {
-      "text": "This observes wall clock time, not frame time.",
+      "text": "| Parameters |\n|---|---|\n| matcher: SemanticsMatcher | The matcher that will be used to filter nodes. |\n| count: Int | The number of nodes that are expected to be matched. |\n| timeoutMillis: Long | The time after which this method throws an exception if the number of nodes that match the matcher is not count. This observes wall clock time, not frame time. |\n| useUnmergedTree: Boolean = false | If true, searches the unmerged semantics tree instead of the merged semantics tree. |",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule"
     },
     {
@@ -246,6 +230,14 @@
     },
     {
       "text": "Note: For standard, Compose-only tests, you don't need to change your existing test code. The default background-thread execution remains fully supported and performant.",
+      "url": "https://developer.android.com/develop/ui/compose/testing/synchronization"
+    },
+    {
+      "text": "Historically, because synchronization was strictly prohibited on the main thread, developers had to bounce back-and-forth between the background test runner thread and the UI thread, leading to disjointed tests:",
+      "url": "https://developer.android.com/develop/ui/compose/testing/synchronization"
+    },
+    {
+      "text": "@Test\nfun testBidirectionalInteropUIUpdates_old() {\n    val scenario = launchFragmentInContainer<InteropFragment>()\n    composeTestRule.waitForIdle()\n    scenario.onFragment { fragment ->\n        fragment.legacyButton.performClick()\n    }\n    // Jump to Test Thread to verify state settles inside compose\n    composeTestRule.waitForIdle()\n    composeTestRule.onNodeWithText(\"Legacy Clicks: 1\").assertIsDisplayed()\n    composeTestRule.onNodeWithText(\"Increment Legacy TextView\").performClick()\n    composeTestRule.waitForIdle()\n    // Jump back to Main Thread to verify target view state settles\n    scenario.onFragment { fragment ->\n        assert(fragment.legacyTextView.text.toString() == \"Compose Clicks: 1\")\n    }\n}",
       "url": "https://developer.android.com/develop/ui/compose/testing/synchronization"
     },
     {

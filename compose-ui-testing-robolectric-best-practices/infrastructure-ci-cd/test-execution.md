@@ -54,7 +54,7 @@ When you use `--tests`, be aware that the inclusions declared in the build scrip
 
 JUnit 4.8 introduced the concept of categories for grouping JUnit 4 tests classes and methods.
 
-This Kotlin Gradle example applies Gradle's JUnit category filter to every Android local test task through `unitTests.all`.
+**Adapted example.** This Kotlin Gradle example applies Gradle's JUnit category filter to every Android local test task through `unitTests.all`.
 
 ```kotlin
 android {
@@ -77,7 +77,7 @@ Methods annotated with `Test` that are also annotated with `@Ignore` will not be
 
 You can always use the `--rerun` built-in task option to force a task to rerun.
 
-This example adds Gradle's `--rerun` option to the Android local test task for one build variant.
+**Adapted example.** This command adds Gradle's `--rerun` option to the Android local test task for one build variant.
 
 ```bash
 ./gradlew testVariantNameUnitTest --rerun

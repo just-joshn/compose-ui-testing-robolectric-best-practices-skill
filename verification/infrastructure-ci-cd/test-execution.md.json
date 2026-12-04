@@ -109,7 +109,7 @@
       ]
     },
     {
-      "text": "This Kotlin Gradle example applies Gradle's JUnit category filter to every Android local test task through `unitTests.all`.",
+      "text": "**Adapted example.** This Kotlin Gradle example applies Gradle's JUnit category filter to every Android local test task through `unitTests.all`.",
       "adapted": true,
       "quotes": [
         {
@@ -172,7 +172,7 @@
       ]
     },
     {
-      "text": "This example adds Gradle's `--rerun` option to the Android local test task for one build variant.",
+      "text": "**Adapted example.** This command adds Gradle's `--rerun` option to the Android local test task for one build variant.",
       "adapted": true,
       "quotes": [
         {

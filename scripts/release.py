@@ -28,7 +28,8 @@ TRANSIENT = re.compile(
 )
 BRANCH = "main"
 ATTEMPTS = 4
-POLLS = 12
+POLL_SECONDS = 5
+POLLS = 60
 
 
 class ReleaseError(Exception):
@@ -139,51 +140,71 @@ def check_archive(tarball, entry, name, version):
 
 @dataclass(frozen=True)
 class Registry:
+    """What npm says about one candidate: its version's integrity (None when unlisted) and the latest dist-tag."""
+    integrity: str | None
     latest: str | None
-    integrity_by_version: dict
 
 
-def read_registry(base, name):
-    url = f"{base.rstrip('/')}/{name.replace('/', '%2f')}"
-    request = urllib.request.Request(url, headers={
-        "Accept": "application/vnd.npm.install-v1+json",
-        "Cache-Control": "no-cache",
-    })
+def get_json(url):
+    """Read a registry document. None means the registry answered 404."""
+    request = urllib.request.Request(url, headers={"Cache-Control": "no-cache"})
 
     def attempt():
         try:
             with urllib.request.urlopen(request, timeout=30) as response:
-                document = json.load(response)
+                return json.load(response)
         except urllib.error.HTTPError as error:
             if error.code == 404:
-                return Registry(None, {})
+                return None
             if error.code >= 500 or error.code == 429:
                 raise TransientError(f"registry HTTP {error.code}") from error
             raise ReleaseError(f"registry answered HTTP {error.code} for {url}") from error
         except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
             raise TransientError(f"registry unreachable: {error}") from error
-        versions = {v: meta["dist"]["integrity"] for v, meta in document.get("versions", {}).items()}
-        return Registry(document.get("dist-tags", {}).get("latest"), versions)
 
     return retrying(attempt)
 
 
+def read_version(base, name, version):
+    return get_json(f"{base.rstrip('/')}/{name.replace('/', '%2f')}/{version}")
+
+
+def read_integrity(base, candidate):
+    document = read_version(base, candidate.name, candidate.version)
+    if document is None:
+        return None
+    try:
+        return document["dist"]["integrity"]
+    except (KeyError, TypeError) as error:
+        raise ReleaseError(f"npm lists {candidate.version} without an integrity") from error
+
+
+def read_latest(base, name):
+    document = read_version(base, name, "latest")
+    return document["version"] if document else None
+
+
+def read_registry(base, candidate):
+    integrity = read_integrity(base, candidate)
+    return Registry(integrity, read_latest(base, candidate.name))
+
+
 def wait_for_registry(base, candidate):
     for poll in range(1, POLLS + 1):
-        registry = read_registry(base, candidate.name)
-        seen = registry.integrity_by_version.get(candidate.version)
+        seen = read_integrity(base, candidate)
         if seen == candidate.integrity:
-            return registry
+            return Registry(seen, read_latest(base, candidate.name))
         if seen:
             raise ReleaseError(f"npm holds {candidate.version} with integrity {seen}, expected {candidate.integrity}")
         print(f"waiting for npm to list {candidate.version} ({poll}/{POLLS})", flush=True)
-        delay(5)
+        if poll < POLLS:
+            delay(POLL_SECONDS)
     raise ReleaseError(f"npm does not list {candidate.name}@{candidate.version} yet; re-run the job to finish")
 
 
 def decide(candidate, registry):
     """publish, already-published, or superseded. A conflicting publication raises."""
-    seen = registry.integrity_by_version.get(candidate.version)
+    seen = registry.integrity
     if seen == candidate.integrity:
         return "already-published"
     if seen:
@@ -213,7 +234,7 @@ def publish(base, candidate):
         if not done.returncode:
             return
         sys.stderr.write(done.stderr)
-        if decide(candidate, read_registry(base, candidate.name)) == "already-published":
+        if decide(candidate, read_registry(base, candidate)) == "already-published":
             return
         if attempt == ATTEMPTS or not TRANSIENT.search(done.stderr):
             raise ReleaseError("npm publish failed and the registry does not list the version")
@@ -292,7 +313,7 @@ def release(project, base, repo, dry_run):
         candidate = pack(project, Path(out))
         print("candidate", json.dumps(candidate.summary()), flush=True)
         github = GitHub(repo)
-        registry = read_registry(base, candidate.name)
+        registry = read_registry(base, candidate)
         decision = decide(candidate, registry)
         report = {"decision": decision, "candidate": candidate.summary(), "dry_run": dry_run, "actions": []}
         if decision == "superseded":

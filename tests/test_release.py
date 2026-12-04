@@ -50,22 +50,19 @@ class Registry(http.server.BaseHTTPRequestHandler):
             status = 404
         escaped = NAME.replace("/", "%2f")
         if self.path == f"/{escaped}":
-            snapshot = registry.get("packument")
-            hidden = {v for v, polls in registry["hidden"].items() if polls > 0}
-            versions = snapshot["versions"] if snapshot else {v: i for v, i in registry["versions"].items() if v not in hidden}
-            for version in hidden:
-                registry["hidden"][version] -= 1
-            latest = snapshot["latest"] if snapshot else (
-                registry["previous_latest"] if registry["latest"] in hidden else registry["latest"])
-            body = {"dist-tags": {"latest": latest} if latest else {},
-                    "versions": {v: {"dist": {"integrity": i}} for v, i in versions.items()}}
-        elif self.path == f"/-/package/{escaped}/dist-tags":
-            body = {"latest": registry["latest"]} if registry["latest"] else {}
+            snapshot = registry["packument"]
+            body = {"dist-tags": {"latest": snapshot["latest"]},
+                    "versions": {v: {"dist": {"integrity": i}} for v, i in snapshot["versions"].items()}}
         else:
             version = self.path.removeprefix(f"/{escaped}/")
             assert self.path == f"/{escaped}/{version}", self.path
+            if version == "latest":
+                version = registry["latest"]
             integrity = registry["versions"].get(version)
-            status = 404 if integrity is None else status
+            if registry["hidden"].get(version, 0) > 0:
+                registry["hidden"][version] -= 1
+                integrity = None
+            status = 404 if integrity is None and status == 200 else status
             body = {"name": NAME, "version": version, "dist": {"integrity": integrity}}
         self.state_file.write_text(json.dumps(state))
         self.send_response(status)
@@ -97,7 +94,8 @@ class ReleaseTests(unittest.TestCase):
             "calls": [], "npm_version": "11.6.0", "publish_mode": "ok", "hidden_polls": 0,
             "published_files": [], "gh_api_failures": [], "create_failures": [],
             "registry": {"exists": True, "versions": {"1.0.1": OLD_INTEGRITY}, "latest": "1.0.1",
-                         "previous_latest": None, "hidden": {}, "statuses": []},
+                         "previous_latest": None, "hidden": {}, "statuses": [],
+                         "packument": {"latest": "1.0.1", "versions": {"1.0.1": OLD_INTEGRITY}}},
             "github": {"tags": {}, "tag_objects": {}, "releases": {}, "pulls": {}},
         }))
         bin_dir = directory / "bin"
@@ -251,10 +249,22 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(self.state()["github"]["tags"], {})
 
     def test_publication_is_confirmed_while_the_full_package_metadata_is_stale(self):
-        self.edit(lambda s: s["registry"].update(packument={"latest": "1.0.1", "versions": {"1.0.1": OLD_INTEGRITY}}))
         self.succeeds()
         self.assertIn("v2.0.0", self.state()["github"]["releases"])
         self.assertEqual(len(self.publishes()), 1)
+
+    def test_version_listing_lag_beyond_a_minute_of_polls_is_waited_out(self):
+        self.edit(lambda s: s.update(hidden_polls=30))
+        self.succeeds()
+        self.assertIn("v2.0.0", self.state()["github"]["releases"])
+        self.assertEqual(len(self.publishes()), 1)
+
+    def test_confirmation_gives_up_after_its_budget_without_sleeping_after_the_last_poll(self):
+        self.edit(lambda s: s.update(hidden_polls=1000))
+        self.fails("(60/60)")
+        self.assertNotIn("(61/60)", self.last.stdout)
+        self.assertEqual(self.state()["registry"]["hidden"]["2.0.0"], 1000 - 60)
+        self.assertEqual(self.state()["github"]["releases"], {})
 
     def test_transient_registry_and_github_errors_are_retried(self):
         self.edit(lambda s: (s["registry"].update(statuses=[503, 503]),

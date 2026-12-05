@@ -16,18 +16,12 @@ JUnit 4 categories are classes or interfaces, not Compose `Modifier.testTag` sem
 
 ```kotlin
 package example
-import org.junit.Test
-import org.junit.experimental.categories.Category
 
 interface Smoke
 interface Slow
-
-@Category(Smoke::class)
-class LoginTest {
-    @Test fun login() { /* app-specific assertion */ }
-    @Test @Category(Slow::class) fun fullJourney() { /* app-specific assertion */ }
-}
 ```
+
+Import `org.junit.experimental.categories.Category` in the tests. Add `@Category(Smoke::class)` to `LoginTest`, then `@Category(Slow::class)` to its full-journey method to exclude that method from the fast run.
 
 ## Selection in Gradle
 

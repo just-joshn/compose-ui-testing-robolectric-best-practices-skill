@@ -13,7 +13,7 @@ Write, debug, review, and maintain Jetpack Compose UI tests with Robolectric. Us
 
 ## Activity-Based Reference Guide
 
-Identify the activity and use the matching row. Load only its linked references. If more than one row applies, start with the most specific and open the others only when they answer a remaining question. The decision tree is a shortcut to the same references.
+Start with the most specific activity. Read its linked references and open other references only for questions that remain.
 
 ### Writing New Tests
 
@@ -162,7 +162,7 @@ Identify the activity and use the matching row. Load only its linked references.
 | **Controlling frame time, wall time, or coroutine scheduling** | [Clock control](advanced/clock-control.md), [coroutines](testing-patterns/coroutines.md) |
 | **Waiting for external work or registering idling resources** | [Synchronization](core/synchronization.md) |
 | **Configuring looper, graphics, SQLite, or shadows** | [Runtime modes](core/runtime-modes.md), [test doubles](architecture/test-doubles.md#custom-shadows) |
-| **Testing app startup, frame timing, or performance budgets previously expressed as Web Vitals** | [App performance testing](testing-patterns/performance-testing.md) |
+| **Testing startup, frame timing, or Web Vitals for embedded content** | [App performance testing](testing-patterns/performance-testing.md) |
 | **Using official snapshot tools** | [Compose Preview Screenshot Testing](testing-patterns/visual-regression.md#compose-preview-screenshot-testing) |
 | **Recording steps, skipping, or adding categories** | [Annotations](core/annotations.md), [test tags](core/test-tags.md) |
 
@@ -239,7 +239,7 @@ What are you doing?
 
 ## Official Documentation
 
-Check each selected reference against the project's dependency versions. Use its official citations for version limits and supported test environments. If the reference does not cover the task, consult the official API, guide, or release notes before choosing an approach.
+Use the cited docs to check API versions and runner support. For topics beyond the references, consult the official guides, API docs, or release notes.
 
 - [Compose testing guide](https://developer.android.com/develop/ui/compose/testing) and [testing cheatsheet](https://developer.android.com/develop/ui/compose/testing/testing-cheatsheet)
 - [Compose UI test APIs](https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary), [v2 test functions](https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary), and [v2 JUnit rules](https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/v2/package-summary)
@@ -253,5 +253,5 @@ After writing or modifying tests:
 
 1. **Run the tests.** Select the real module and variant. For a local Android app module named `app` with a `debug` variant, start with `./gradlew :app:testDebugUnitTest`. Use the [project's test task and filters](infrastructure-ci-cd/test-execution.md#run-local-tests), including a device task when the behavior requires one.
 2. **If tests fail, diagnose, fix, and rerun.** Read the [test report](infrastructure-ci-cd/test-execution.md#test-reports) and inspect the relevant [semantics, clocks, logs, or artifacts](debugging/debugging.md). Fix the cause in the test, app, or build. Run the affected test first, then the relevant suite.
-3. **Only proceed on green.** Confirm the intended tests executed. A skipped, unmatched, or blocked run is unverified. Report the blocker and any tests you could run.
+3. **Confirm the intended tests ran and passed.** Report skipped, unmatched, or blocked tests as unverified.
 4. **Repeat critical tests five times.** On Gradle 7.6 or newer, pass [`--rerun` to the selected test task](infrastructure-ci-cd/test-execution.md#force-tests-to-run) each time. On older releases, use the Gradle-wide `--rerun-tasks` option. Compare the results and investigate any intermittent failure.

@@ -72,7 +72,8 @@ def section_errors(md, text):
 
 def main():
     errors = []
-    if not (SKILL / "LICENSE").is_file() or (SKILL / "LICENSE").read_bytes() != (ROOT / "LICENSE").read_bytes():
+    license_file = SKILL / "LICENSE"
+    if not license_file.is_file() or license_file.read_bytes() != (ROOT / "LICENSE").read_bytes():
         errors.append("The installed skill must contain the repository's MIT license")
     skill_md = SKILL / "SKILL.md"
     skill_text = skill_md.read_text()
@@ -108,8 +109,8 @@ def main():
     for row in activity_guide.splitlines():
         if not row.startswith("| **"):
             continue
-        targets = [target.partition("#")[0] for _, target in LINK.findall(row)]
-        if not targets or any(target not in reference_paths for target in targets):
+        targets = {target.partition("#")[0] for _, target in LINK.findall(row)}
+        if not targets or targets - reference_paths:
             errors.append(f"SKILL.md: activity must link to local references: {row.split('|')[1].strip()}")
     expected_ledgers = {
         LEDGER / (md.relative_to(SKILL).as_posix() + ".json")

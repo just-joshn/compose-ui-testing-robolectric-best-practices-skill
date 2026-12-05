@@ -225,8 +225,6 @@ class CardCaptureTest {
 }
 ```
 
-Pin renderer, density, fonts, locale and configuration for both baseline and CI. Replace volatile content with injected fixed values rather than masking the whole area. Keep baselines distinct for component state, size and locale; inspect expected, actual and diff before accepting updates. A high tolerance can hide missing text, and a component capture cannot catch a neighboring layout shift.
-
 ## Related References
 
 - [Testing Animations](animations.md)

@@ -30,7 +30,7 @@ Measure memory and execution time before increasing this limit. To split two kno
 ./gradlew :app:testDebugUnitTest --tests 'com.example.LoginTest'
 ```
 
-These selections run *only* the named classes; this is complete only if they are the whole intended suite. For larger suites maintain or generate a deterministic class manifest, partition it exactly once per class, and compare the union against discovery on every change. Balance by historical durations rather than just counts. Avoid empty partitions; distinguish no matching tests from a successful test run. A CI matrix or `parallel` declaration does not automatically split Gradle tests.
+These jobs cover only the named classes. For a larger suite, assign each class to one job and compare the combined list with Gradle's discovered tests. Balance by historical duration. Treat an empty partition as unverified and investigate no-match results.
 
 ## Isolation and diagnosis
 

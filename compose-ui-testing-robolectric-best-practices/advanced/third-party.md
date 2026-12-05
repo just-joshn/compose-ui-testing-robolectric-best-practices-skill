@@ -56,7 +56,7 @@ With the JUnit 4 Robolectric Compose rule and imports in [Authentication Testing
 }
 ```
 
-Run a separate consent-disabled case asserting no event. Test cancelled and pending payment states without showing an order as confirmed. This fake neither charges nor verifies capture, consent enforcement by an SDK, or analytics ingestion.
+Test consent disabled and assert no event. In cancelled and pending payment states, assert that the app does not confirm the order. Check SDK consent enforcement separately.
 
 ## Related References
 

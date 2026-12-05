@@ -10,7 +10,7 @@ npx skills add https://github.com/just-joshn/compose-ui-testing-robolectric-best
 
 The skill is activity-based. The AI opens the references for your task instead of loading the whole reference library.
 
-To install from a local checkout, pass the repository path to `npx skills add`. Use `--skill compose-ui-testing-robolectric-best-practices` to select the skill, or `-a opencode` or `-a claude-code` to select a client. See the [installer's client and path reference](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
+To install from a checkout, run `npx skills add /path/to/checkout`. Select a client with `-a opencode` or `-a claude-code`. See the [supported clients and install paths](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
 
 ## When the Skill Is Used
 
@@ -45,11 +45,11 @@ You don't have to mention the skill. Describe the task, for example, "This Compo
 | [Frameworks](compose-ui-testing-robolectric-best-practices/frameworks) | Compose integrations such as Navigation, Hilt, Glance, and A2UI |
 | [Infrastructure and CI](compose-ui-testing-robolectric-best-practices/infrastructure-ci-cd) | Gradle execution, CI providers and containers, parallel runs, performance, reports, and coverage |
 
-See the [upstream parity audit](PARITY.md) for the mapping from original files and workflows, and for supported test-layer differences.
+The [parity audit](PARITY.md) maps upstream files and workflows to their Android equivalents and records deviations.
 
 ## Official Sources
 
-Each reference lists its official sources. Adapted examples and guidance start with a `Sources:` line for their section. Quoted excerpts have an exact source entry in `verification/`. The [`sources.txt`](https://github.com/just-joshn/compose-ui-testing-robolectric-best-practices-skill/blob/main/sources.txt) allowlist identifies the maintainers' documentation.
+Adapted sections cite official documentation on a `Sources:` line. The ledgers in [`verification/`](verification/) record the original source of each quotation. [`sources.txt`](sources.txt) lists the allowed sources.
 
 Check the documentation and release notes against your project's versions, especially when using v2 APIs or migrating from instrumented tests. Use the official documentation links in `SKILL.md` for APIs outside the bundled excerpts.
 
@@ -62,7 +62,7 @@ python3 scripts/fetch_sources.py
 python3 scripts/verify_claims.py
 ```
 
-These commands validate the skill's structure, activity routes, and links, test the validators, and check excerpts and section citations against current official sources. Citation checks verify that adapted sections cite official, reachable pages. They do not prove that an adapted claim follows from a page or that a code example runs. GitHub Actions runs these checks and Agnix.
+GitHub Actions runs these checks and Agnix. The source check matches quotations to official pages and checks that citations for adapted guidance resolve. The Gradle smoke test below checks that selected examples run.
 
 GitHub Actions also runs `python3 tests/gradle_doc_smoke.py` with Java 21, Gradle 9.8.0, and Android SDK 37.2. The smoke test extracts Kotlin examples, a Gradle configuration block, and test commands from the references and runs them in a sample Android project.
 

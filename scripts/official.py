@@ -49,9 +49,7 @@ def guidance_sections(text):
         end = next_heading.start() if next_heading else len(text)
         first_line = text[heading.end():end].lstrip("\n").split("\n", 1)[0]
         if first_line.startswith("Sources:"):
-            title = heading[1].strip()
-            citations = first_line.removeprefix("Sources:").strip()
-            yield title, citations, heading.start(), end
+            yield heading[1].strip(), first_line.removeprefix("Sources:").strip(), heading.start(), end
 
 
 def prose(text):

@@ -14,7 +14,7 @@
 
 Sources: [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles), [Robolectric guidance](https://developer.android.com/training/testing/local-tests/robolectric)
 
-For screens that merely require a signed-in user, inject a fresh in-memory session repository with a known user before constructing the ViewModel or setting content. This avoids repeating login without serializing real credentials. Unlike browser storage state, this is an app-specific dependency, not a portable session snapshot. Exercise login, signup, public screens and protected navigation separately with an initially anonymous repository. Assert the resulting destination or visible error, not just a call count.
+For a screen that requires a signed-in user, inject a fresh in-memory session before creating its ViewModel or composing the screen. This avoids repeating login or saving real credentials. Start with an anonymous session to test login, signup, public screens, and protected navigation. Assert the destination or visible error.
 
 For a small integration suite, use a dedicated test environment and test accounts; authenticate through the supported API when UI login is not under test. Avoid assuming that a session created by one client automatically populates another client's credential store. Keep credentials and session artifacts out of source control and logs; expire and clean them up.
 
@@ -47,7 +47,9 @@ Sources: [Compose synchronization](https://developer.android.com/develop/ui/comp
 
 Sources: [Compose testing APIs](https://developer.android.com/develop/ui/compose/testing/apis), [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles)
 
-A JUnit 4 Robolectric test using the project's compatible Compose UI test dependencies can use the following **app-owned fixture contract**: `SessionStore` takes a nullable `Role`; `UsersRoute(store)` renders the management screen for `ADMIN`, “Access denied” for `GUEST`, and “Sign in” for null. This uses the original (v1) `createComposeRule` API; see [Configuration](../core/configuration.md) for dependencies and version setup. Replace these names and labels with the app's actual types. Each test has its own store; `setContent` is called once per test. Imports: `androidx.compose.ui.test.*`, `androidx.compose.ui.test.junit4.createComposeRule`, `org.junit.Rule`, `org.junit.Test`, and `org.junit.runner.RunWith`; run with `@RunWith(RobolectricTestRunner::class)` and import `org.robolectric.RobolectricTestRunner`.
+Supply the app's `SessionStore`, which takes a nullable `Role`, and `UsersRoute`, which renders the management screen, denial, or sign-in. Use a fresh store per test. This example uses the v1 rule. See [Configuration](../core/configuration.md) for dependency versions.
+
+In the test class, import `androidx.compose.ui.test.*`, `androidx.compose.ui.test.junit4.createComposeRule`, `org.junit.Rule`, `org.junit.Test`, `org.junit.runner.RunWith`, and `org.robolectric.RobolectricTestRunner`. Annotate the class with `@RunWith(RobolectricTestRunner::class)`.
 
 ```kotlin
 @get:Rule val compose = createComposeRule()
@@ -72,7 +74,7 @@ A JUnit 4 Robolectric test using the project's compatible Compose UI test depend
 }
 ```
 
-Add a member case matching the app's actual permission contract. These tests check presentation only; send denied requests to the real test backend separately.
+Add a member case using the app's permission rules. Verify denial against the test backend separately.
 
 ## Related References
 

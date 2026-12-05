@@ -168,7 +168,7 @@ Sources: [Compose testing APIs](https://developer.android.com/develop/ui/compose
 
 Mount the smallest useful composable with `setContent`, supplying its real theme and required composition locals. Exercise parameter variants, disabled and loading states, and changes to observable state after the first composition. For state-hoisted fields, host the value and update callback in a test wrapper so input causes recomposition; also capture callback payloads. For internally owned state, assert user-visible semantics before and after interaction rather than inspecting implementation fields.
 
-Supply representative content to composable slots (for example title, body and footer) and verify each appears and its actions work. Capture navigation, selection and submission callbacks; exercise keyboard as well as touch where supported. Provide a controlled fake repository, feature flag or authentication state at an explicit boundary before composition and test loading, success, empty and error states. That does not validate a real API or identity provider. Use a larger integration test for wiring. Avoid browser framework mount hooks, DOM refs and broad Android framework mocks; they are not Compose test mechanisms.
+Supply representative title, body, and footer slots. Check that each appears and its actions work. Capture navigation, selection, and submission callbacks. Exercise keyboard and touch where supported. Before composition, inject a fake repository, feature flag, or session to test loading, success, empty, and error states. Use an integration test to verify API or identity-provider wiring.
 
 ## Controlled component and slot fixture
 
@@ -223,8 +223,6 @@ class EditorTest {
     }
 }
 ```
-
-For a dependency fake, inject an interface into the screen and drive its loading, success and error states explicitly; this tests rendering and callback wiring, not real network behavior. Avoid reading a `remember` implementation variable in place of asserting the rendered result.
 
 ## Related References
 

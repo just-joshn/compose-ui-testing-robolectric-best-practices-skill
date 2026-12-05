@@ -72,8 +72,6 @@ class UploadTest {
 }
 ```
 
-In sibling tests select two files and remove one, clear and replace a selection, and deliver cancellation without starting a transfer. Drive observable progress and cancellation in the same way; verify real transfer cancellation separately. This fake does not open the Android picker or upload bytes.
-
 ## Related References
 
 - [File Operations Testing](file-operations.md)

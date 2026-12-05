@@ -11,9 +11,9 @@
 
 Sources: [Android data layer](https://developer.android.com/topic/architecture/data-layer), [Compose state](https://developer.android.com/develop/ui/compose/state), [Testing Kotlin flows](https://developer.android.com/kotlin/flow/test)
 
-Replace an app-owned repository or transport with a per-test fake stream before mounting the screen. Start collection before emitting events; use a replaying state holder for current connection state and a deliberate event mechanism for individual messages. Assert both rendered updates and outbound commands: a chat message from Alice appears, sending a reply captures its payload, a live price changes from its previous value, and a collaborator's cursor/name is displayed. For event streams such as SSE, deliver multiple ordered updates and verify the final value as well as behavior where intermediate events matter.
+Inject a fresh stream fake before composing the screen. Use replaying state for the current connection status and start collecting one-off events before emitting them. Assert what changes: an incoming message appears, a reply has the expected payload, a price updates, or a collaborator's cursor appears. For SSE, emit ordered updates and check intermediate states when they matter.
 
-Fake notification events and server messages test client handling only. They do not demonstrate a WebSocket handshake, frame protocol, subscription, SSE streaming, ordering over a real network, or backend delivery. Exercise the real client against a controlled test server for serialization, authentication, connection lifecycle, and error handling; use a device/network integration test where platform behavior matters. Clean up collectors and connections at teardown.
+Use the real client and a controlled server to test handshakes, frame encoding, subscriptions, SSE delivery, ordering, authentication, and connection errors. Test platform networking on a device when it affects behavior. Close collectors and connections in teardown.
 
 This host test uses the [v2 Compose JUnit rule](../core/test-suite-structure.md#v2-apis). `ChatScreen` is an app-defined composable taking the latest message and an `onSend: (String) -> Unit` callback.
 
@@ -42,7 +42,7 @@ class ChatScreenTest {
 }
 ```
 
-This deliberately tests only rendering; use a separate test to enter a reply and assert the captured callback payload, and an integration test for actual frames.
+In a separate UI test, enter a reply and assert the callback payload.
 
 ## Connection and recovery
 
@@ -50,7 +50,7 @@ Sources: [Testing Kotlin flows](https://developer.android.com/kotlin/flow/test),
 
 Drive explicit connecting → connected → disconnected → reconnecting → connected states. Assert user-visible status, pending-send behavior, retry policy and the eventual restored data; test malformed input, duplicate or out-of-order updates according to the app's contract. Use an injected scheduler or test dispatcher to control retry/backoff, rather than sleeping. A Compose idle wait does not automatically wait for independent network jobs; coordinate those jobs or wait for a bounded observable condition.
 
-Keep fakes deterministic and per test; don't manufacture an “open” event on an object that has no connection. Verify retries and protocol errors at the transport integration layer and cross-user synchronization against a controlled backend with independently authenticated clients.
+To test cross-user synchronization, use a controlled backend and independently authenticated clients.
 
 ## Related References
 

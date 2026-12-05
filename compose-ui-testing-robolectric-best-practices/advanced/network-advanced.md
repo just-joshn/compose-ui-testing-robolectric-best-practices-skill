@@ -64,7 +64,7 @@ class ScriptedSearch : SearchRepository {
 }
 ```
 
-For asynchronous work outside Compose, synchronize with an idling resource or bounded `waitUntil` on observable state; the immediate fake above needs no sleep. Add separate `empty` and ordinary-query cases. HTTP headers, JSON serialization and GraphQL operation/variables are bypassed here; test them against a controlled server with the actual client.
+Add separate empty and successful query cases. If your repository completes outside Compose, use an idling resource or a bounded `waitUntil` for an observable result.
 
 ## Related References
 

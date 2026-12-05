@@ -12,21 +12,21 @@
 
 Sources: [Android intents](https://developer.android.com/guide/components/intents-filters), [Android deep links](https://developer.android.com/training/app-links/deep-linking), [Robolectric guidance](https://developer.android.com/training/testing/local-tests/robolectric)
 
-Browser tabs and popups have no one-to-one Compose equivalent. Test an in-app dialog, bottom sheet or support surface through its semantics: open, interact, dismiss, and confirm the original screen remains. For external help, sharing or sign-in, inject an app-owned launcher, record the requested destination, and return success, cancellation, or unavailable; assert the fallback (for example copy-link) and the originating screen's state. Set up the fake before the triggering action.
+For an in-app dialog or bottom sheet, open it, interact, dismiss it, and check that the original screen remains. For external help, sharing, or sign-in, inject a fake launcher before the action. Assert the requested destination and the originating screen's response to success, cancellation, or an unavailable handler.
 
-An asserted launch request is not proof that an external app opened or returned a result. Use an instrumented device test for actual Activity, browser or chooser transitions, and provider-backed tests for OAuth. Test the app's incoming deep-link handling independently; system link verification and resolution need a device. Do not change the production launch behavior just to keep the test in one window.
+Use device tests for Activity, browser, and chooser transitions, App Links verification, and intent resolution. Use a provider test environment for OAuth and validate provider state there. Test the app's interpretation of an incoming deep link separately.
 
 ## Coordination and cleanup
 
 Sources: [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles), [Compose synchronization](https://developer.android.com/develop/ui/compose/testing/synchronization)
 
-For an editor and preview, connect two app state holders to a shared fake repository, edit, and assert the preview's observed update or explicit refresh. This only checks app-level coordination, not multi-window OS scheduling. Use separate state holders and lifecycle owners where applicable; close scenarios and cancel collectors in teardown. Wait for an observable condition instead of sleeping. Multi-user isolation and real collaboration are separate concerns.
+For an editor and preview, connect two state holders to a shared fake repository. Make an edit and assert the preview update or refresh. Use separate lifecycle owners where applicable. Wait for an observable result, close scenarios, and cancel collectors in teardown. Exercise OS multi-window scheduling on a device.
 
 ## Launch and return recipe
 
 Sources: [Compose testing APIs](https://developer.android.com/develop/ui/compose/testing/apis), [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles)
 
-With the JUnit 4 Robolectric Compose rule and imports in [Authentication Testing](authentication.md#role-and-anonymous-access-recipe), provide an **app-owned** `FakeLauncher` and `HelpRoute`: clicking “Open help” records the destination and shows “Opening help”; `complete` delivers the app's simulated result. `HelpResult`, `destination` and `complete` are fixture APIs, not Android APIs.
+Use the [authentication example's rule and imports](authentication.md#role-and-anonymous-access-recipe). Supply `HelpRoute`, `SignInRoute`, and a test launcher. The launcher records the destination and delivers a synthetic result through `complete`.
 
 ```kotlin
 @Test fun unavailableExternalHelpShowsFallback() {
@@ -51,7 +51,7 @@ With the JUnit 4 Robolectric Compose rule and imports in [Authentication Testing
 }
 ```
 
-The fixture overloads `complete` for the two app-owned result types. For an incoming redirect, assume the app-owned `CallbackFixture` exposes `deliverCallback` and renders `CallbackRoute`:
+For an incoming redirect, supply a fixture that delivers the callback to the app and renders `CallbackRoute`.
 
 ```kotlin
 @Test fun callbackResultOpensHome() {
@@ -62,8 +62,6 @@ The fixture overloads `complete` for the two app-owned result types. For an inco
     compose.onNodeWithText("Sign in").assertDoesNotExist()
 }
 ```
-
-Neither synthetic delivery nor the launcher fake confirms intent resolution, provider state validation, or a real browser return.
 
 ## Related References
 

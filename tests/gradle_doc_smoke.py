@@ -37,7 +37,7 @@ BUILD_PREAMBLE = """plugins {
 val compose_version = "1.13.1"
 
 android {
-    namespace = "com.example.smoke"
+    namespace = "example.app"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig { minSdk = 24; targetSdk = 35 }
     buildFeatures { compose = true }
@@ -249,7 +249,6 @@ def run_smoke(docs, workdir):
     expected = {f"example.FocusNavigationTest.{focus_name}", "example.FocusNavigationTest.unselected"}
     for path, class_name, methods in DOC_EXAMPLES:
         example = one_block((docs / path).read_text(), "kotlin", f"class {class_name}")
-        example = example.replace("import example.app.R\n", "import com.example.smoke.R\n")
         project.write(f"src/test/java/example/{class_name}.kt", "package example\n\n" + example)
         expected.update(f"example.{class_name}.{method}" for method in methods)
 
@@ -268,8 +267,7 @@ def run_smoke(docs, workdir):
     expect(status == "UP-TO-DATE", f"plain repeat is not a rerun ({status})")
     status = project.task_status([*run_all, "--rerun"])
     expect(status == "EXECUTED", f"`{TASK} --rerun` reruns the selected variant ({status})")
-    cases = project.testcases()
-    expect(cases.keys() == expected and all(not v for v in cases.values()), "tests still pass after rerun")
+    expect(project.testcases() == cases, "tests still pass after rerun")
 
     project.run(select)
     cases = project.testcases()

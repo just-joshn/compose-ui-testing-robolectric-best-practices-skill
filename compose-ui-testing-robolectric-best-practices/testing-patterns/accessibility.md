@@ -320,8 +320,6 @@ class SemanticsTest {
 }
 ```
 
-For a dialog, drive open, keyboard traversal and dismiss through the actual app, asserting focus on the intended trigger afterward. A semantic state check is not evidence that the screen reader announced a live region; exercise that on device. Do not suppress all automated violations merely to make CI green.
-
 ## Related References
 
 - [Semantics & Finders](../core/semantics-finders.md)

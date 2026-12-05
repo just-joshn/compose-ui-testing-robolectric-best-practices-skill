@@ -12,15 +12,15 @@
 
 Sources: [Android build variants](https://developer.android.com/build/build-variants), [Robolectric configuration](https://robolectric.org/configuring/), [Android test commands](https://developer.android.com/studio/test/command-line)
 
-Playwright projects are not Gradle projects: select an Android module and build variant, a local test task, and Robolectric SDK/qualifiers deliberately. Model representative API levels, locales, and screen sizes with `@Config` or package configuration; this simulates resources and framework behavior, not a browser matrix or physical device. Use instrumented device tests for system UI and platform/provider behavior that Robolectric cannot validate. Separate component, app-flow, backend integration, and screenshot suites according to their real boundaries.
+Select a module, variant, local test task, and Robolectric configuration. Use `@Config` or package configuration for API levels, locales, and sizes. Run instrumented tests for system UI and provider behavior that requires a device. Keep component, app-flow, backend, and screenshot suites separate when they need different runners or dependencies.
 
 ## Setup dependencies
 
 Sources: [Gradle task execution](https://docs.gradle.org/current/userguide/controlling_task_execution.html), [Gradle test execution](https://docs.gradle.org/current/userguide/java_testing.html)
 
-Use a task dependency only for an actual run-scoped prerequisite, for example a disposable service prepared for a dedicated integration test task. `dependsOn` schedules the prerequisite; `mustRunAfter` does not. A failed prerequisite prevents its dependent task from running. Finalizers are not a replacement for cleanup of partially failed provisioning; handle both paths and limit cleanup to resources owned by the run. Multiple independent setup tasks can be dependencies, while chains should express real dependencies rather than ordering test methods.
+Use `dependsOn` for prerequisites such as a disposable service. `mustRunAfter` orders tasks already scheduled. A failed prerequisite blocks its dependent task. Use independent setup tasks when possible, and chain them only when one depends on another. See [Global Setup & Teardown](global-setup.md) for cleanup after partial setup.
 
-Inject separate user/admin fake sessions into each host test instead of duplicating browser storage-state projects. A test needing both roles creates both independently. For real credentials or seed data, use isolated test infrastructure and CI secrets; never check credentials into the repository.
+Create an independent fake session for each role in a host test. For real credentials or seed data, use isolated test infrastructure and CI secrets.
 
 ## Selection and configuration
 

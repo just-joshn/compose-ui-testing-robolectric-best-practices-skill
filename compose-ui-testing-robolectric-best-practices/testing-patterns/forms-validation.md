@@ -90,9 +90,9 @@ class FormTest {
 }
 ```
 
-Test a checkbox with `assertIsOff()` before clicking, then `assertIsOn()`; unlike a check operation, a click toggles. For an autocomplete or wizard, use the same pattern with a named fake suggestion source and observable step text: select the suggestion, assert dependent fields, navigate back and verify retained data. A deferred fake response can hold loading open before completion; direct callback invocation bypasses the form.
+For a checkbox expected to start unchecked, use `assertIsOff()`, click, then use `assertIsOn()`.
 
-For a real wizard, the following **test body contract** assumes the app fixture has a tagged `name` field and the displayed English labels shown. Put it in a separate test after setting the wizard content; import `androidx.compose.ui.test.*`. The names are fixture semantics, not framework APIs.
+In a separate wizard test, import `androidx.compose.ui.test.*` and set content with a `name` field and the labels below.
 
 ```kotlin
 rule.onNodeWithText("Next").performClick()

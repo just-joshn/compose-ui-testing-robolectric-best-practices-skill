@@ -4,7 +4,7 @@ description: Use when writing, reviewing, refactoring, or running Jetpack Compos
 license: MIT
 metadata:
   author: just-joshn
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Compose UI testing with Robolectric

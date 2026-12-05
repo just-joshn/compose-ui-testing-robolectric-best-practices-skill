@@ -7,8 +7,10 @@
 3. [Accessibility Checks (Device Tests)](#accessibility-checks-device-tests)
 4. [Focus Navigation Tests](#focus-navigation-tests)
 5. [Input Mode](#input-mode)
-6. [Related References](#related-references)
-7. [Sources](#sources)
+6. [Coverage across flows](#coverage-across-flows)
+7. [Semantic state fixture](#semantic-state-fixture)
+8. [Related References](#related-references)
+9. [Sources](#sources)
 
 ## Manual and Automated Testing
 
@@ -273,6 +275,53 @@ class FocusTest {
 }
 ```
 
+## Coverage across flows
+
+Sources: [Compose accessibility testing](https://developer.android.com/develop/ui/compose/accessibility/testing), [Compose semantics](https://developer.android.com/develop/ui/compose/accessibility/semantics), [Focus testing](https://developer.android.com/develop/ui/compose/touch-input/focus/testing-focus)
+
+Check critical screens and states, not just the first screen. Assert meaningful labels, roles, toggle and expanded state, error descriptions and live-region semantics where the UI provides them. A semantic live region is not proof that TalkBack actually announces the right content: verify with the service on a device. Unlike web ARIA landmarks or axe rules, Compose semantics and Android accessibility checks use Android's own model.
+
+Exercise keyboard-only operation, forward and reverse traversal, dismissal of dialogs and restoration of focus to the trigger. If a modal promises to contain focus, traverse its controls and verify focus remains in the modal, rather than inferring focus from text. Test a shortcut immediately after launch as well as when an embedded or hosted surface has focus; host window routing requires a realistic device integration test. Check contrast and touch targets with device accessibility checks and manual inspection; assess high-contrast and reduced-motion behavior against actual supported Android settings, not browser media emulation. Record narrowly scoped known exceptions and revisit them; disabling all checks or relying only on automation leaves gaps.
+
+## Semantic state fixture
+
+Sources: [Compose semantics](https://developer.android.com/develop/ui/compose/accessibility/semantics), [Compose testing APIs](https://developer.android.com/develop/ui/compose/testing/apis), [Compose v2 JUnit rules](https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/v2/package-summary)
+
+This JUnit 4 test uses Material 3, Foundation, and the v2 Compose rule. It verifies the switch state and click action through semantics. Use TalkBack on a device to verify the spoken result.
+
+```kotlin
+import androidx.compose.material3.Switch
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+class SemanticsTest {
+    @get:Rule val rule = createComposeRule()
+
+    @Test fun switchExposesChangingState() {
+        rule.setContent {
+            var checked by remember { mutableStateOf(false) }
+            Switch(checked = checked, onCheckedChange = { checked = it },
+                modifier = Modifier.semantics { contentDescription = "Email alerts" })
+        }
+        val toggle = rule.onNodeWithContentDescription("Email alerts")
+        toggle.assertIsOff().performClick().assertIsOn()
+        toggle.performClick().assertIsOff()
+    }
+}
+```
+
+For a dialog, drive open, keyboard traversal and dismiss through the actual app, asserting focus on the intended trigger afterward. A semantic state check is not evidence that the screen reader announced a live region; exercise that on device. Do not suppress all automated violations merely to make CI green.
+
 ## Related References
 
 - [Semantics & Finders](../core/semantics-finders.md)
@@ -282,8 +331,11 @@ class FocusTest {
 
 ## Sources
 
+- https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/v2/package-summary
 - https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary
 - https://developer.android.com/develop/ui/compose/accessibility/testing
+- https://developer.android.com/develop/ui/compose/accessibility/semantics
+- https://developer.android.com/develop/ui/compose/testing/apis
 - https://developer.android.com/develop/ui/compose/testing/semantics
 - https://developer.android.com/develop/ui/compose/testing/migrate-v2
 - https://developer.android.com/develop/ui/compose/touch-input/focus/testing-focus

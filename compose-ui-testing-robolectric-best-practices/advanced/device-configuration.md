@@ -7,8 +7,9 @@
 3. [Override Patterns](#override-patterns)
 4. [Robolectric Qualifiers](#robolectric-qualifiers)
 5. [Changing device configuration](#changing-device-configuration)
-6. [Related References](#related-references)
-7. [Sources](#sources)
+6. [Responsive and gesture scenarios](#responsive-and-gesture-scenarios)
+7. [Related References](#related-references)
+8. [Sources](#sources)
 
 ## DeviceConfigurationOverride
 
@@ -268,6 +269,14 @@ If the Activity is configured to handle the configuration changes, `ActivityCont
 
 Robolectric allows display properties to be changed during a test using setters on `ShadowDisplay`. Multiple displays can be simulated using APIs on `ShadowDisplayManager`.
 
+## Responsive and gesture scenarios
+
+Sources: [Compose testing APIs](https://developer.android.com/develop/ui/compose/testing/apis), [Robolectric guidance](https://developer.android.com/training/testing/local-tests/robolectric), [Test different screen sizes](https://developer.android.com/training/testing/different-screens)
+
+Choose compact, medium and expanded widths around the app's actual breakpoints, including values immediately either side. Assert navigation drawer versus persistent navigation, sheet selection and confirmation, and portrait and landscape layouts. Test configuration changes separately from initial configuration; screenshot comparisons can supplement semantic assertions but host rendering is not device pixel fidelity.
+
+Use Compose touch input to exercise tap, swipe, long press, pinch and pull-to-refresh where the component supports them. Assert the resulting dialog, slide, zoom state, deletion affordance or refreshed content. Hold a fake response to observe loading before releasing it. Synthetic gestures test the app's handler, not hardware, system gestures or native browser behavior; cover those on devices. An override is not an emulated named phone or browser.
+
 ## Related References
 
 - [Configuration](../core/configuration.md)
@@ -285,3 +294,6 @@ Robolectric allows display properties to be changed during a test using setters 
 - https://robolectric.org/using-qualifiers/
 - https://robolectric.org/androidx_test/
 - https://robolectric.org/writing-a-test
+- https://developer.android.com/develop/ui/compose/testing/apis
+- https://developer.android.com/training/testing/local-tests/robolectric
+- https://developer.android.com/training/testing/different-screens

@@ -10,6 +10,8 @@ npx skills add https://github.com/just-joshn/compose-ui-testing-robolectric-best
 
 The skill is activity-based. The AI opens the references for your task instead of loading the whole reference library.
 
+To install from a local checkout, pass the repository path to `npx skills add`. Use `--skill compose-ui-testing-robolectric-best-practices` to select the skill, or `-a opencode` or `-a claude-code` to select a client. See the [installer's client and path reference](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
+
 ## When the Skill Is Used
 
 The skill triggers when the AI infers you need help with things like:
@@ -18,6 +20,9 @@ The skill triggers when the AI infers you need help with things like:
 - Testing touch gestures, scrolling, keyboard input, or focus
 - Testing adaptive layouts, locale and RTL changes, or state restoration
 - Testing Navigation Compose, Hilt, Glance, or mixed Compose and View screens
+- Testing login, recovery, role changes, offline data, live updates, and third-party handoffs
+- Testing file selection and transfer, intents, permissions, WebView boundaries, and custom drawing
+- Choosing lower-level API, security, and performance tests where Compose cannot verify the behavior
 - Fixing flaky tests, missing semantics nodes, and timeout or coroutine failures
 - Reviewing existing tests or migrating from Compose testing v1 to v2
 - Setting up Robolectric dependencies, Android resources, SDKs, JDKs, or CI
@@ -31,18 +36,20 @@ You don't have to mention the skill. Describe the task, for example, "This Compo
 
 | Category | Use for |
 | --- | --- |
-| [Core](compose-ui-testing-robolectric-best-practices/core) | Test setup and rules, semantics, assertions, input, synchronization, and runtime modes |
-| [Debugging](compose-ui-testing-robolectric-best-practices/debugging) | Missing nodes, flaky tests, failure artifacts, and the Robolectric Simulator |
-| [Testing patterns](compose-ui-testing-robolectric-best-practices/testing-patterns) | Component tests, accessibility, animations, coroutines, state restoration, and screenshots |
-| [Advanced](compose-ui-testing-robolectric-best-practices/advanced) | Clock control, device configuration, Espresso, and UiAutomator |
-| [Android APIs](compose-ui-testing-robolectric-best-practices/android-apis) | Device-only system UI, predictive back, and display cutouts |
-| [Architecture](compose-ui-testing-robolectric-best-practices/architecture) | Robolectric versus device tests, test scopes, and test doubles |
-| [Frameworks](compose-ui-testing-robolectric-best-practices/frameworks) | Navigation Compose, Hilt, Glance, and A2UI |
-| [Infrastructure and CI](compose-ui-testing-robolectric-best-practices/infrastructure-ci-cd) | CI, dependencies, local test commands, filters, parallel runs, reports, and coverage |
+| [Core](compose-ui-testing-robolectric-best-practices/core) | Test setup, rules, fixtures, test data, screen helpers, annotations, tags, semantics, actions, and synchronization |
+| [Debugging](compose-ui-testing-robolectric-best-practices/debugging) | Missing nodes, flaky tests, error states, logs, and failure diagnostics |
+| [Testing patterns](compose-ui-testing-robolectric-best-practices/testing-patterns) | Components, forms, gestures, files, REST and GraphQL, localization, accessibility, visual checks, security, and app performance |
+| [Advanced](compose-ui-testing-robolectric-best-practices/advanced) | Device configuration, interoperability, time, authentication, sessions, multiple users, network doubles, and provider handoffs |
+| [Android APIs](compose-ui-testing-robolectric-best-practices/android-apis) | Platform services, WebView, live updates, background work, and system UI |
+| [Architecture](compose-ui-testing-robolectric-best-practices/architecture) | Test layer selection, reusable test code, and test doubles |
+| [Frameworks](compose-ui-testing-robolectric-best-practices/frameworks) | Compose integrations such as Navigation, Hilt, Glance, and A2UI |
+| [Infrastructure and CI](compose-ui-testing-robolectric-best-practices/infrastructure-ci-cd) | Gradle execution, CI providers and containers, parallel runs, performance, reports, and coverage |
+
+See the [upstream parity audit](PARITY.md) for the mapping from original files and workflows, and for supported test-layer differences.
 
 ## Official Sources
 
-Each reference lists its official sources. The repository's [`sources.txt`](https://github.com/just-joshn/compose-ui-testing-robolectric-best-practices-skill/blob/main/sources.txt) lists the allowed documentation. Each excerpt is whole sentences, table rows, or code quoted from one official page. A heading that names code must appear in the source section of the excerpts under it. Other headings, navigation, and the skill workflow organize those excerpts.
+Each reference lists its official sources. Adapted examples and guidance start with a `Sources:` line for their section. Quoted excerpts have an exact source entry in `verification/`. The [`sources.txt`](https://github.com/just-joshn/compose-ui-testing-robolectric-best-practices-skill/blob/main/sources.txt) allowlist identifies the maintainers' documentation.
 
 Check the documentation and release notes against your project's versions, especially when using v2 APIs or migrating from instrumented tests. Use the official documentation links in `SKILL.md` for APIs outside the bundled excerpts.
 
@@ -55,9 +62,9 @@ python3 scripts/fetch_sources.py
 python3 scripts/verify_claims.py
 ```
 
-These commands validate the skill's structure and links, test the validators, and check the excerpts against current official sources using the repository's [`verification/`](https://github.com/just-joshn/compose-ui-testing-robolectric-best-practices-skill/tree/main/verification) ledgers. GitHub Actions runs these checks and Agnix.
+These commands validate the skill's structure, activity routes, and links, test the validators, and check excerpts and section citations against current official sources. Citation checks verify that adapted sections cite official, reachable pages. They do not prove that an adapted claim follows from a page or that a code example runs. GitHub Actions runs these checks and Agnix.
 
-GitHub Actions also runs `python3 tests/gradle_doc_smoke.py` with Java 21, Gradle 9.8.0, and Android SDK 37.2. The smoke test uses official setup and test commands in a sample Android project.
+GitHub Actions also runs `python3 tests/gradle_doc_smoke.py` with Java 21, Gradle 9.8.0, and Android SDK 37.2. The smoke test extracts Kotlin examples, a Gradle configuration block, and test commands from the references and runs them in a sample Android project.
 
 ## Releases
 

@@ -7,11 +7,12 @@
 3. [Select tests](#select-tests)
 4. [Group and skip tests](#group-and-skip-tests)
 5. [Force tests to run](#force-tests-to-run)
-6. [Test reports](#test-reports)
-7. [Parallel execution](#parallel-execution)
-8. [Code coverage](#code-coverage)
-9. [Related References](#related-references)
-10. [Sources](#sources)
+6. [Rerun with older Gradle](#rerun-with-older-gradle)
+7. [Test reports](#test-reports)
+8. [Parallel execution](#parallel-execution)
+9. [Code coverage](#code-coverage)
+10. [Related References](#related-references)
+11. [Sources](#sources)
 
 ## Run local tests
 
@@ -134,6 +135,12 @@ Methods annotated with `Test` that are also annotated with `@Ignore` will not be
 
 You can always use the `--rerun` built-in task option to force a task to rerun.
 
+## Rerun with older Gradle
+
+Sources: [Gradle 7.6 release notes](https://docs.gradle.org/7.6/release-notes.html#individual-rerun)
+
+Gradle 7.6 introduced per-task `--rerun`. On an older wrapper, use `--rerun-tasks` to force the entire selected task graph to run again.
+
 ## Test reports
 
 | Unit test type | Command to run | Test result location |
@@ -180,6 +187,7 @@ Coverage reports are not generated if any of the relevant tests fail.
 
 ## Sources
 
+- https://docs.gradle.org/7.6/release-notes.html#individual-rerun
 - https://developer.android.com/studio/test/command-line
 - https://developer.android.com/studio/preview/unit-test-suites#run-tests-and-inspect-reports
 - https://docs.gradle.org/current/userguide/java_testing.html

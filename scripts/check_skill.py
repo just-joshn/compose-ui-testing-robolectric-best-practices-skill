@@ -4,6 +4,7 @@ import re
 import sys
 
 from official import FENCE, H2, ROOT, SKILL, LEDGER, is_allowed
+from verify_claims import units
 
 UNVERIFIED_SECTION_LINE = {
     "Table of Contents": re.compile(r"\d+\. \[[^\]]+\]\(#[\w-]+\)"),
@@ -71,6 +72,8 @@ def section_errors(md, text):
 
 def main():
     errors = []
+    if not (SKILL / "LICENSE").is_file() or (SKILL / "LICENSE").read_bytes() != (ROOT / "LICENSE").read_bytes():
+        errors.append("The installed skill must contain the repository's MIT license")
     skill_md = SKILL / "SKILL.md"
     skill_text = skill_md.read_text()
     head = re.match(r"---\n(.*?)\n---\n", skill_text, re.S)
@@ -81,8 +84,13 @@ def main():
         name = re.search(r"^name: (.+)$", fm, re.M)
         if not name or name.group(1).strip() != SKILL.name:
             errors.append(f"SKILL.md: name must be {SKILL.name}")
-        if not re.search(r"^description: .+", fm, re.M):
+        description = re.search(r"^description: (.+)$", fm, re.M)
+        if not description:
             errors.append("SKILL.md: missing description")
+        elif len(description[1].strip()) > 1024:
+            errors.append("SKILL.md: description exceeds 1024 characters")
+        if re.search(r"^\s*(?:disable-model-invocation: true|opencode/autoinvoke: false)\s*$", fm, re.M):
+            errors.append("SKILL.md: automatic invocation must be enabled")
 
     headings = re.findall(r"^## (.+)$", FENCE.sub("", skill_text), re.M)
     if headings != SKILL_REQUIRED:
@@ -96,7 +104,17 @@ def main():
         errors.append(f"SKILL.md: decision tree path is not in the activity guide: {path}")
 
     references = set(SKILL.rglob("*.md")) - {skill_md}
-    expected_ledgers = {LEDGER / (md.relative_to(SKILL).as_posix() + ".json") for md in references}
+    reference_paths = {md.relative_to(SKILL).as_posix() for md in references}
+    for row in activity_guide.splitlines():
+        if not row.startswith("| **"):
+            continue
+        targets = [target.partition("#")[0] for _, target in LINK.findall(row)]
+        if not targets or any(target not in reference_paths for target in targets):
+            errors.append(f"SKILL.md: activity must link to local references: {row.split('|')[1].strip()}")
+    expected_ledgers = {
+        LEDGER / (md.relative_to(SKILL).as_posix() + ".json")
+        for md in references if units(md.read_text())
+    }
     actual_ledgers = set(LEDGER.rglob("*.json"))
     for missing in sorted(expected_ledgers - actual_ledgers):
         errors.append(f"missing ledger {missing.relative_to(ROOT)}")

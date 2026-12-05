@@ -11,8 +11,9 @@
 7. [Mocking and Spying on Android Classes](#mocking-and-spying-on-android-classes)
 8. [Activity Lifecycle](#activity-lifecycle)
 9. [Threads and Executors](#threads-and-executors)
-10. [Related References](#related-references)
-11. [Sources](#sources)
+10. [Choosing the Service Boundary](#choosing-the-service-boundary)
+11. [Related References](#related-references)
+12. [Sources](#sources)
 
 ## Test APIs and Isolation
 
@@ -190,10 +191,28 @@ Oftentimes threads are inadvertently spawned when using third-party libraries (e
 
 If possible, mock dependent components that spawn threads, or use `MoreExecutors.directExecutor()`. If it's necessary to run multiple threads during a test, make sure to explicitly stop all threads and ExecutorServices to avoid test pollution.
 
+## Choosing the Service Boundary
+
+Sources: [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles), [Android testing strategies](https://developer.android.com/training/testing/fundamentals/strategies)
+
+Choose the boundary according to the claim, not whether a service is owned by your team. A hermetic UI or feature test can fake your own repository as well as a third-party payment, email, analytics, maps, OAuth or feature-flag adapter. Use real app logic up to that boundary and a fresh configurable fake per test. A fake payment approval or decline proves only the app's response, not a transaction or provider behavior.
+
+| Goal | Boundary and complementary coverage |
+| --- | --- |
+| Loading, empty, failure, retry or a rare flag state | Fake repository or adapter; assert user-visible state and meaningful requests |
+| Serialization, auth headers, pagination, validation and API errors | Exercise the real client against a controlled server, then run service contract tests against the real implementation |
+| Database queries and persistence | Test the real database implementation separately with isolated test data; seed and clean up owned records |
+| OAuth, payment or email integration | Controlled provider sandbox and device/integration tests when supported; no real money or personal accounts |
+| Critical sign-in or checkout journey | A small device end-to-end suite against a safe test environment, alongside fast hermetic tests |
+
+Use recorded responses only after removing secrets and personal data; review and refresh fixtures against current contracts. A partial fake built from real responses still cannot prove the unmodified full integration. Avoid blanket “always mock external” or “never mock owned services”: each misses a useful test layer. Keep contract checks beyond matching top-level keys: include relevant status, types, validation, error shape and semantics. Separate fast per-change hermetic runs from intentionally configured integration runs; don't silently select real services based only on CI environment.
+
 ## Related References
 
 - [Choosing Test Types: Robolectric or Device](test-architecture.md)
 - [Coroutines in Compose Tests](../testing-patterns/coroutines.md)
+- [Organizing Reusable Compose Test Code](helpers-vs-fixtures.md)
+- [Error and Edge Case Testing](../debugging/error-testing.md)
 
 ## Sources
 
@@ -210,3 +229,4 @@ If possible, mock dependent components that spawn threads, or use `MoreExecutors
 - https://developer.android.com/reference/kotlin/androidx/test/core/app/ActivityScenario
 - https://robolectric.org/writing-a-test
 - https://robolectric.org/configuring
+- https://developer.android.com/training/testing/fundamentals/strategies

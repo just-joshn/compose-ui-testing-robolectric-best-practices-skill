@@ -9,8 +9,9 @@
 5. [Coroutines and the Clock](#coroutines-and-the-clock)
 6. [Animation Testing](#animation-testing)
 7. [Optimize animation tests](#optimize-animation-tests)
-8. [Related References](#related-references)
-9. [Sources](#sources)
+8. [Wall time and scheduled work](#wall-time-and-scheduled-work)
+9. [Related References](#related-references)
+10. [Sources](#sources)
 
 ## mainClock
 
@@ -195,6 +196,14 @@ fun runWithoutImplicitWaitSample() = runComposeUiTest {
 }
 ```
 
+## Wall time and scheduled work
+
+Sources: [Java Clock](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Clock.html), [Compose synchronization](https://developer.android.com/develop/ui/compose/testing/synchronization), [Android coroutine testing](https://developer.android.com/kotlin/coroutines/test)
+
+`mainClock` is not the current date, time zone, backend clock, or an arbitrary IO scheduler. Inject a `java.time.Clock` (on Android, use the app's supported API level or desugaring setup) before constructing the state holder. Use fixed UTC instants and explicit zones to cover relative timestamps, December versus January banners, month-end billing, expiry boundaries, and daylight-saving transitions. For example, the same instant can render on different calendar days in Los Angeles and Tokyo. Avoid process-global default time zones when an injected zone suffices; restore any global state in teardown.
+
+For a countdown, debounce, periodic refresh or notification queue, control the scheduler actually used by that work and assert before and after each boundary, including call counts where relevant. Advance Compose frames separately when recomposition or animation needs them. For work outside the Compose clock, use an idling resource or bounded `waitUntil`, not `advanceTimeUntil` or arbitrary sleep. Establish the clock and scheduler before creating the screen so initialization does not capture real time.
+
 ## Related References
 
 - [Synchronization & Waiting](../core/synchronization.md)
@@ -208,3 +217,5 @@ fun runWithoutImplicitWaitSample() = runComposeUiTest {
 - https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule
 - https://developer.android.com/develop/ui/compose/animation/testing
 - https://developer.android.com/develop/ui/compose/testing/synchronization
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Clock.html
+- https://developer.android.com/kotlin/coroutines/test

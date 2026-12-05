@@ -7,8 +7,9 @@
 3. [Main Looper and Threads](#main-looper-and-threads)
 4. [Best Practices](#best-practices)
 5. [Input Mode Leakage](#input-mode-leakage)
-6. [Related References](#related-references)
-7. [Sources](#sources)
+6. [Reproduce and Triage Intermittent Failures](#reproduce-and-triage-intermittent-failures)
+7. [Related References](#related-references)
+8. [Sources](#sources)
 
 ## Compose Synchronization
 
@@ -238,6 +239,22 @@ class FocusTest {
 }
 ```
 
+## Reproduce and Triage Intermittent Failures
+
+Sources: [Android command-line tests](https://developer.android.com/studio/test/command-line), [Compose synchronization](https://developer.android.com/develop/ui/compose/testing/synchronization), [Robolectric best practices](https://robolectric.org/best-practices)
+
+Run the exact variant, class, and method repeatedly. [Force the test task to run](../infrastructure-ci-cd/test-execution.md#force-tests-to-run) and record passes and failures. Compare isolated and full-suite execution, then a single fork and multiple forks. Match the CI JDK, SDK, Robolectric, graphics mode, locale, font scale, and configuration. At the failure, capture sanitized logs, the semantics tree, and screenshots. Compare the events leading to the failure.
+
+| Symptom | Investigate | Remedy |
+| --- | --- | --- |
+| Missing or ambiguous node | Merged semantics, wrong state or multiple roots | Inspect both trees; use a specific semantic matcher |
+| Intermittent timeout | Untracked work, separate coroutine scheduler, paused clock | Synchronize with the actual work; use a bounded condition, not sleep |
+| Only parallel or order-dependent | Shared accounts, mutable singleton, unclosed threads or rules | Fresh per-test fakes and unique test data; clean up resources |
+| Only CI | Resource contention, SDK/JDK/configuration drift, network | Match environment, isolate external services, reduce contention |
+| Visual mismatch | Draw not completed, rendering mode or platform difference | Await draw, compare matching configurations; confirm device-specific claims on device |
+
+Track recurring flakes with owner and reproduction evidence. If temporarily quarantined, keep the test visible in a separate run and set a removal plan; retries can collect evidence but must not hide failures. Rerun after a root-cause fix and include related tests. Don't “fix” all flakes by increasing global timeouts or disabling animations when the animation itself is under test.
+
 ## Related References
 
 - [Debugging & Troubleshooting](debugging.md)
@@ -246,6 +263,7 @@ class FocusTest {
 - [Runtime Modes](../core/runtime-modes.md)
 - [Coroutines in Compose Tests](../testing-patterns/coroutines.md)
 - [Test Doubles: Shadows and Mocks](../architecture/test-doubles.md)
+- [Logs and Error Diagnostics](logging.md)
 
 ## Sources
 
@@ -256,3 +274,4 @@ class FocusTest {
 - https://robolectric.org/best-practices
 - https://developer.android.com/jetpack/androidx/releases/compose-ui
 - https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary
+- https://developer.android.com/studio/test/command-line

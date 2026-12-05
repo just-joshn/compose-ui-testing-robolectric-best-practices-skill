@@ -8,6 +8,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -62,10 +63,17 @@ def fetch(url):
         tag = url.rsplit("/", 1)[1]
         r = json.loads(get(f"{ROBOLECTRIC_RELEASES_API}/tags/{tag}"))
         return f"# {r['name'] or r['tag_name']} ({r['published_at']})\n{r['body'] or ''}"
+    markdown_url = None
     if url.startswith("https://developer.android.com/"):
-        return get(url + ".md.txt")
-    if url.startswith("https://docs.gradle.org/"):
-        return get(url.removesuffix(".html") + ".md")
+        markdown_url = url + ".md.txt"
+    elif url.startswith("https://docs.gradle.org/"):
+        markdown_url = url.removesuffix(".html") + ".md"
+    if markdown_url:
+        try:
+            return get(markdown_url)
+        except urllib.error.HTTPError as exc:
+            if exc.code not in (403, 404, 410):
+                raise
     return html_to_text(get(url))
 
 

@@ -25,7 +25,7 @@ class StructureTests(unittest.TestCase):
             ledger = root / LEDGER.name
             shutil.copytree(SKILL, skill)
             shutil.copytree(LEDGER, ledger)
-            for name in ("README.md", "LICENSE", "sources.txt"):
+            for name in ("README.md", "PARITY.md", "LICENSE", "sources.txt"):
                 shutil.copyfile(ROOT / name, root / name)
             reference = skill / "infrastructure-ci-cd/test-execution.md"
             original = reference.read_text()
@@ -126,7 +126,8 @@ def problems(markdown, page=PAGE):
         text = f"# Reference\n\n{markdown}\n\n## Sources\n\n- {URL}\n"
         (root / "ref.md").write_text(text)
         entries = [{"text": excerpt.text, "url": URL} for excerpt in verify_claims.units(text)]
-        (root / "ref.md.json").write_text(json.dumps({"units": entries}))
+        if entries:
+            (root / "ref.md.json").write_text(json.dumps({"units": entries}))
         verify_claims.official_pages.cache_clear()
         with patch.multiple(verify_claims, SKILL=root, LEDGER=root, page_texts=lambda url: [page]):
             found = verify_claims.check_file("ref.md")
@@ -234,3 +235,13 @@ class VerbatimTests(unittest.TestCase):
                 ledger.write_text(json.dumps({"units": [{**entry, "adapted": True}]}))
                 self.assertIn("ledger must record", verify_claims.check_file("ref.md")[0])
             verify_claims.official_pages.cache_clear()
+
+    def test_adapted_sections_require_explicit_official_sources(self):
+        title = "## Test recipe\n\n"
+        source = f"Sources: [Robolectric configuration]({URL})"
+        recipe = "\n\nTest offline setup with its dependencies already in the local cache."
+        self.assertAccepted(title + source + recipe)
+        self.assertRejected(title + "Sources:" + recipe)
+        self.assertRejected(title + source.replace(URL, "https://example.com/advice") + recipe)
+        self.assertRejected(title + source.replace(URL, "https://robolectric.org/getting-started") + recipe)
+        self.assertRejected(title + recipe + "\n\n" + source)

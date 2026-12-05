@@ -80,7 +80,51 @@ fun FormScreen() {
         Button(onClick = {}, modifier = Modifier.testTag("submit_button")) { Text("Submit") }
     }
 }
+
+@Composable
+fun NearbyScreen(permissionGranted: Boolean, onManualEntry: () -> Unit) {
+    if (!permissionGranted) {
+        Column {
+            Text("Location access denied")
+            Button(onClick = onManualEntry) { Text("Enter ZIP code") }
+        }
+    }
+}
+
+@Composable
+fun ChatScreen(message: String, onSend: (String) -> Unit) {
+    Column {
+        Text(message)
+        Button(onClick = { onSend("Hello") }) { Text("Send") }
+    }
+}
+
+enum class LoadState { Empty }
+
+@Composable
+fun ResultsScreen(state: LoadState, onCreate: () -> Unit) {
+    when (state) {
+        LoadState.Empty -> Column {
+            Text("No items yet")
+            Button(onClick = onCreate) { Text("Create item") }
+        }
+    }
+}
 """
+
+DOC_EXAMPLES = [
+    ("android-apis/platform-services.md", "NearbyScreenTest", ["deniedOffersManualEntry"]),
+    ("android-apis/realtime.md", "ChatScreenTest", ["incomingMessageIsRendered"]),
+    ("debugging/error-testing.md", "ResultsTest", ["emptyResultsShowCreateAction"]),
+    ("testing-patterns/accessibility.md", "SemanticsTest", ["switchExposesChangingState"]),
+    ("testing-patterns/canvas-drawing.md", "ChartTest", ["selectsBarFromSurface"]),
+    ("testing-patterns/component-testing.md", "EditorTest", ["parentStateAndPayload"]),
+    ("testing-patterns/drag-drop.md", "DragTest", ["moveAndUndo"]),
+    ("testing-patterns/forms-validation.md", "FormTest", ["invalidThenCorrectedAndReset"]),
+    ("testing-patterns/i18n.md", "LocaleTest", ["germanResources", "defaultResources"]),
+    ("testing-patterns/i18n.md", "PriceFormatTest", ["formatsUsDollars"]),
+    ("testing-patterns/visual-regression.md", "CardCaptureTest", ["captureFixedCard"]),
+]
 
 FOCUS_TEST_HEAD = """@file:OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
 
@@ -193,6 +237,8 @@ def run_smoke(docs, workdir):
     project = Project(workdir)
     project.write("settings.gradle.kts", SETTINGS)
     project.write("src/main/AndroidManifest.xml", "<manifest />\n")
+    for directory, label in (("values", "Sign in"), ("values-de", "Anmelden")):
+        project.write(f"src/main/res/{directory}/strings.xml", f'<resources><string name="sign_in">{label}</string></resources>\n')
     project.write("src/test/java/example/Support.kt", SUPPORT_KT)
 
     config = one_block((docs / "core/configuration.md").read_text(), "kotlin", "isIncludeAndroidResources")
@@ -200,6 +246,12 @@ def run_smoke(docs, workdir):
 
     focus_source, focus_name = focus_test_source(docs)
     project.write("src/test/java/example/FocusNavigationTest.kt", focus_source)
+    expected = {f"example.FocusNavigationTest.{focus_name}", "example.FocusNavigationTest.unselected"}
+    for path, class_name, methods in DOC_EXAMPLES:
+        example = one_block((docs / path).read_text(), "kotlin", f"class {class_name}")
+        example = example.replace("import example.app.R\n", "import com.example.smoke.R\n")
+        project.write(f"src/test/java/example/{class_name}.kt", "package example\n\n" + example)
+        expected.update(f"example.{class_name}.{method}" for method in methods)
 
     execution = (docs / "infrastructure-ci-cd/test-execution.md").read_text()
     select = [arg.replace("sampleTestMethod", focus_name) for arg in doc_command(execution, "Select tests", "--tests")]
@@ -208,15 +260,16 @@ def run_smoke(docs, workdir):
 
     project.run(run_all)
     cases = project.testcases()
-    expect(cases.get(f"example.FocusNavigationTest.{focus_name}") == [], f"doc test {focus_name} passes")
-    expect(len(cases) == 2, f"fixture ran {len(cases)} tests")
+    for key in sorted(expected):
+        expect(cases.get(key) == [], f"doc test {key} passes")
+    expect(cases.keys() == expected, f"fixture ran exactly the {len(expected)} expected tests")
 
     status = project.task_status(run_all)
     expect(status == "UP-TO-DATE", f"plain repeat is not a rerun ({status})")
     status = project.task_status([*run_all, "--rerun"])
     expect(status == "EXECUTED", f"`{TASK} --rerun` reruns the selected variant ({status})")
     cases = project.testcases()
-    expect(all(not v for v in cases.values()) and len(cases) == 2, "tests still pass after rerun")
+    expect(cases.keys() == expected and all(not v for v in cases.values()), "tests still pass after rerun")
 
     project.run(select)
     cases = project.testcases()

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify reference excerpts against current official pages. Run fetch_sources.py first.
+"""Verify excerpts and check adapted sections' citations. Run fetch_sources.py first.
 
 Each excerpt is whole sentences, a whole table row set, or balanced code from one cited page.
 A heading's code spans name what its excerpts describe, so they must appear in the source
@@ -13,7 +13,8 @@ from bisect import bisect_right
 from collections import namedtuple
 from functools import lru_cache
 
-from official import FENCE, H2, LEDGER, SKILL, canonical, is_allowed, page_texts, prose
+from official import (FENCE, H2, LEDGER, SKILL, SOURCE_LINK, SOURCE_LIST, canonical,
+                      guidance_sections, is_allowed, page_texts, prose)
 
 EXEMPT_SECTIONS = {"Table of Contents", "Related References", "Sources"}
 SOURCE_LINE = re.compile(r"^- (https?://\S+)$", re.M)
@@ -37,6 +38,8 @@ Match = namedtuple("Match", "section offset block start end")
 
 def items(text):
     """Headings and excerpts in reading order; a heading item has kind "heading"."""
+    for _, _, start, end in reversed(list(guidance_sections(text))):
+        text = text[:start] + text[end:]
     section, spans = "", ()
     start = 0
     for fence in [*FENCE.finditer(text), None]:
@@ -217,14 +220,27 @@ def introduces(item):
 
 def check_file(rel):
     markdown = (SKILL / rel).read_text()
-    ledger = LEDGER / (rel + ".json")
-    if not ledger.exists():
-        return [f"{rel}: missing source ledger"]
-    entries = json.loads(ledger.read_text())["units"]
     sequence = list(items(markdown))
     excerpts = [item for item in sequence if item.kind != "heading"]
+    ledger = LEDGER / (rel + ".json")
+    if excerpts and not ledger.exists():
+        return [f"{rel}: missing source ledger"]
+    entries = json.loads(ledger.read_text())["units"] if excerpts else []
+    adaptations = list(guidance_sections(markdown))
+    if not excerpts and not adaptations:
+        return [f"{rel}: reference has no excerpts or adapted guidance"]
     listed = set(source_urls(markdown))
     problems = []
+    for title, citations, _, _ in adaptations:
+        if not SOURCE_LIST.fullmatch(citations):
+            problems.append(f"{rel}: '{title}' needs a Sources: line with official Markdown links")
+            continue
+        for url in re.findall(SOURCE_LINK, citations):
+            url = canonical(url)
+            if not is_allowed(url) or url not in listed:
+                problems.append(f"{rel}: '{title}' source must be official and listed: {url}")
+            elif not page_texts(url):
+                problems.append(f"{rel}: '{title}' source not fetched: {url}")
     if len(entries) != len(excerpts):
         problems.append(f"{rel}: {len(excerpts)} excerpts but {len(entries)} ledger entries")
     for item, after in zip(sequence, [*sequence[1:], None]):

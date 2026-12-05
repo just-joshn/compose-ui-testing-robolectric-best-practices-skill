@@ -8,8 +8,10 @@
 4. [Custom Semantics Properties](#custom-semantics-properties)
 5. [Running Compose Tests on Robolectric](#running-compose-tests-on-robolectric)
 6. [Best Practices](#best-practices)
-7. [Related References](#related-references)
-8. [Sources](#sources)
+7. [State, slots and dependency boundaries](#state-slots-and-dependency-boundaries)
+8. [Controlled component and slot fixture](#controlled-component-and-slot-fixture)
+9. [Related References](#related-references)
+10. [Sources](#sources)
 
 ## Setup
 
@@ -160,6 +162,70 @@ In summary, Robolectric provides enough fidelity to run most UI tests but some c
 
 DON'T mock or spy on Android classes that will be acted on by other Android code (e.g. `Context`, `SharedPreferences`, and many others). Stubbing is very brittle and can lead to breakages on Robolectric or Android Platform upgrades. The small exceptions to this rule are classes with very narrow responsibilities, such as event listeners.
 
+## State, slots and dependency boundaries
+
+Sources: [Compose testing APIs](https://developer.android.com/develop/ui/compose/testing/apis), [Compose state](https://developer.android.com/develop/ui/compose/state), [Test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles)
+
+Mount the smallest useful composable with `setContent`, supplying its real theme and required composition locals. Exercise parameter variants, disabled and loading states, and changes to observable state after the first composition. For state-hoisted fields, host the value and update callback in a test wrapper so input causes recomposition; also capture callback payloads. For internally owned state, assert user-visible semantics before and after interaction rather than inspecting implementation fields.
+
+Supply representative content to composable slots (for example title, body and footer) and verify each appears and its actions work. Capture navigation, selection and submission callbacks; exercise keyboard as well as touch where supported. Provide a controlled fake repository, feature flag or authentication state at an explicit boundary before composition and test loading, success, empty and error states. That does not validate a real API or identity provider. Use a larger integration test for wiring. Avoid browser framework mount hooks, DOM refs and broad Android framework mocks; they are not Compose test mechanisms.
+
+## Controlled component and slot fixture
+
+Sources: [Compose testing APIs](https://developer.android.com/develop/ui/compose/testing/apis), [Compose state](https://developer.android.com/develop/ui/compose/state), [Compose v2 JUnit rules](https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/v2/package-summary)
+
+This JUnit 4 fixture uses the v2 Compose rule, Material 3 and Foundation. The parent owns the value. The test checks the slot and callback payload independently.
+
+```kotlin
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@Composable
+private fun NameEditor(value: String, onChange: (String) -> Unit,
+                       onSave: (String) -> Unit, header: @Composable () -> Unit) {
+    Column {
+        header()
+        TextField(value, onChange, Modifier.testTag("name"))
+        Button(onClick = { onSave(value) }, enabled = value.isNotBlank()) { Text("Save") }
+    }
+}
+
+@OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+class EditorTest {
+    @get:Rule val rule = createComposeRule()
+
+    @Test fun parentStateAndPayload() {
+        val saves = mutableListOf<String>()
+        rule.setContent {
+            var name by remember { mutableStateOf("") }
+            MaterialTheme {
+                NameEditor(name, { name = it }, { saves.add(it) }) { Text("Profile") }
+            }
+        }
+        rule.onNodeWithText("Profile").assertIsDisplayed()
+        rule.onNodeWithText("Save").assertIsNotEnabled()
+        rule.onNodeWithTag("name").performTextInput("Ada")
+        rule.onNodeWithText("Save").assertIsEnabled().performClick()
+        rule.runOnIdle { assertEquals(listOf("Ada"), saves) }
+        rule.onNodeWithTag("name").performTextClearance()
+        rule.onNodeWithText("Save").assertIsNotEnabled()
+    }
+}
+```
+
+For a dependency fake, inject an interface into the screen and drive its loading, success and error states explicitly; this tests rendering and callback wiring, not real network behavior. Avoid reading a `remember` implementation variable in place of asserting the rendered result.
+
 ## Related References
 
 - [Robolectric Test Dependencies](../core/configuration.md#robolectric-test-dependencies)
@@ -172,8 +238,12 @@ DON'T mock or spy on Android classes that will be acted on by other Android code
 
 ## Sources
 
+- https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/v2/package-summary
 - https://developer.android.com/develop/ui/compose/testing
 - https://developer.android.com/develop/ui/compose/testing/common-patterns
 - https://developer.android.com/training/testing/local-tests/robolectric
 - https://robolectric.org/getting-started
 - https://robolectric.org/best-practices
+- https://developer.android.com/develop/ui/compose/testing/apis
+- https://developer.android.com/develop/ui/compose/state
+- https://developer.android.com/training/testing/fundamentals/test-doubles

@@ -7,8 +7,9 @@
 3. [Device Tests](#device-tests)
 4. [Robolectric for Unit Tests](#robolectric-for-unit-tests)
 5. [Source Sets](#source-sets)
-6. [Related References](#related-references)
-7. [Sources](#sources)
+6. [Layered Feature Coverage](#layered-feature-coverage)
+7. [Related References](#related-references)
+8. [Sources](#sources)
 
 ## Recommendations
 
@@ -70,6 +71,24 @@ android {
 }
 ```
 
+## Layered Feature Coverage
+
+Sources: [Android testing strategies](https://developer.android.com/training/testing/fundamentals/strategies), [Android Robolectric guide](https://developer.android.com/training/testing/local-tests/robolectric)
+
+Choose the lowest layer that proves the intended claim; there is no universal percentage or required duplication across layers.
+
+| Feature or risk | Focused layer | Complement |
+| --- | --- | --- |
+| Required fields, formatting, business rules | Plain JVM unit tests | Compose component tests for messages, enabled state, callback and accessibility semantics |
+| CRUD, pagination, authorization, response contracts | Service/API tests against the real service | Client integration tests and UI states using representative fakes |
+| Search, empty results, loading or retry | Robolectric component/feature tests | Service tests for actual search and failures |
+| Navigation, onboarding and retained state | Feature tests using real in-app navigation where supported | Device journey for OS, deep links and production-like lifecycle |
+| Sign-in, checkout, third-party flows | Hermetic feature tests for app-side decisions | Small device end-to-end tests with controlled backend and provider sandbox |
+| Responsive appearance and accessibility | Component tests at selected configurations | Device checks for rendering and system accessibility behavior |
+| Real-time connection, OS UI, WebView or hardware | Device/integration or dedicated service tests | Fakes for deterministic app-side rendering only |
+
+For inventory, test duplicate SKU and permissions at the backend, form validation and empty/list/confirmation UI locally, and a few manager/staff journeys with real wiring in a safe environment. Avoid testing every validation permutation through an end-to-end UI, or claiming a component fake validates a backend contract. Seeding through a test API can shorten integration setup but does not replace testing a user's creation flow where it is the subject.
+
 ## Related References
 
 - [Configuration](../core/configuration.md)
@@ -83,3 +102,4 @@ android {
 - https://developer.android.com/training/testing/local-tests/robolectric
 - https://developer.android.com/develop/ui/compose/testing
 - https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule
+- https://developer.android.com/training/testing/fundamentals/strategies

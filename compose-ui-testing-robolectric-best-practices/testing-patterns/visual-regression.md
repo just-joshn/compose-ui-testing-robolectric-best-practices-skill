@@ -9,8 +9,10 @@
 5. [Capturing Animation Frames](#capturing-animation-frames)
 6. [Robolectric Versus Device Tests](#robolectric-versus-device-tests)
 7. [Custom Semantics Properties for Visual Properties](#custom-semantics-properties-for-visual-properties)
-8. [Related References](#related-references)
-9. [Sources](#sources)
+8. [Baseline strategy and troubleshooting](#baseline-strategy-and-troubleshooting)
+9. [Capturing a deterministic component](#capturing-a-deterministic-component)
+10. [Related References](#related-references)
+11. [Sources](#sources)
 
 ## Screenshots on Robolectric
 
@@ -169,6 +171,60 @@ In summary, Robolectric provides enough fidelity to run most UI tests but some c
 
 Using custom Semantics properties to expose visual properties such as colors, font size or rounded corner radius is not recommended, as it can pollute production code and wrong implementations can lead to bugs that are hard to find.
 
+## Baseline strategy and troubleshooting
+
+Sources: [Screenshot testing](https://developer.android.com/training/testing/ui-tests/screenshot), [Compose Preview Screenshot Testing](https://developer.android.com/studio/preview/compose-screenshot-testing), [Animation testing](https://developer.android.com/develop/ui/compose/animation/testing)
+
+Capture components for variants, disabled states, and long content. Capture the whole screen when you need to verify how sections fit together. A root capture can omit off-screen content, so capture relevant scroll positions separately. Name baselines by size, theme, font scale, locale, and direction. Choose combinations that cover known layout risks.
+
+Fix data, time, images, size, density, and fonts. Use stable fixtures for changing content. If the comparator supports masking, check that the mask does not hide behavior under test. Advance the Compose clock to the desired frame and wait for drawing. Control external animations separately. Start with a strict comparison and loosen the threshold only for inspected rendering differences the team accepts.
+
+Use the same host, SDK, renderer, and dependencies to create and compare baselines. Keep separate baselines for different environments. Inspect expected, actual, and diff images. If a change is intentional, regenerate the baseline with the configured tool and review the files. For blank captures, check content and draw completion. For platform-only differences, match environments before updating. Use device screenshots when hardware or system rendering matters. Keep behavior and accessibility tests alongside screenshots.
+
+## Capturing a deterministic component
+
+Sources: [Screenshot testing](https://developer.android.com/training/testing/ui-tests/screenshot), [Compose test APIs](https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary), [Compose v2 JUnit rules](https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/v2/package-summary)
+
+This JUnit 4 example uses the v2 Compose rule, Material 3, and native graphics. It checks capture dimensions. Use the project's comparator or Compose Preview Screenshot Testing to check a baseline and generate diffs.
+
+```kotlin
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.unit.dp
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.GraphicsMode
+
+@OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class CardCaptureTest {
+    @get:Rule val rule = createComposeRule()
+
+    @Test fun captureFixedCard() {
+        rule.setContent {
+            MaterialTheme {
+                Card(Modifier.width(240.dp).testTag("card")) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text("Monthly report")
+                        Text("Updated Jan 1, 2025")
+                    }
+                }
+            }
+        }
+        val image = rule.onNodeWithTag("card").captureToImage()
+        assertTrue(image.width > 0 && image.height > 0)
+    }
+}
+```
+
 ## Related References
 
 - [Testing Animations](animations.md)
@@ -178,6 +234,7 @@ Using custom Semantics properties to expose visual properties such as colors, fo
 
 ## Sources
 
+- https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/v2/package-summary
 - https://developer.android.com/training/testing/local-tests/robolectric
 - https://developer.android.com/develop/ui/compose/animation/testing
 - https://developer.android.com/develop/ui/compose/testing/common-patterns
@@ -191,3 +248,4 @@ Using custom Semantics properties to expose visual properties such as colors, fo
 - https://developer.android.com/studio/preview/compose-screenshot-testing
 - https://developer.android.com/studio/preview/compose-screenshot-testing-with-testsuites
 - https://robolectric.org/upgrade_to_version_4
+- https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary

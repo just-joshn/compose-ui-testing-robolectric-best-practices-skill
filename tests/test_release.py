@@ -64,11 +64,16 @@ class Registry(http.server.BaseHTTPRequestHandler):
                 integrity = None
             status = 404 if integrity is None and status == 200 else status
             body = {"name": NAME, "version": version, "dist": {"integrity": integrity}}
+        payload = json.dumps(body).encode() if status == 200 else b"{}"
+        truncate = status == 200 and registry.get("truncate_next_success", False)
+        if truncate:
+            registry["truncate_next_success"] = False
         self.state_file.write_text(json.dumps(state))
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(payload)))
         self.end_headers()
-        self.wfile.write(json.dumps(body).encode() if status == 200 else b"{}")
+        self.wfile.write(payload[:7] if truncate else payload)
 
 
 @unittest.skipUnless(REAL_NPM, "npm is required to build a real archive")
@@ -178,6 +183,13 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn("package/compose-ui-testing-robolectric-best-practices/SKILL.md", names)
         self.assertTrue(all(n.startswith("package/compose-ui-testing-robolectric-best-practices/") or
                             n in {"package/package.json", "package/README.md", "package/LICENSE"} for n in names), names)
+
+    def test_truncated_registry_response_is_retried(self):
+        self.edit(lambda state: state["registry"].update(truncate_next_success=True))
+        report = self.succeeds("--dry-run")
+        self.assertEqual(report["decision"], "publish")
+        self.assertIn("transient failure", self.last.stdout)
+        self.assertEqual(self.writes(), [])
 
     def succeed_with_run(self, number):
         return self.succeeds(GITHUB_RUN_NUMBER=number)

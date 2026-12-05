@@ -2,16 +2,27 @@
 
 ## Table of Contents
 
-1. [Setup](#setup)
-2. [Test in Isolation](#test-in-isolation)
-3. [Access the Activity and Resources After Setting Your Own Content](#access-the-activity-and-resources-after-setting-your-own-content)
-4. [Custom Semantics Properties](#custom-semantics-properties)
-5. [Running Compose Tests on Robolectric](#running-compose-tests-on-robolectric)
-6. [Best Practices](#best-practices)
-7. [Related References](#related-references)
-8. [Sources](#sources)
+1. [Host test setup](#host-test-setup)
+2. [Setup](#setup)
+3. [Test in Isolation](#test-in-isolation)
+4. [Access the Activity and Resources After Setting Your Own Content](#access-the-activity-and-resources-after-setting-your-own-content)
+5. [Custom Semantics Properties](#custom-semantics-properties)
+6. [Running Compose Tests on Robolectric](#running-compose-tests-on-robolectric)
+7. [Best Practices](#best-practices)
+8. [State, slots and dependency boundaries](#state-slots-and-dependency-boundaries)
+9. [Controlled component and slot fixture](#controlled-component-and-slot-fixture)
+10. [Related References](#related-references)
+11. [Sources](#sources)
+
+## Host test setup
+
+Sources: [Android Robolectric guide](https://developer.android.com/training/testing/local-tests/robolectric)
+
+For tests in `src/test`, follow [Compose dependencies for host tests](../core/configuration.md#compose-dependencies-for-host-tests). Use `testImplementation` for the Compose test rules.
 
 ## Setup
+
+### Instrumented test dependencies
 
 First, add the following dependencies to the build.gradle file of the module containing your UI tests:
 
@@ -160,6 +171,68 @@ In summary, Robolectric provides enough fidelity to run most UI tests but some c
 
 DON'T mock or spy on Android classes that will be acted on by other Android code (e.g. `Context`, `SharedPreferences`, and many others). Stubbing is very brittle and can lead to breakages on Robolectric or Android Platform upgrades. The small exceptions to this rule are classes with very narrow responsibilities, such as event listeners.
 
+## State, slots and dependency boundaries
+
+Sources: [Compose testing APIs](https://developer.android.com/develop/ui/compose/testing/apis), [Compose state](https://developer.android.com/develop/ui/compose/state), [Test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles)
+
+Use `setContent` with the smallest composable that shows the behavior. Supply its theme and required composition locals. Try parameter variants, disabled and loading states, and state updates after first composition. For a state-hoisted field, own the value and update callback in the test wrapper. Check recomposition and the callback payload. For internal state, check semantics before and after the interaction.
+
+Supply representative title, body, and footer slots. Check that each appears and its actions work. Capture navigation, selection, and submission callbacks. Exercise keyboard and touch where supported. Before composition, inject a fake repository, feature flag, or session to test loading, success, empty, and error states. Use an integration test to verify API or identity-provider wiring.
+
+## Controlled component and slot fixture
+
+Sources: [Compose testing APIs](https://developer.android.com/develop/ui/compose/testing/apis), [Compose state](https://developer.android.com/develop/ui/compose/state), [Compose v2 JUnit rules](https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/v2/package-summary)
+
+This JUnit 4 fixture uses the v2 Compose rule, Material 3 and Foundation. The parent owns the value. The test checks the slot and callback payload independently.
+
+```kotlin
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@Composable
+private fun NameEditor(value: String, onChange: (String) -> Unit,
+                       onSave: (String) -> Unit, header: @Composable () -> Unit) {
+    Column {
+        header()
+        TextField(value, onChange, Modifier.testTag("name"))
+        Button(onClick = { onSave(value) }, enabled = value.isNotBlank()) { Text("Save") }
+    }
+}
+
+@OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+class EditorTest {
+    @get:Rule val rule = createComposeRule()
+
+    @Test fun parentStateAndPayload() {
+        val saves = mutableListOf<String>()
+        rule.setContent {
+            var name by remember { mutableStateOf("") }
+            MaterialTheme {
+                NameEditor(name, { name = it }, { saves.add(it) }) { Text("Profile") }
+            }
+        }
+        rule.onNodeWithText("Profile").assertIsDisplayed()
+        rule.onNodeWithText("Save").assertIsNotEnabled()
+        rule.onNodeWithTag("name").performTextInput("Ada")
+        rule.onNodeWithText("Save").assertIsEnabled().performClick()
+        rule.runOnIdle { assertEquals(listOf("Ada"), saves) }
+        rule.onNodeWithTag("name").performTextClearance()
+        rule.onNodeWithText("Save").assertIsNotEnabled()
+    }
+}
+```
+
 ## Related References
 
 - [Robolectric Test Dependencies](../core/configuration.md#robolectric-test-dependencies)
@@ -172,8 +245,12 @@ DON'T mock or spy on Android classes that will be acted on by other Android code
 
 ## Sources
 
+- https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/v2/package-summary
 - https://developer.android.com/develop/ui/compose/testing
 - https://developer.android.com/develop/ui/compose/testing/common-patterns
 - https://developer.android.com/training/testing/local-tests/robolectric
 - https://robolectric.org/getting-started
 - https://robolectric.org/best-practices
+- https://developer.android.com/develop/ui/compose/testing/apis
+- https://developer.android.com/develop/ui/compose/state
+- https://developer.android.com/training/testing/fundamentals/test-doubles

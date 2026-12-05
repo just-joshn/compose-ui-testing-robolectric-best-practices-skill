@@ -3,18 +3,28 @@
 ## Table of Contents
 
 1. [Semantics Tree Printing](#semantics-tree-printing)
-2. [Merged vs Unmerged Tree](#merged-vs-unmerged-tree)
-3. [Failure Artifacts](#failure-artifacts)
-4. [Debugging Robolectric Environment Issues](#debugging-robolectric-environment-issues)
-5. [Debugging Rendering and Screenshots](#debugging-rendering-and-screenshots)
-6. [Common Issues](#common-issues)
-7. [Anti-Patterns to Avoid](#anti-patterns-to-avoid)
-8. [Related References](#related-references)
-9. [Sources](#sources)
+2. [Semantics printing APIs](#semantics-printing-apis)
+3. [Merged vs Unmerged Tree](#merged-vs-unmerged-tree)
+4. [Failure Artifacts](#failure-artifacts)
+5. [Debugging Robolectric Environment Issues](#debugging-robolectric-environment-issues)
+6. [Debugging Rendering and Screenshots](#debugging-rendering-and-screenshots)
+7. [Common Issues](#common-issues)
+8. [Anti-Patterns to Avoid](#anti-patterns-to-avoid)
+9. [Investigation workflow](#investigation-workflow)
+10. [Related References](#related-references)
+11. [Sources](#sources)
 
 ## Semantics Tree Printing
 
-The main way to solve problems in your tests is to look at the semantics tree. Print the tree by calling `composeTestRule.onRoot().printToLog()` at any point in your test. This function prints a log like this:
+Sources: [Compose debugging](https://developer.android.com/develop/ui/compose/testing/debug), [SemanticsNodeInteraction](https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction)
+
+In a Robolectric test, write the tree to standard output so it is captured in the Gradle test report. Import `androidx.compose.ui.test.onRoot` and `androidx.compose.ui.test.printToString`, then call:
+
+```kotlin
+println(composeTestRule.onRoot().printToString())
+```
+
+For example, the report can include:
 
 ```
 Node #1 at (...)px
@@ -27,7 +37,9 @@ Node #1 at (...)px
       Text = 'There'
 ```
 
-These logs contain valuable information for tracking bugs down.
+To write to Android's log, import `androidx.compose.ui.test.printToLog` and call `composeTestRule.onRoot().printToLog("TAG")`. On Robolectric, inspect [the captured log entries](logging.md) for that tag.
+
+## Semantics printing APIs
 
 #### `printToLog`
 
@@ -55,6 +67,8 @@ So the output can change over time if the tree changes.
 
 ## Merged vs Unmerged Tree
 
+Sources: [Compose debugging](https://developer.android.com/develop/ui/compose/testing/debug), [SemanticsNodeInteraction](https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction)
+
 Some nodes merge the semantics information of their children. For example, a button with two text elements merges the text element labels:
 
 ```kotlin
@@ -64,10 +78,10 @@ MyButton {
 }
 ```
 
-From a test, use `printToLog()` to show the semantics tree:
+From a Robolectric test, print the merged semantics tree:
 
 ```kotlin
-composeTestRule.onRoot().printToLog("TAG")
+println(composeTestRule.onRoot().printToString())
 ```
 
 This code prints the following output:
@@ -84,7 +98,7 @@ Node #1 at (...)px
 If you need to match a node of what would be the unmerged tree, you can set `useUnmergedTree` to `true`:
 
 ```kotlin
-composeTestRule.onRoot(useUnmergedTree = true).printToLog("TAG")
+println(composeTestRule.onRoot(useUnmergedTree = true).printToString())
 ```
 
 This code prints the following output:
@@ -364,6 +378,16 @@ In summary, Robolectric provides enough fidelity to run most UI tests but some c
 
 - DON'T mock or spy on Android classes that will be acted on by other Android code (e.g. `Context`, `SharedPreferences`, and many others). Stubbing is very brittle and can lead to breakages on Robolectric or Android Platform upgrades. The small exceptions to this rule are classes with very narrow responsibilities, such as event listeners.
 
+## Investigation workflow
+
+Sources: [Compose debugging](https://developer.android.com/develop/ui/compose/testing/debug), [Android command-line tests](https://developer.android.com/studio/test/command-line), [Android Robolectric guide](https://developer.android.com/training/testing/local-tests/robolectric)
+
+Reproduce the exact Gradle variant and test. If it is intermittent, [force the selected test task to run](../infrastructure-ci-cd/test-execution.md#force-tests-to-run). Inspect the failure and the merged and unmerged semantics trees. A missing node can mean the wrong state or tree. Multiple nodes require a narrower matcher or root. Capture a screenshot after the relevant draw. Compare the same SDK, graphics mode, locale, and dimensions. The experimental Robolectric Simulator previews the app. It does not provide device fidelity or recorded browser traces.
+
+For network and authentication failures, inspect when requests completed, their status, and their duration. Record whether credentials were present and omit their values. Wait for the expected result and check the UI. Use a controlled service to diagnose transport, authentication, or server behavior. Remove credentials and personal data from logs and CI artifacts.
+
+If only CI fails, compare JDK, SDK, dependencies, variant, system properties, forks, and resources. Inspect test reports and artifacts. If resources fail to load, check configuration and Robolectric logs. For device-only failures, investigate framework, WebView, system UI, and rendering on the device. After the fix, repeat the focused test and run related tests.
+
 ## Related References
 
 - [Debugging and Managing Flaky Tests](flaky-tests.md)
@@ -371,6 +395,8 @@ In summary, Robolectric provides enough fidelity to run most UI tests but some c
 - [Semantics & Finders](../core/semantics-finders.md)
 - [Runtime Modes](../core/runtime-modes.md)
 - [Visual Regression Testing](../testing-patterns/visual-regression.md)
+- [Logs and error diagnostics](logging.md)
+- [Error and edge case testing](error-testing.md)
 
 ## Sources
 
@@ -393,3 +419,4 @@ In summary, Robolectric provides enough fidelity to run most UI tests but some c
 - https://robolectric.org/best-practices
 - https://developer.android.com/jetpack/androidx/releases/compose-ui
 - https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary
+- https://developer.android.com/studio/test/command-line

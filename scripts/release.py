@@ -3,6 +3,7 @@
 import argparse
 import base64
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -159,7 +160,7 @@ def get_json(url):
             if error.code >= 500 or error.code == 429:
                 raise TransientError(f"registry HTTP {error.code}") from error
             raise ReleaseError(f"registry answered HTTP {error.code} for {url}") from error
-        except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
+        except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead) as error:
             raise TransientError(f"registry unreachable: {error}") from error
 
     return retrying(attempt)

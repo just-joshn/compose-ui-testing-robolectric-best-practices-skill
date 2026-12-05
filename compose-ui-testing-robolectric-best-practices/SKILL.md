@@ -1,196 +1,235 @@
 ---
 name: compose-ui-testing-robolectric-best-practices
-description: Use when writing, reviewing, or refactoring Jetpack Compose UI tests, fixing flaky tests or failures, configuring Robolectric or CI, migrating to Compose testing v2, finding semantics nodes, asserting UI state, testing touch or keyboard input, scrolling, animations, accessibility, screenshots, responsive layouts, locales, state restoration, Navigation Compose, Hilt, Glance, Android lifecycle, or Compose interoperability. Covers host-side Kotlin tests with Robolectric and when to use device tests.
+description: Use when writing, reviewing, refactoring, or running Jetpack Compose UI tests with Robolectric, moving Compose tests off an emulator, or debugging flaky tests. Covers Kotlin host-side test setup, Compose testing v2, semantics, assertions, synchronization, fixtures, test data, filtering, SDK matrices, Gradle CI, and coverage. Use for gestures, keyboard input, forms, responsive layouts, RTL, state restoration, accessibility, screenshots, animation and clock control, Navigation Compose, Hilt, Glance, Compose/View interop, Android permissions and intents, platform and WebView boundaries, authentication, offline and error states, network and API doubles, multi-user UI, file transfers, security checks, and when to escalate to a device or integration test.
 license: MIT
 metadata:
   author: just-joshn
   version: "2.0.0"
 ---
 
-# Compose UI Testing with Robolectric Best Practices
+# Compose UI testing with Robolectric
 
-This skill provides guidance for writing, debugging, and maintaining Jetpack Compose UI tests with Robolectric.
+Write, debug, review, and maintain Jetpack Compose UI tests with Robolectric. Use device or integration tests when host-side tests cannot verify the behavior.
 
-## Activity-Based Reference Guide
+## Activity-based reference guide
 
-Consult these references based on what you're doing. Read the references for the relevant activity rather than loading the entire skill.
+Start with the most specific activity. Read its linked references and open other references only for questions that remain.
 
-### Writing New Tests
+### Writing new tests
 
-**When to use**: Creating test files, writing test cases, implementing test scenarios
-
-| Activity | Reference Files |
+| Activity | References |
 | --- | --- |
-| **Writing Compose UI tests** | [Test suite structure](core/test-suite-structure.md), [semantics and finders](core/semantics-finders.md), [assertions and actions](core/assertions-actions.md) |
-| **Testing a composable in isolation** | [Component testing](testing-patterns/component-testing.md), [test suite structure](core/test-suite-structure.md) |
-| **Choosing a rule or test function** | [Test suite structure](core/test-suite-structure.md#rule-and-test-functions-v2) |
-| **Writing accessibility or focus tests** | [Accessibility](testing-patterns/accessibility.md), [test architecture](architecture/test-architecture.md) |
-| **Writing screenshot or visual regression tests** | [Visual regression](testing-patterns/visual-regression.md), [runtime modes](core/runtime-modes.md#graphics-mode) |
-| **Using Compose Preview Screenshot Testing** | [Visual regression](testing-patterns/visual-regression.md#compose-preview-screenshot-testing) |
-| **Testing animations** | [Animations](testing-patterns/animations.md), [clock control](advanced/clock-control.md) |
-| **Setting up test data and fixtures** | [Test data and fakes](architecture/test-doubles.md#test-data-and-fakes), [component testing](testing-patterns/component-testing.md) |
+| **Writing a UI journey or integration test** | [Test suite structure](core/test-suite-structure.md), [finders](core/semantics-finders.md), [assertions and actions](core/assertions-actions.md) |
+| **Testing a composable in isolation** | [Component testing](testing-patterns/component-testing.md), [rules and test functions](core/test-suite-structure.md#rule-and-test-functions-v2) |
+| **Testing a REST client or repository** | [API testing](testing-patterns/api-testing.md), [test architecture](architecture/test-architecture.md) |
+| **Testing GraphQL queries, mutations, or errors** | [GraphQL testing](testing-patterns/graphql-testing.md), [API testing](testing-patterns/api-testing.md) |
+| **Testing screenshots or custom drawings** | [Visual regression](testing-patterns/visual-regression.md), [Canvas and drawing](testing-patterns/canvas-drawing.md) |
+| **Extracting screen helpers** | [Screen helpers](core/screen-helpers.md), [test suite structure](core/test-suite-structure.md) |
+| **Setting up fixtures and test data** | [Fixtures and hooks](core/fixtures-hooks.md), [test data](core/test-data.md) |
+| **Testing login, logout, sessions, or account recovery** | [Authentication](advanced/authentication.md), [authentication flows](advanced/authentication-flows.md) |
+| **Testing animation, date, or time** | [Clock control](advanced/clock-control.md), [animations](testing-patterns/animations.md) |
+| **Testing document selection, uploads, and downloads** | [File operations](testing-patterns/file-operations.md), [file transfers](testing-patterns/file-upload-download.md) |
+| **Testing forms and validation** | [Forms and validation](testing-patterns/forms-validation.md) |
+| **Testing drag, drop, or reorder** | [Drag and drop](testing-patterns/drag-drop.md) |
+| **Testing accessibility or focus** | [Accessibility](testing-patterns/accessibility.md) |
+| **Testing security behavior** | [Security testing](testing-patterns/security-testing.md) |
+| **Grouping, filtering, or marking tests** | [Annotations](core/annotations.md), [test tags](core/test-tags.md) |
+| **Testing embedded web content, including iframes** | [WebView](android-apis/webview.md) |
+| **Testing locales, formatting, or RTL** | [Internationalization](testing-patterns/i18n.md) |
+| **Testing installed Android behavior or a flow shared with Electron or a browser extension** | [Platform boundaries](testing-patterns/platform-boundaries.md), [system UI](android-apis/system-ui.md) |
 
-### Mobile & Responsive Testing
+### Mobile and responsive testing
 
-**When to use**: Testing touch interactions, input modes, adaptive layouts, localization, or Android configurations
-
-| Activity | Reference Files |
+| Activity | References |
 | --- | --- |
-| **Testing clicks, gestures, or scrolling** | [Assertions and actions](core/assertions-actions.md), [semantics and finders](core/semantics-finders.md) |
-| **Testing keyboard input, focus, or text entry** | [Assertions and actions](core/assertions-actions.md), [accessibility](testing-patterns/accessibility.md), [configuration](core/configuration.md#input-mode) |
-| **Testing sizes, font scale, locales, or RTL** | [Device configuration](advanced/device-configuration.md) |
-| **Testing resource qualifiers or SDK variants** | [Device configuration](advanced/device-configuration.md), [configuration](core/configuration.md) |
+| **Simulating configurations and screen sizes** | [Device configuration](advanced/device-configuration.md) |
+| **Testing touch, scroll, or text entry** | [Assertions and actions](core/assertions-actions.md), [device configuration](advanced/device-configuration.md) |
+| **Testing keyboard input or navigation** | [Accessibility](testing-patterns/accessibility.md), [input mode](core/configuration.md#input-mode) |
+| **Testing breakpoints, font scale, or resource variants** | [Device configuration](advanced/device-configuration.md), [visual regression](testing-patterns/visual-regression.md) |
+| **Testing system UI, predictive back, or cutouts** | [System UI](android-apis/system-ui.md) |
 
-### Debugging & Troubleshooting
+### Real-time testing and Android APIs
 
-**When to use**: Test failures, missing or ambiguous nodes, timeouts, unexpected behavior
-
-| Activity | Reference Files |
+| Activity | References |
 | --- | --- |
-| **Debugging test failures** | [Debugging](debugging/debugging.md), [running tests](infrastructure-ci-cd/test-execution.md) |
-| **Fixing flaky tests** | [Flaky tests](debugging/flaky-tests.md), [synchronization](core/synchronization.md), [running tests](infrastructure-ci-cd/test-execution.md#force-tests-to-run) |
-| **Fixing missing or ambiguous nodes** | [Semantics and finders](core/semantics-finders.md), [debugging](debugging/debugging.md#semantics-tree-printing) |
-| **Investigating timeouts, race conditions, or idle failures** | [Synchronization](core/synchronization.md), [coroutines](testing-patterns/coroutines.md), [runtime modes](core/runtime-modes.md) |
-| **Inspecting logs, screenshots, or the Robolectric Simulator** | [Debugging](debugging/debugging.md), [visual regression](testing-patterns/visual-regression.md) |
+| **Testing WebSocket or event-stream UI** | [Real-time updates](android-apis/realtime.md) |
+| **Testing location, permissions, clipboard, camera, microphone, or notifications** | [Platform services](android-apis/platform-services.md), [system UI](android-apis/system-ui.md) |
+| **Testing dialogs, external activities, or browser redirects** | [Multiple surfaces](advanced/multi-context.md) |
+| **Testing OAuth or provider handoffs** | [Third-party integrations](advanced/third-party.md), [multiple surfaces](advanced/multi-context.md) |
 
-### Error & Edge Case Testing
+### Debugging and troubleshooting
 
-**When to use**: Testing UI states, validation, lifecycle changes, or state restoration
-
-| Activity | Reference Files |
+| Activity | References |
 | --- | --- |
-| **Testing loading, empty, error, or form validation states** | [Component testing](testing-patterns/component-testing.md), [assertions and actions](core/assertions-actions.md), [test doubles](architecture/test-doubles.md) |
-| **Waiting for external work to finish** | [Synchronization](core/synchronization.md#waiting-for-conditions) |
-| **Testing restored state or Activity recreation** | [State restoration](testing-patterns/state-restoration.md), [test doubles](architecture/test-doubles.md#activity-lifecycle) |
+| **Debugging a failing test or collecting evidence** | [Debugging](debugging/debugging.md), [reporting](infrastructure-ci-cd/reporting.md) |
+| **Fixing flaky tests, state leaks, or parallel-only failures** | [Flaky tests](debugging/flaky-tests.md), [fixtures and hooks](core/fixtures-hooks.md), [parallel execution](infrastructure-ci-cd/parallel-sharding.md) |
+| **Fixing missing or ambiguous nodes** | [Finders](core/semantics-finders.md), [debugging](debugging/debugging.md#semantics-tree-printing) |
+| **Debugging deadlines, races, or idle failures** | [Synchronization](core/synchronization.md), [coroutines](testing-patterns/coroutines.md), [runtime modes](core/runtime-modes.md) |
+| **Inspecting logs or unexpected exceptions** | [Logging](debugging/logging.md), [debugging](debugging/debugging.md) |
 
-### Architecture Decisions
+### Errors and edge cases
 
-**When to use**: Choosing test types, test boundaries, or test doubles
-
-| Activity | Reference Files |
+| Activity | References |
 | --- | --- |
-| **Choosing a Robolectric or device test** | [Test architecture](architecture/test-architecture.md) |
-| **Choosing what to fake, mock, or shadow** | [Test doubles](architecture/test-doubles.md) |
-| **Replacing external services with test data** | [Test data and fakes](architecture/test-doubles.md#test-data-and-fakes), [Hilt setup](frameworks/compose-integrations.md#hilt) |
+| **Testing errors, recovery, loading, or empty content** | [Error testing](debugging/error-testing.md) |
+| **Simulating failure, delay, or lost connectivity** | [Error testing](debugging/error-testing.md), [network doubles](advanced/network-advanced.md) |
+| **Testing offline data, scheduled sync, or an embedded PWA's service-worker boundary** | [Background work](android-apis/background-work.md), [WebView](android-apis/webview.md) |
+| **Testing validation errors** | [Forms and validation](testing-patterns/forms-validation.md), [error testing](debugging/error-testing.md) |
+| **Testing restoration or Activity recreation** | [State restoration](testing-patterns/state-restoration.md) |
+
+### Multi-user testing and collaboration
+
+| Activity | References |
+| --- | --- |
+| **Testing multiple users, accounts, or roles** | [Multi-user testing](advanced/multi-user.md), [authentication](advanced/authentication.md) |
+| **Testing concurrent edits or real-time collaboration** | [Multi-user testing](advanced/multi-user.md), [real-time updates](android-apis/realtime.md) |
+
+### Architecture decisions
+
+| Activity | References |
+| --- | --- |
+| **Choosing between screen helpers, fixtures, and plain functions** | [Helpers versus fixtures](architecture/helpers-vs-fixtures.md) |
+| **Choosing JVM, Robolectric, device, or service integration** | [Test architecture](architecture/test-architecture.md) |
+| **Choosing a fake, mock, shadow, or real dependency** | [Test doubles](architecture/test-doubles.md) |
 | **Organizing test content and source sets** | [Test suite structure](core/test-suite-structure.md), [test architecture](architecture/test-architecture.md#source-sets) |
 
-### Android APIs
+### Framework-specific testing
 
-**When to use**: Testing across Compose, Android Views, Activities, or Android system UI
-
-| Activity | Reference Files |
+| Activity | References |
 | --- | --- |
-| **Testing Compose alongside Espresso or Android Views** | [Interoperability](advanced/interoperability.md), [test suite structure](core/test-suite-structure.md#androidx-test) |
-| **Using UiAutomator or testing system UI, predictive back, or cutouts** | [System UI](android-apis/system-ui.md), [interoperability](advanced/interoperability.md) |
-| **Using Activity resources or an existing Activity** | [Test suite structure](core/test-suite-structure.md#setting-content), [component testing](testing-patterns/component-testing.md) |
+| **Testing Navigation Compose** | [Navigation](frameworks/navigation.md), [Navigation Compose setup](frameworks/compose-integrations.md#navigation-compose) |
+| **Replacing dependencies with Hilt** | [Hilt](frameworks/compose-integrations.md#hilt), [application class](core/configuration.md#application-class) |
+| **Testing Glance or agent-driven Compose UI** | [Compose integrations](frameworks/compose-integrations.md) |
+| **Testing state, overlays, or lifecycle-aware UI** | [State and lifecycle](frameworks/state-lifecycle.md) |
+| **Testing mixed Views, Fragments, or Compose** | [Interoperability](advanced/interoperability.md), [AndroidX Test](core/test-suite-structure.md#androidx-test) |
 
-### Framework-Specific Testing
+### Refactoring and maintenance
 
-**When to use**: Testing Compose alongside AndroidX libraries or Hilt
-
-| Activity | Reference Files |
+| Activity | References |
 | --- | --- |
-| **Testing Navigation Compose or navigation callbacks** | [Compose integrations](frameworks/compose-integrations.md#navigation-compose) |
-| **Setting up Hilt with Robolectric** | [Compose integrations](frameworks/compose-integrations.md#hilt), [configuration](core/configuration.md#application-class) |
-| **Testing Glance widgets or agent-driven Compose UI** | [Compose integrations](frameworks/compose-integrations.md), [component testing](testing-patterns/component-testing.md) |
+| **Refactoring repeated actions, setup, or test data** | [Screen helpers](core/screen-helpers.md), [fixtures and hooks](core/fixtures-hooks.md), [test data](core/test-data.md) |
+| **Replacing brittle finders or sleeps** | [Finders](core/semantics-finders.md), [synchronization](core/synchronization.md) |
+| **Migrating Compose testing v1 to v2** | [V2 APIs](core/test-suite-structure.md#v2-apis), [coroutines](testing-patterns/coroutines.md), [Compose test environment](core/configuration.md#compose-test-environment) |
+| **Moving a device test to Robolectric** | [Test architecture](architecture/test-architecture.md), [Robolectric setup](core/test-suite-structure.md#running-on-robolectric), [configuration](core/configuration.md) |
+| **Reviewing test organization and isolation** | [Test suite structure](core/test-suite-structure.md), [screen helpers](core/screen-helpers.md), [flaky tests](debugging/flaky-tests.md) |
 
-### Refactoring & Maintenance
+### Infrastructure and configuration
 
-**When to use**: Reviewing or improving existing tests, updating APIs, reducing duplication
-
-| Activity | Reference Files |
+| Activity | References |
 | --- | --- |
-| **Migrating Compose testing v1 to v2** | [Test suite structure](core/test-suite-structure.md#v2-apis), [coroutines](testing-patterns/coroutines.md), [configuration](core/configuration.md#compose-test-environment) |
-| **Moving a device test to Robolectric** | [Test architecture](architecture/test-architecture.md), [configuration](core/configuration.md), [test suite structure](core/test-suite-structure.md#running-on-robolectric) |
-| **Replacing brittle finders or explicit waits** | [Semantics and finders](core/semantics-finders.md), [synchronization](core/synchronization.md) |
-| **Reviewing test setup and isolation** | [Test suite structure](core/test-suite-structure.md), [component testing](testing-patterns/component-testing.md), [flaky tests](debugging/flaky-tests.md) |
-
-### Infrastructure & Configuration
-
-**When to use**: Installing dependencies, configuring the Android build, running selected tests, or setting up CI
-
-| Activity | Reference Files |
-| --- | --- |
-| **Setting up Robolectric and Compose test dependencies** | [Configuration](core/configuration.md), [test suite structure](core/test-suite-structure.md) |
-| **Configuring SDKs, test resources, or the JDK** | [Configuration](core/configuration.md), [CI/CD](infrastructure-ci-cd/ci-cd.md) |
-| **Configuring an experimental AGP test suite** | [Configuration](core/configuration.md#experimental-agp-unit-test-suites), [running the suite](infrastructure-ci-cd/test-execution.md#run-experimental-agp-unit-test-suites) |
+| **Configuring Gradle, Android resources, SDKs, or JDK** | [Configuration](core/configuration.md), [projects and dependencies](core/projects-dependencies.md) |
+| **Planning suite setup and teardown** | [Global setup](core/global-setup.md) |
+| **Configuring an experimental AGP test suite** | [AGP unit test suites](core/configuration.md#experimental-agp-unit-test-suites), [execution](infrastructure-ci-cd/test-execution.md#run-experimental-agp-unit-test-suites) |
 | **Setting up CI, mirrors, or offline SDK dependencies** | [CI/CD](infrastructure-ci-cd/ci-cd.md) |
-| **Filtering tests by variant, class, or method** | [Running tests](infrastructure-ci-cd/test-execution.md) |
-| **Grouping, skipping, or running tests across SDKs** | [JUnit 4 categories and annotations](infrastructure-ci-cd/test-execution.md#group-and-skip-tests), [Robolectric SDK configuration](core/configuration.md#sdk-level), [`robolectric.enabledSdks`](infrastructure-ci-cd/ci-cd.md#system-properties) |
-| **Collecting test reports, configuring parallel runs, or generating coverage** | [Running tests](infrastructure-ci-cd/test-execution.md), [CI/CD](infrastructure-ci-cd/ci-cd.md) |
+| **Setting up GitHub Actions** | [GitHub Actions](infrastructure-ci-cd/github-actions.md) |
+| **Setting up GitLab CI** | [GitLab](infrastructure-ci-cd/gitlab.md) |
+| **Setting up Jenkins, CircleCI, or Azure Pipelines** | [Other CI providers](infrastructure-ci-cd/other-providers.md) |
+| **Running in a container** | [Containers](infrastructure-ci-cd/docker.md) |
+| **Filtering by variant, class, method, category, or SDK** | [Test execution](infrastructure-ci-cd/test-execution.md), [test tags](core/test-tags.md), [SDK levels](core/configuration.md#sdk-level) |
+| **Configuring parallel runs and CI partitions** | [Parallel execution](infrastructure-ci-cd/parallel-sharding.md) |
+| **Improving test-suite throughput** | [Suite performance](infrastructure-ci-cd/performance.md), [test suite structure](core/test-suite-structure.md) |
+| **Collecting reports and diagnostics** | [Reporting](infrastructure-ci-cd/reporting.md) |
+| **Generating code coverage** | [Test coverage](infrastructure-ci-cd/test-coverage.md) |
 
-### Advanced Patterns
+### Advanced patterns
 
-**When to use**: Controlling virtual time, synchronizing work outside Compose, or configuring Android runtime behavior
-
-| Activity | Reference Files |
+| Activity | References |
 | --- | --- |
-| **Controlling virtual time or coroutine dispatch** | [Clock control](advanced/clock-control.md), [coroutines](testing-patterns/coroutines.md) |
-| **Registering idling resources or waiting on external work** | [Synchronization](core/synchronization.md) |
-| **Configuring looper, graphics, or SQLite modes** | [Runtime modes](core/runtime-modes.md), [configuration](core/configuration.md) |
-| **Using custom semantics or Robolectric shadows** | [Semantics and finders](core/semantics-finders.md#custom-semantics-properties), [test doubles](architecture/test-doubles.md#custom-shadows) |
+| **Replacing transport responses, GraphQL operations, or browser HAR fixtures** | [Network doubles](advanced/network-advanced.md), [GraphQL testing](testing-patterns/graphql-testing.md) |
+| **Faking OAuth, payment, email, SMS, or analytics integrations** | [Third-party integrations](advanced/third-party.md) |
+| **Controlling frame time, wall time, or coroutine scheduling** | [Clock control](advanced/clock-control.md), [coroutines](testing-patterns/coroutines.md) |
+| **Waiting for external work or registering idling resources** | [Synchronization](core/synchronization.md) |
+| **Configuring looper, graphics, SQLite, or shadows** | [Runtime modes](core/runtime-modes.md), [test doubles](architecture/test-doubles.md#custom-shadows) |
+| **Testing startup, frame timing, or Web Vitals for embedded content** | [App performance testing](testing-patterns/performance-testing.md) |
+| **Using official snapshot tools** | [Compose Preview Screenshot Testing](testing-patterns/visual-regression.md#compose-preview-screenshot-testing) |
+| **Recording steps, skipping, or adding categories** | [Annotations](core/annotations.md), [test tags](core/test-tags.md) |
 
-## Quick Decision Tree
+## Quick decision tree
 
 ```text
 What are you doing?
 │
 ├─ Writing a new test?
-│  ├─ UI behavior → core/test-suite-structure.md, core/semantics-finders.md, core/assertions-actions.md
-│  ├─ Isolated composable → testing-patterns/component-testing.md
-│  ├─ Accessibility or keyboard focus → testing-patterns/accessibility.md
-│  ├─ Test data or fixtures → architecture/test-doubles.md
-│  └─ Screenshot or animation → testing-patterns/visual-regression.md, testing-patterns/animations.md
+│  ├─ UI journey: read core/test-suite-structure.md, core/semantics-finders.md, core/assertions-actions.md
+│  ├─ Isolated composable: read testing-patterns/component-testing.md
+│  ├─ REST or GraphQL: read testing-patterns/api-testing.md or testing-patterns/graphql-testing.md
+│  ├─ Screenshot or custom drawing: read testing-patterns/visual-regression.md or testing-patterns/canvas-drawing.md
+│  ├─ Accessibility: read testing-patterns/accessibility.md
+│  ├─ Responsive layout or RTL: read advanced/device-configuration.md or testing-patterns/i18n.md
+│  └─ Form or drag interaction: read testing-patterns/forms-validation.md or testing-patterns/drag-drop.md
 │
-├─ Testing specific behavior?
-│  ├─ Touch, text entry, or scrolling → core/assertions-actions.md
-│  ├─ Layout, localization, or font scale → advanced/device-configuration.md
-│  ├─ State restoration → testing-patterns/state-restoration.md
-│  ├─ Loading, errors, or validation → testing-patterns/component-testing.md, architecture/test-doubles.md
-│  ├─ Views, Espresso, or system UI → advanced/interoperability.md, android-apis/system-ui.md
-│  └─ Navigation, Hilt, Glance, or A2UI → frameworks/compose-integrations.md
+├─ Testing a specific feature?
+│  ├─ Document or transfer: read testing-patterns/file-operations.md or testing-patterns/file-upload-download.md
+│  ├─ Time, animation, or restoration: read advanced/clock-control.md, testing-patterns/animations.md or testing-patterns/state-restoration.md
+│  ├─ Real-time update or concurrent role: read android-apis/realtime.md or advanced/multi-user.md
+│  ├─ Platform service or OS-owned UI: read android-apis/platform-services.md or android-apis/system-ui.md
+│  ├─ External activity or third party: read advanced/multi-context.md or advanced/third-party.md
+│  ├─ WebView or iframe: read android-apis/webview.md
+│  ├─ Offline work or PWA boundary: read android-apis/background-work.md
+│  └─ Security or performance: read testing-patterns/security-testing.md or testing-patterns/performance-testing.md
 │
 ├─ Choosing test architecture?
-│  ├─ Robolectric versus device → architecture/test-architecture.md
-│  └─ Fakes or shadows → architecture/test-doubles.md
+│  ├─ Reuse: read architecture/helpers-vs-fixtures.md
+│  ├─ Test layer: read architecture/test-architecture.md
+│  ├─ Mock or real dependency: read architecture/test-doubles.md
+│  └─ Suite organization: read core/test-suite-structure.md
 │
-├─ Test is failing or flaky?
-│  ├─ Missing or ambiguous node → core/semantics-finders.md, debugging/debugging.md
-│  ├─ Timeout or race condition → debugging/flaky-tests.md, core/synchronization.md
-│  ├─ Clock, looper, or coroutine scheduler → advanced/clock-control.md, core/runtime-modes.md, testing-patterns/coroutines.md
-│  └─ Logs, screenshots, or simulator → debugging/debugging.md
+├─ Using a framework integration?
+│  ├─ Navigation or lifecycle: read frameworks/navigation.md or frameworks/state-lifecycle.md
+│  ├─ Hilt, Glance, or A2UI: read frameworks/compose-integrations.md
+│  ├─ Android View or Espresso: read advanced/interoperability.md
+│  └─ Installed app, Electron, or extension boundary: read testing-patterns/platform-boundaries.md
 │
-├─ Refactoring existing tests?
-│  ├─ v1 to v2 → core/test-suite-structure.md, testing-patterns/coroutines.md, core/configuration.md
-│  └─ Device to Robolectric → architecture/test-architecture.md, core/configuration.md
+├─ Testing authentication?
+│  ├─ Account or session: read advanced/authentication.md
+│  └─ Recovery, MFA, or expiration: read advanced/authentication-flows.md
 │
-└─ Setting up infrastructure or running a subset?
-   ├─ Dependencies, Android resources, JDK, or SDK → core/configuration.md
-   ├─ CI or dependency downloads → infrastructure-ci-cd/ci-cd.md
-   ├─ Categories, skipped tests, or SDK matrices → infrastructure-ci-cd/test-execution.md, core/configuration.md
-   └─ Variant, class, method, parallelism, or reports → infrastructure-ci-cd/test-execution.md
+├─ Debugging a failure?
+│  ├─ Flake or isolation: read debugging/flaky-tests.md, core/fixtures-hooks.md
+│  ├─ Missing or ambiguous node: read core/semantics-finders.md, debugging/debugging.md
+│  ├─ Await, clock, or scheduler: read core/synchronization.md, testing-patterns/coroutines.md or core/runtime-modes.md
+│  ├─ Parallel-only failure: read infrastructure-ci-cd/parallel-sharding.md
+│  └─ Logs, exception, or evidence: read debugging/logging.md, debugging/debugging.md
+│
+├─ Testing an error scenario?
+│  ├─ Error, loading, or offline state: read debugging/error-testing.md
+│  ├─ Transport failure: read advanced/network-advanced.md
+│  ├─ Offline retry or work: read android-apis/background-work.md
+│  └─ Validation: read testing-patterns/forms-validation.md
+│
+├─ Refactoring?
+│  ├─ Reuse operations, setup, or data: read core/screen-helpers.md, core/fixtures-hooks.md or core/test-data.md
+│  ├─ Brittle finder: read core/semantics-finders.md
+│  └─ Migrate runner or API: read core/test-suite-structure.md, core/configuration.md
+│
+├─ Setting up infrastructure?
+│  ├─ CI baseline or provider: read infrastructure-ci-cd/ci-cd.md, infrastructure-ci-cd/github-actions.md, infrastructure-ci-cd/gitlab.md or infrastructure-ci-cd/other-providers.md
+│  ├─ Container: read infrastructure-ci-cd/docker.md
+│  ├─ Parallelism or throughput: read infrastructure-ci-cd/parallel-sharding.md or infrastructure-ci-cd/performance.md
+│  ├─ Reports or coverage: read infrastructure-ci-cd/reporting.md or infrastructure-ci-cd/test-coverage.md
+│  └─ Build setup, dependencies, or teardown: read core/configuration.md, core/projects-dependencies.md or core/global-setup.md
+│
+└─ Organizing or running a subset?
+   ├─ Skip conditions or test steps: read core/annotations.md
+   ├─ Groups and PR versus nightly runs: read core/test-tags.md, infrastructure-ci-cd/ci-cd.md
+   └─ Variant, class, method, or SDK: read infrastructure-ci-cd/test-execution.md, core/configuration.md
 ```
 
-## Official Documentation
+## Official documentation
 
-Check the cited sources against the project's dependency versions before using an API or changing configuration. If the selected reference does not cover the question, consult the official documentation:
+Use the cited docs to check API versions and runner support. For topics beyond the references, consult the official guides, API docs, or release notes.
 
 - [Compose testing guide](https://developer.android.com/develop/ui/compose/testing) and [testing cheatsheet](https://developer.android.com/develop/ui/compose/testing/testing-cheatsheet)
-- [Compose UI test API reference](https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary), [v2 test functions](https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary), and [v2 JUnit rules](https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/v2/package-summary)
+- [Compose UI test APIs](https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary), [v2 test functions](https://developer.android.com/reference/kotlin/androidx/compose/ui/test/v2/package-summary), and [v2 JUnit rules](https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/v2/package-summary)
 - [Compose UI release notes](https://developer.android.com/jetpack/androidx/releases/compose-ui)
-- [Robolectric documentation](https://robolectric.org/), [compatibility table](https://robolectric.org/compatibility_table/), and [releases](https://github.com/robolectric/robolectric/releases)
-- [Android's Robolectric guide](https://developer.android.com/training/testing/local-tests/robolectric) and [Android test commands](https://developer.android.com/studio/test/command-line)
+- [Android's Robolectric guide](https://developer.android.com/training/testing/local-tests/robolectric), [Robolectric documentation](https://robolectric.org/), and [compatibility table](https://robolectric.org/compatibility_table/)
+- [Android test commands](https://developer.android.com/studio/test/command-line) and [Gradle test execution](https://docs.gradle.org/current/userguide/java_testing.html)
 
-Use the quoted official documentation for API and setup guidance. Read each excerpt in the context of its source, including its version and test environment. If you cannot substantiate a recommendation, say so.
-
-## Test Validation Loop
+## Test validation loop
 
 After writing or modifying tests:
 
-1. **Run tests**: Select the actual module and variant. Follow the [local test commands](infrastructure-ci-cd/test-execution.md#run-local-tests) or [AGP test suite commands](infrastructure-ci-cd/test-execution.md#run-experimental-agp-unit-test-suites) for the project's setup. Use the project's device test task when the scenario requires a device. Filter by class or method where useful.
-2. **If tests fail**:
-   - Review the failure output and [test reports](infrastructure-ci-cd/test-execution.md#test-reports). Inspect the [semantics tree and diagnostics](debugging/debugging.md) when applicable.
-   - Fix the cause in the test, implementation, or test configuration.
-   - Re-run the tests.
-3. **Only proceed when all tests pass**. Report a run that is blocked, skipped, or has no matching tests as unverified.
-4. **Run critical tests multiple times**. Add `--rerun` to [force the selected Gradle test task to run](infrastructure-ci-cd/test-execution.md#force-tests-to-run) each time. Report any intermittent failure.
+1. **Run the tests.** Select the real module and variant. For a local Android app module named `app` with a `debug` variant, start with `./gradlew :app:testDebugUnitTest`. Use the [project's test task and filters](infrastructure-ci-cd/test-execution.md#run-local-tests), including a device task when the behavior requires one.
+2. **If tests fail, diagnose, fix, and rerun.** Read the [test report](infrastructure-ci-cd/test-execution.md#test-reports) and inspect the relevant [semantics, clocks, logs, or artifacts](debugging/debugging.md). Fix the cause in the test, app, or build. Run the affected test first, then the relevant suite.
+3. **Confirm the intended tests ran and passed.** Report skipped, unmatched, or blocked tests as unverified.
+4. **Repeat critical tests five times.** On Gradle 7.6 or newer, pass [`--rerun` to the variant task that executes the tests](infrastructure-ci-cd/test-execution.md#force-tests-to-run) each time. For an aggregate task such as `test`, or on older releases, use `--rerun-tasks`. Confirm the tests executed each time, compare results, and investigate intermittent failures.

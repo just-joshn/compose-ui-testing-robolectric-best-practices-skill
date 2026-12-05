@@ -18,11 +18,14 @@ def main(argv):
     unmatched = 0
     for rel in files:
         text = (SKILL / rel).read_text()
+        excerpts = units(text)
+        if not excerpts:
+            continue
         path = LEDGER / (rel + ".json")
         old = {e["text"]: canonical(e["url"]) for e in json.loads(path.read_text())["units"]} if path.exists() else {}
         listed = source_urls(text)
         rows = []
-        for excerpt in units(text):
+        for excerpt in excerpts:
             candidates = dict.fromkeys([old.get(excerpt.text), *listed])
             url = next((u for u in candidates if u in listed and not locate(excerpt, official_pages(u))[0]), None)
             if url is None:

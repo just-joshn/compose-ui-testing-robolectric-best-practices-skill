@@ -9,8 +9,9 @@
 5. [Coroutines and the Clock](#coroutines-and-the-clock)
 6. [Animation Testing](#animation-testing)
 7. [Optimize animation tests](#optimize-animation-tests)
-8. [Related References](#related-references)
-9. [Sources](#sources)
+8. [Wall time and scheduled work](#wall-time-and-scheduled-work)
+9. [Related References](#related-references)
+10. [Sources](#sources)
 
 ## mainClock
 
@@ -195,6 +196,14 @@ fun runWithoutImplicitWaitSample() = runComposeUiTest {
 }
 ```
 
+## Wall time and scheduled work
+
+Sources: [Java Clock](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Clock.html), [Compose synchronization](https://developer.android.com/develop/ui/compose/testing/synchronization), [Android coroutine testing](https://developer.android.com/kotlin/coroutines/test)
+
+`mainClock` advances Compose time. It leaves the current date, default time zone, backend clock, and unrelated schedulers unchanged. Inject `java.time.Clock` before creating the state holder. Check Android API support or configure desugaring. Use fixed UTC instants and named zones to test relative timestamps, month-end billing, expiry, and daylight saving time. The same instant can fall in December in Los Angeles and January in Tokyo. Prefer an injected zone and restore any process-wide defaults in teardown.
+
+Set the clock and scheduler before creating the screen. Use the scheduler that runs the countdown, debounce, refresh, or notification queue. Assert before and after each deadline. Check call counts where they matter. Advance Compose frames separately for recomposition or animation. For external work, use an idling resource or bounded `waitUntil`.
+
 ## Related References
 
 - [Synchronization & Waiting](../core/synchronization.md)
@@ -208,3 +217,5 @@ fun runWithoutImplicitWaitSample() = runComposeUiTest {
 - https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule
 - https://developer.android.com/develop/ui/compose/animation/testing
 - https://developer.android.com/develop/ui/compose/testing/synchronization
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Clock.html
+- https://developer.android.com/kotlin/coroutines/test

@@ -7,8 +7,10 @@
 3. [Accessibility Checks (Device Tests)](#accessibility-checks-device-tests)
 4. [Focus Navigation Tests](#focus-navigation-tests)
 5. [Input Mode](#input-mode)
-6. [Related References](#related-references)
-7. [Sources](#sources)
+6. [Coverage across flows](#coverage-across-flows)
+7. [Semantic state fixture](#semantic-state-fixture)
+8. [Related References](#related-references)
+9. [Sources](#sources)
 
 ## Manual and Automated Testing
 
@@ -273,6 +275,51 @@ class FocusTest {
 }
 ```
 
+## Coverage across flows
+
+Sources: [Compose accessibility testing](https://developer.android.com/develop/ui/compose/accessibility/testing), [Compose semantics](https://developer.android.com/develop/ui/compose/accessibility/semantics), [Focus testing](https://developer.android.com/develop/ui/compose/touch-input/focus/testing-focus)
+
+Check critical screens and states. Assert labels, roles, toggle and expanded states, error descriptions, and available live-region semantics. Use TalkBack on a device to verify what it announces. Use Android accessibility checks for Compose rather than web ARIA or axe rules.
+
+Use only the keyboard to move focus forward and backward, dismiss dialogs, and check that focus returns to the trigger. If focus should remain inside a modal, traverse its controls and assert whether focus leaves it. Test shortcuts after launch and while the embedded view has focus. Verify window-level routing on a device. Check contrast and touch targets with Android accessibility checks and manual inspection. Use supported Android settings for high contrast and reduced motion. Document specific exceptions and review them later.
+
+## Semantic state fixture
+
+Sources: [Compose semantics](https://developer.android.com/develop/ui/compose/accessibility/semantics), [Compose testing APIs](https://developer.android.com/develop/ui/compose/testing/apis), [Compose v2 JUnit rules](https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/v2/package-summary)
+
+This JUnit 4 test uses Material 3, Foundation, and the v2 Compose rule. It verifies the switch state and click action through semantics. Use TalkBack on a device to verify the spoken result.
+
+```kotlin
+import androidx.compose.material3.Switch
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+class SemanticsTest {
+    @get:Rule val rule = createComposeRule()
+
+    @Test fun switchExposesChangingState() {
+        rule.setContent {
+            var checked by remember { mutableStateOf(false) }
+            Switch(checked = checked, onCheckedChange = { checked = it },
+                modifier = Modifier.semantics { contentDescription = "Email alerts" })
+        }
+        val toggle = rule.onNodeWithContentDescription("Email alerts")
+        toggle.assertIsOff().performClick().assertIsOn()
+        toggle.performClick().assertIsOff()
+    }
+}
+```
+
 ## Related References
 
 - [Semantics & Finders](../core/semantics-finders.md)
@@ -282,8 +329,11 @@ class FocusTest {
 
 ## Sources
 
+- https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/v2/package-summary
 - https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary
 - https://developer.android.com/develop/ui/compose/accessibility/testing
+- https://developer.android.com/develop/ui/compose/accessibility/semantics
+- https://developer.android.com/develop/ui/compose/testing/apis
 - https://developer.android.com/develop/ui/compose/testing/semantics
 - https://developer.android.com/develop/ui/compose/testing/migrate-v2
 - https://developer.android.com/develop/ui/compose/touch-input/focus/testing-focus

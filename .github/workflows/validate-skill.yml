@@ -35,6 +35,12 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Install validator dependencies
+        run: |
+          python3 -m venv .cache/validation
+          .cache/validation/bin/python3 -m pip install -r requirements-dev.txt
+          echo "$PWD/.cache/validation/bin" >> "$GITHUB_PATH"
+
       - name: Check skill
         run: python3 scripts/check_skill.py
 

@@ -3,15 +3,18 @@
 import re
 import sys
 
+import yaml
+
 from official import FENCE, H2, ROOT, SKILL, LEDGER, is_allowed
+from verify_claims import units
 
 UNVERIFIED_SECTION_LINE = {
     "Table of Contents": re.compile(r"\d+\. \[[^\]]+\]\(#[\w-]+\)"),
     "Related References": re.compile(r"- \[[^\]]+\]\((?!https?:)[^)\s]+\.md(?:#[\w-]+)?\)"),
     "Sources": re.compile(r"- https?://\S+"),
 }
-SKILL_REQUIRED = ["Activity-Based Reference Guide", "Quick Decision Tree",
-                  "Official Documentation", "Test Validation Loop"]
+SKILL_REQUIRED = ["Activity-based reference guide", "Quick decision tree",
+                  "Official documentation", "Test validation loop"]
 
 LINK = re.compile(r"\[([^\]]*)\]\(([^)\s]+)\)")
 URL = re.compile(r"https?://[^\s)>`\"']+")
@@ -69,25 +72,43 @@ def section_errors(md, text):
                     yield f"'## {section}' link label must match its heading: {line[:80]}"
 
 
+def frontmatter_errors(text):
+    head = re.match(r"---\n(.*?)\n---\n", text, re.S)
+    if not head:
+        yield "SKILL.md: missing frontmatter"
+        return
+    try:
+        fields = yaml.safe_load(head[1])
+    except yaml.YAMLError as error:
+        yield f"SKILL.md: invalid YAML frontmatter: {error}"
+        return
+    if not isinstance(fields, dict):
+        yield "SKILL.md: frontmatter must be a YAML mapping"
+        return
+    if fields.get("name") != SKILL.name:
+        yield f"SKILL.md: name must be {SKILL.name}"
+    description = fields.get("description")
+    if not isinstance(description, str) or not description.strip():
+        yield "SKILL.md: missing description"
+    elif len(description) > 1024:
+        yield "SKILL.md: description exceeds 1024 characters"
+    if fields.get("disable-model-invocation") is True or fields.get("opencode/autoinvoke") is False:
+        yield "SKILL.md: automatic invocation must be enabled"
+
+
 def main():
     errors = []
+    license_file = SKILL / "LICENSE"
+    if not license_file.is_file() or license_file.read_bytes() != (ROOT / "LICENSE").read_bytes():
+        errors.append("The installed skill must contain the repository's MIT license")
     skill_md = SKILL / "SKILL.md"
     skill_text = skill_md.read_text()
-    head = re.match(r"---\n(.*?)\n---\n", skill_text, re.S)
-    if not head:
-        errors.append("SKILL.md: missing frontmatter")
-    else:
-        fm = head.group(1)
-        name = re.search(r"^name: (.+)$", fm, re.M)
-        if not name or name.group(1).strip() != SKILL.name:
-            errors.append(f"SKILL.md: name must be {SKILL.name}")
-        if not re.search(r"^description: .+", fm, re.M):
-            errors.append("SKILL.md: missing description")
+    errors.extend(frontmatter_errors(skill_text))
 
     headings = re.findall(r"^## (.+)$", FENCE.sub("", skill_text), re.M)
     if headings != SKILL_REQUIRED:
         errors.append("SKILL.md: activity guide, decision tree, sources, or validation loop missing or out of order")
-    activity_guide, _, decision_tree = skill_text.partition("## Quick Decision Tree")
+    activity_guide, _, decision_tree = skill_text.partition("## Quick decision tree")
     routes = {target.partition("#")[0] for _, target in LINK.findall(activity_guide)}
     tree_paths = set(REFERENCE_PATH.findall(decision_tree.split("## ", 1)[0]))
     if not tree_paths:
@@ -96,7 +117,17 @@ def main():
         errors.append(f"SKILL.md: decision tree path is not in the activity guide: {path}")
 
     references = set(SKILL.rglob("*.md")) - {skill_md}
-    expected_ledgers = {LEDGER / (md.relative_to(SKILL).as_posix() + ".json") for md in references}
+    reference_paths = {md.relative_to(SKILL).as_posix() for md in references}
+    for row in activity_guide.splitlines():
+        if not row.startswith("| **"):
+            continue
+        targets = {target.partition("#")[0] for _, target in LINK.findall(row)}
+        if not targets or targets - reference_paths:
+            errors.append(f"SKILL.md: activity must link to local references: {row.split('|')[1].strip()}")
+    expected_ledgers = {
+        LEDGER / (md.relative_to(SKILL).as_posix() + ".json")
+        for md in references if units(md.read_text())
+    }
     actual_ledgers = set(LEDGER.rglob("*.json"))
     for missing in sorted(expected_ledgers - actual_ledgers):
         errors.append(f"missing ledger {missing.relative_to(ROOT)}")

@@ -165,58 +165,6 @@
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsMatcher"
     },
     {
-      "text": "Some nodes merge the semantics information of their children. For example, a button with two text elements merges the text element labels:",
-      "url": "https://developer.android.com/develop/ui/compose/testing/apis"
-    },
-    {
-      "text": "MyButton {\n    Text(\"Hello\")\n    Text(\"World\")\n}",
-      "url": "https://developer.android.com/develop/ui/compose/testing/apis"
-    },
-    {
-      "text": "From a test, use `printToLog()` to show the semantics tree:",
-      "url": "https://developer.android.com/develop/ui/compose/testing/apis"
-    },
-    {
-      "text": "composeTestRule.onRoot().printToLog(\"TAG\")",
-      "url": "https://developer.android.com/develop/ui/compose/testing/apis"
-    },
-    {
-      "text": "This code prints the following output:",
-      "url": "https://developer.android.com/develop/ui/compose/testing/apis"
-    },
-    {
-      "text": "Node #1 at (...)px\n |-Node #2 at (...)px\n   Role = 'Button'\n   Text = '[Hello, World]'\n   Actions = [OnClick, GetTextLayoutResult]\n   MergeDescendants = 'true'",
-      "url": "https://developer.android.com/develop/ui/compose/testing/apis"
-    },
-    {
-      "text": "If you need to match a node of what would be the *unmerged* tree, you can set `useUnmergedTree` to `true`:",
-      "url": "https://developer.android.com/develop/ui/compose/testing/apis"
-    },
-    {
-      "text": "composeTestRule.onRoot(useUnmergedTree = true).printToLog(\"TAG\")",
-      "url": "https://developer.android.com/develop/ui/compose/testing/apis"
-    },
-    {
-      "text": "This code prints the following output:",
-      "url": "https://developer.android.com/develop/ui/compose/testing/apis"
-    },
-    {
-      "text": "Node #1 at (...)px\n |-Node #2 at (...)px\n   OnClick = '...'\n   MergeDescendants = 'true'\n    |-Node #3 at (...)px\n    | Text = '[Hello]'\n    |-Node #5 at (83.0, 86.0, 191.0, 135.0)px\n      Text = '[World]'",
-      "url": "https://developer.android.com/develop/ui/compose/testing/apis"
-    },
-    {
-      "text": "The `useUnmergedTree` parameter is available in all finders. For example, here it's used in an `onNodeWithText` finder.",
-      "url": "https://developer.android.com/develop/ui/compose/testing/apis"
-    },
-    {
-      "text": "composeTestRule\n    .onNodeWithText(\"World\", useUnmergedTree = true).assertIsDisplayed()",
-      "url": "https://developer.android.com/develop/ui/compose/testing/apis"
-    },
-    {
-      "text": "`useUnmergedTree` is for tests with a special need to inspect implementation detail within children.",
-      "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
-    },
-    {
       "text": "An alternative way to create tests is to use *selectors* which can make some tests more readable.",
       "url": "https://developer.android.com/develop/ui/compose/testing/apis"
     },

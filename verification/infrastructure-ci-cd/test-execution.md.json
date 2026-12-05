@@ -65,22 +65,6 @@
       "url": "https://docs.gradle.org/current/userguide/java_testing.html"
     },
     {
-      "text": "`Test.useJUnit(org.gradle.api.Action)` allows you to specify the JUnit categories you want to include and exclude. For example, the following configuration includes tests in CategoryA and excludes those in CategoryB for the `test` task:",
-      "url": "https://docs.gradle.org/current/userguide/java_testing.html"
-    },
-    {
-      "text": "tasks.test {\n    useJUnit {\n        includeCategories(\"org.gradle.junit.CategoryA\")\n        excludeCategories(\"org.gradle.junit.CategoryB\")\n    }\n}",
-      "url": "https://docs.gradle.org/current/userguide/java_testing.html"
-    },
-    {
-      "text": "Methods annotated with `Test` that are also annotated with `@Ignore` will not be executed as tests. Also, you can annotate a class containing test methods with `@Ignore` and none of the containing tests will be executed.",
-      "url": "https://junit.org/junit4/javadoc/latest/org/junit/Ignore.html"
-    },
-    {
-      "text": "You can always use the `--rerun` built-in task option to force a task to rerun.",
-      "url": "https://docs.gradle.org/current/userguide/java_testing.html"
-    },
-    {
       "text": "| Unit test type | Command to run | Test result location |\n| --- | --- | --- |\n| Local unit test | Run the test task: ./gradlew test | HTML test result files: path_to_your_project/module_name/build/reports/tests/ directory. XML test result files: path_to_your_project/module_name/build/test-results/ directory. |",
       "url": "https://developer.android.com/studio/test/command-line"
     },

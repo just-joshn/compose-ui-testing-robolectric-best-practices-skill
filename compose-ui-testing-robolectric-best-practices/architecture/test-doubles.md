@@ -11,8 +11,9 @@
 7. [Mocking and Spying on Android Classes](#mocking-and-spying-on-android-classes)
 8. [Activity Lifecycle](#activity-lifecycle)
 9. [Threads and Executors](#threads-and-executors)
-10. [Related References](#related-references)
-11. [Sources](#sources)
+10. [Choosing the service boundary](#choosing-the-service-boundary)
+11. [Related References](#related-references)
+12. [Sources](#sources)
 
 ## Test APIs and Isolation
 
@@ -190,10 +191,28 @@ Oftentimes threads are inadvertently spawned when using third-party libraries (e
 
 If possible, mock dependent components that spawn threads, or use `MoreExecutors.directExecutor()`. If it's necessary to run multiple threads during a test, make sure to explicitly stop all threads and ExecutorServices to avoid test pollution.
 
+## Choosing the service boundary
+
+Sources: [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles), [Android testing strategies](https://developer.android.com/training/testing/fundamentals/strategies)
+
+Choose what to replace based on the behavior under test. For UI behavior, use the app's own logic with a per-test fake repository or adapter. This works for payment, email, analytics, maps, OAuth, and feature flags. Use the provider's sandbox to verify a transaction.
+
+| Goal | Boundary and complementary coverage |
+| --- | --- |
+| Loading, empty, failure, retry or a rare flag state | Fake repository or adapter; assert user-visible state and meaningful requests |
+| Serialization, auth headers, pagination, validation and API errors | Exercise the real client against a controlled server, then run service contract tests against the real implementation |
+| Database queries and persistence | Test the real database implementation separately with isolated test data; seed and clean up owned records |
+| OAuth, payment or email integration | Controlled provider sandbox and device/integration tests when supported; no real money or personal accounts |
+| Critical sign-in or checkout journey | A small device end-to-end suite against a safe test environment, alongside fast hermetic tests |
+
+Remove secrets and personal data from recorded responses. Review fixtures when the contract changes. In service tests, check status, types, validation, and error content as well as response keys. Run isolated UI tests on each change. Configure tests that call a service as separate jobs and require an explicit endpoint.
+
 ## Related References
 
 - [Choosing Test Types: Robolectric or Device](test-architecture.md)
 - [Coroutines in Compose Tests](../testing-patterns/coroutines.md)
+- [Organizing reusable Compose test code](helpers-vs-fixtures.md)
+- [Error and edge case testing](../debugging/error-testing.md)
 
 ## Sources
 
@@ -210,3 +229,4 @@ If possible, mock dependent components that spawn threads, or use `MoreExecutors
 - https://developer.android.com/reference/kotlin/androidx/test/core/app/ActivityScenario
 - https://robolectric.org/writing-a-test
 - https://robolectric.org/configuring
+- https://developer.android.com/training/testing/fundamentals/strategies

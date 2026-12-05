@@ -7,8 +7,9 @@
 3. [Override Patterns](#override-patterns)
 4. [Robolectric Qualifiers](#robolectric-qualifiers)
 5. [Changing device configuration](#changing-device-configuration)
-6. [Related References](#related-references)
-7. [Sources](#sources)
+6. [Responsive and gesture scenarios](#responsive-and-gesture-scenarios)
+7. [Related References](#related-references)
+8. [Sources](#sources)
 
 ## DeviceConfigurationOverride
 
@@ -268,6 +269,14 @@ If the Activity is configured to handle the configuration changes, `ActivityCont
 
 Robolectric allows display properties to be changed during a test using setters on `ShadowDisplay`. Multiple displays can be simulated using APIs on `ShadowDisplayManager`.
 
+## Responsive and gesture scenarios
+
+Sources: [Compose testing APIs](https://developer.android.com/develop/ui/compose/testing/apis), [Robolectric guidance](https://developer.android.com/training/testing/local-tests/robolectric), [Test different screen sizes](https://developer.android.com/training/testing/different-screens)
+
+Test compact, medium, and expanded widths, including just below and above each breakpoint. Check where the app switches between a drawer and persistent navigation. Verify sheet selection and confirmation, and check portrait and landscape layouts. Test configuration changes separately from startup. Use screenshots to supplement semantics and check device rendering on the device.
+
+Use Compose touch input for taps, swipes, long presses, pinches, and pull-to-refresh where supported. Assert the resulting dialog, panel, zoom, delete control, or refreshed content. Hold the fake response until you can check the loading state. A configuration override selects resources and layout conditions. Use a device to test hardware input, system gestures, and browser behavior.
+
 ## Related References
 
 - [Configuration](../core/configuration.md)
@@ -285,3 +294,6 @@ Robolectric allows display properties to be changed during a test using setters 
 - https://robolectric.org/using-qualifiers/
 - https://robolectric.org/androidx_test/
 - https://robolectric.org/writing-a-test
+- https://developer.android.com/develop/ui/compose/testing/apis
+- https://developer.android.com/training/testing/local-tests/robolectric
+- https://developer.android.com/training/testing/different-screens

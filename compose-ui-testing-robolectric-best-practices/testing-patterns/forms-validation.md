@@ -1,0 +1,126 @@
+# Form testing patterns
+
+## Table of Contents
+
+1. [Inputs and validation](#inputs-and-validation)
+2. [Dynamic and asynchronous flows](#dynamic-and-asynchronous-flows)
+3. [Validation and correction fixture](#validation-and-correction-fixture)
+4. [Related References](#related-references)
+5. [Sources](#sources)
+
+## Inputs and validation
+
+Sources: [Compose testing APIs](https://developer.android.com/develop/ui/compose/testing/apis), [Compose text input](https://developer.android.com/develop/ui/compose/text/user-input), [Compose semantics](https://developer.android.com/develop/ui/compose/accessibility/semantics)
+
+Find fields by label or stable test tag. Use `performTextInput` to append text and `performTextClearance` before replacing it. Check displayed values and enabled or checked state through semantics. A click toggles a checkbox, so assert the initial state. Open dropdowns and select a labeled option. Test date pickers through their own controls.
+
+Test empty required fields, invalid formats, boundary values, and correction separately. Check that the error appears on typing, focus loss, or submit as intended and clears after correction. Submit invalid input and verify that the callback does not run. Assert accessible error semantics as well as any color change. Test both confirm and cancel in the reset dialog, and check that reset restores switches and selections.
+
+## Dynamic and asynchronous flows
+
+Sources: [Compose synchronization](https://developer.android.com/develop/ui/compose/testing/synchronization), [Compose testing APIs](https://developer.android.com/develop/ui/compose/testing/apis), [Android testing fundamentals](https://developer.android.com/training/testing/fundamentals/test-doubles)
+
+- For autocomplete, provide controlled suggestions, type a query, wait for observable results, select one, and assert the value and dependent fields. Test no results, dismissal and custom input if supported; key-event-specific behavior needs keyboard input rather than assuming text injection sends individual hardware keys.
+- Toggle conditional fields on and off; verify whether their data is retained or discarded according to the product contract. Exercise dependent selections and the empty/loading cases.
+- For a wizard, assert each step, validation preventing Next, Back preserving entered values, confirmation and final submission. Test restoration separately if promised.
+- Hold a fake repository response pending to assert loading and disabled submit, then complete with success or validation error and assert the UI and callback payload. A fake proves the UI's handling of a modeled response, not server validation or persistence; cover those with an integration test against the real service.
+- Avoid sleeps and direct state mutation as substitutes for user input. If an error does not appear, check its validation trigger, focus, merged semantics tree and asynchronous idleness.
+
+## Validation and correction fixture
+
+Sources: [Compose testing APIs](https://developer.android.com/develop/ui/compose/testing/apis), [Compose text input](https://developer.android.com/develop/ui/compose/text/user-input), [Compose v2 JUnit rules](https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/v2/package-summary)
+
+This JUnit 4 fixture uses Material 3 and the v2 Compose rule. The simple format rule illustrates the form's UI behavior. Use the app's own validator for its full email requirements.
+
+```kotlin
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+class FormTest {
+    @get:Rule val rule = createComposeRule()
+
+    @Test fun invalidThenCorrectedAndReset() {
+        val submissions = mutableListOf<String>()
+        rule.setContent {
+            var email by remember { mutableStateOf("") }
+            var attempted by remember { mutableStateOf(false) }
+            val valid = email.contains("@") && !email.endsWith("@")
+            Column {
+                TextField(email, { email = it }, Modifier.testTag("email"),
+                    label = { Text("Email") }, isError = attempted && !valid)
+                if (attempted && !valid) Text("Enter a valid email")
+                Button(onClick = {
+                    attempted = true
+                    if (valid) submissions.add(email)
+                }) { Text("Submit") }
+                Button(onClick = { email = ""; attempted = false }) { Text("Reset") }
+            }
+        }
+        rule.onNodeWithText("Submit").performClick()
+        rule.onNodeWithText("Enter a valid email").assertIsDisplayed()
+        rule.runOnIdle { assertEquals(emptyList<String>(), submissions) }
+        rule.onNodeWithTag("email").performTextInput("missing@")
+        rule.onNodeWithText("Enter a valid email").assertIsDisplayed()
+        rule.onNodeWithTag("email").performTextClearance()
+        rule.onNodeWithTag("email").performTextInput("a@example.com")
+        rule.onNodeWithText("Enter a valid email").assertDoesNotExist()
+        rule.onNodeWithText("Submit").performClick()
+        rule.runOnIdle { assertEquals(listOf("a@example.com"), submissions) }
+        rule.onNodeWithText("Reset").performClick()
+        rule.onNodeWithTag("email").performTextInput("new")
+        rule.onNodeWithTag("email").assert(
+            SemanticsMatcher.expectValue(
+                androidx.compose.ui.semantics.SemanticsProperties.EditableText,
+                androidx.compose.ui.text.AnnotatedString("new")
+            )
+        )
+    }
+}
+```
+
+For a checkbox expected to start unchecked, use `assertIsOff()`, click, then use `assertIsOn()`.
+
+In a separate wizard test, import `androidx.compose.ui.test.*` and set content with a `name` field and the labels below.
+
+```kotlin
+rule.onNodeWithText("Next").performClick()
+rule.onNodeWithText("Name is required").assertIsDisplayed()
+rule.onNodeWithText("Guest details").assertIsDisplayed()
+rule.onNodeWithTag("name").performTextInput("Ada")
+rule.onNodeWithText("Next").performClick()
+rule.onNodeWithText("Room selection").assertIsDisplayed()
+rule.onNodeWithText("Previous").performClick()
+rule.onNodeWithTag("name").assertTextContains("Ada")
+rule.onNodeWithText("Next").performClick()
+rule.onNodeWithText("Room selection").assertIsDisplayed()
+```
+
+Add separate tests for selecting the date and room, submitting confirmation, rejected response, and reset confirmation. The assertion before correction catches implementations that navigate despite validation errors.
+
+## Related References
+
+- [Component Testing](component-testing.md)
+- [Accessibility Testing](accessibility.md)
+- [Assertions & Actions](../core/assertions-actions.md)
+- [Synchronization & Waiting](../core/synchronization.md)
+
+## Sources
+
+- https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/v2/package-summary
+- https://developer.android.com/develop/ui/compose/testing/apis
+- https://developer.android.com/develop/ui/compose/text/user-input
+- https://developer.android.com/develop/ui/compose/accessibility/semantics
+- https://developer.android.com/develop/ui/compose/testing/synchronization
+- https://developer.android.com/training/testing/fundamentals/test-doubles

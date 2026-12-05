@@ -186,6 +186,8 @@ Builds a predicate that tests whether the given key is NOT defined in semantics.
 
 ## Merged and Unmerged Trees
 
+Sources: [Compose debugging](https://developer.android.com/develop/ui/compose/testing/debug), [SemanticsNodeInteraction](https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction)
+
 Some nodes merge the semantics information of their children. For example, a button with two text elements merges the text element labels:
 
 ```kotlin
@@ -197,10 +199,10 @@ MyButton {
 
 ### Print the Merged Tree
 
-From a test, use `printToLog()` to show the semantics tree:
+In a Robolectric test, use standard output to include the semantics tree in the Gradle test report:
 
 ```kotlin
-composeTestRule.onRoot().printToLog("TAG")
+println(composeTestRule.onRoot().printToString())
 ```
 
 This code prints the following output:
@@ -219,7 +221,7 @@ Node #1 at (...)px
 If you need to match a node of what would be the *unmerged* tree, you can set `useUnmergedTree` to `true`:
 
 ```kotlin
-composeTestRule.onRoot(useUnmergedTree = true).printToLog("TAG")
+println(composeTestRule.onRoot(useUnmergedTree = true).printToString())
 ```
 
 This code prints the following output:
@@ -400,5 +402,6 @@ composeTestRule
 - https://developer.android.com/develop/ui/compose/testing/interoperability
 - https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction
 - https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteractionCollection
+- https://developer.android.com/develop/ui/compose/testing/debug
 - https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsMatcher
 - https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary

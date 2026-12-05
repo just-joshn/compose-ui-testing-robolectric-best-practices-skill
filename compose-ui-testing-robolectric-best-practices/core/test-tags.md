@@ -27,15 +27,17 @@ Import `org.junit.experimental.categories.Category` in the tests. Add `@Category
 
 Sources: [Gradle test grouping](https://docs.gradle.org/current/userguide/java_testing.html), [Android command-line testing](https://developer.android.com/studio/test/command-line)
 
-Configure the variant's existing `Test` task with Gradle's JUnit 4 integration.
+In the Android module's `build.gradle.kts`, configure the debug unit test task when AGP registers it. Change the task name for a different variant.
 
 ```kotlin
 import org.gradle.api.tasks.testing.Test
 
-tasks.named<Test>("testDebugUnitTest") {
-    useJUnit {
-        includeCategories("example.Smoke")
-        excludeCategories("example.Slow")
+tasks.withType<Test>().configureEach {
+    if (name == "testDebugUnitTest") {
+        useJUnit {
+            includeCategories("example.Smoke")
+            excludeCategories("example.Slow")
+        }
     }
 }
 ```

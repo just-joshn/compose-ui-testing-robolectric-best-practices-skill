@@ -3,13 +3,14 @@
 ## Table of Contents
 
 1. [Quick Reference](#quick-reference)
-2. [Android SDK and Java Compatibility](#android-sdk-and-java-compatibility)
-3. [Patterns](#patterns)
-4. [Experimental AGP Unit Test Suites](#experimental-agp-unit-test-suites)
-5. [Deprecations](#deprecations)
-6. [Troubleshooting](#troubleshooting)
-7. [Related References](#related-references)
-8. [Sources](#sources)
+2. [Compose dependencies for host tests](#compose-dependencies-for-host-tests)
+3. [Android SDK and Java Compatibility](#android-sdk-and-java-compatibility)
+4. [Patterns](#patterns)
+5. [Experimental AGP Unit Test Suites](#experimental-agp-unit-test-suites)
+6. [Deprecations](#deprecations)
+7. [Troubleshooting](#troubleshooting)
+8. [Related References](#related-references)
+9. [Sources](#sources)
 
 ## Quick Reference
 
@@ -59,6 +60,21 @@ androidTestImplementation("androidx.compose.ui:ui-test-junit4:$compose_version")
 // Needed for createComposeRule(), but not for createAndroidComposeRule<YourActivity>():
 debugImplementation("androidx.compose.ui:ui-test-manifest:$compose_version")
 ```
+
+## Compose dependencies for host tests
+
+Sources: [Compose testing setup](https://developer.android.com/develop/ui/compose/testing), [Robolectric setup](https://developer.android.com/training/testing/local-tests/robolectric)
+
+For Compose tests in `src/test`, add the Compose test rules to `testImplementation` alongside the JUnit and Robolectric dependencies above. Set `compose_version` to the matching Compose UI version, or omit the versions when the Compose BOM supplies them to the relevant configurations.
+
+```kotlin
+dependencies {
+    testImplementation("androidx.compose.ui:ui-test-junit4:$compose_version")
+    debugImplementation("androidx.compose.ui:ui-test-manifest:$compose_version")
+}
+```
+
+The manifest supplies the empty activity for `createComposeRule()`. With `createAndroidComposeRule<YourActivity>()`, make sure the selected activity is declared in the tested variant's manifest.
 
 ## Android SDK and Java Compatibility
 

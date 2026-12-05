@@ -18,7 +18,7 @@ from fetch_sources import html_to_text
 
 
 class StructureTests(unittest.TestCase):
-    def check_reference(self, edit):
+    def check_structure(self, edit, file="infrastructure-ci-cd/test-execution.md"):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
             skill = root / SKILL.name
@@ -27,7 +27,7 @@ class StructureTests(unittest.TestCase):
             shutil.copytree(LEDGER, ledger)
             for name in ("README.md", "PARITY.md", "LICENSE", "sources.txt"):
                 shutil.copyfile(ROOT / name, root / name)
-            reference = skill / "infrastructure-ci-cd/test-execution.md"
+            reference = skill / file
             original = reference.read_text()
             updated = edit(original)
             self.assertNotEqual(original, updated)
@@ -37,14 +37,14 @@ class StructureTests(unittest.TestCase):
                     return check_skill.main(), output.getvalue()
 
     def test_duplicate_exempt_section_is_rejected(self):
-        status, output = self.check_reference(lambda text: text.replace(
+        status, output = self.check_structure(lambda text: text.replace(
             "## Sources", "## Related References\n\nRobolectric matches device rendering exactly.\n\n## Sources"
         ))
         self.assertNotEqual(status, 0)
         self.assertIn("duplicate '## Related References'", output)
 
     def test_claim_in_related_link_label_is_rejected(self):
-        status, output = self.check_reference(lambda text: re.sub(
+        status, output = self.check_structure(lambda text: re.sub(
             r"\[[^\]]+\]\(ci-cd\.md\)",
             "[Robolectric matches device rendering exactly](ci-cd.md)", text,
         ))
@@ -52,11 +52,31 @@ class StructureTests(unittest.TestCase):
         self.assertIn("link label must match", output)
 
     def test_code_in_exempt_section_is_rejected(self):
-        status, output = self.check_reference(lambda text: text.replace(
+        status, output = self.check_structure(lambda text: text.replace(
             "## Related References\n", "## Related References\n\n```kotlin\nclaim()\n```\n"
         ))
         self.assertNotEqual(status, 0)
         self.assertIn("'## Related References' may only hold links", output)
+
+    def test_description_limit_applies_after_yaml_folding(self):
+        for length, expected_status in ((1024, 0), (1025, 1)):
+            with self.subTest(length=length):
+                status, output = self.check_structure(lambda text: re.sub(
+                    r"^description: .+$", "description: >-\n  " + "a" * 512 +
+                    "\n  " + "b" * (length - 513), text, count=1, flags=re.M,
+                ), "SKILL.md")
+                self.assertEqual(status, expected_status, output)
+                if expected_status:
+                    self.assertIn("description exceeds 1024 characters", output)
+
+    def test_yaml_boolean_flags_cannot_disable_automatic_invocation(self):
+        for setting in ("disable-model-invocation: True", "opencode/autoinvoke: FALSE"):
+            with self.subTest(setting=setting):
+                status, output = self.check_structure(lambda text: text.replace(
+                    "license: MIT", f"{setting}\nlicense: MIT", 1,
+                ), "SKILL.md")
+                self.assertNotEqual(status, 0, output)
+                self.assertIn("automatic invocation must be enabled", output)
 
 
 URL = "https://robolectric.org/configuring"

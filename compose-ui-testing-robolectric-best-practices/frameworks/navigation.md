@@ -10,13 +10,13 @@
 
 ## Screen and graph boundaries
 
-Sources: [Testing Navigation Compose](https://developer.android.com/develop/ui/compose/navigation#testing), [Navigation testing](https://developer.android.com/guide/navigation/testing)
+Sources: [Testing Navigation Compose](https://developer.android.com/guide/navigation/testing/compose), [Navigation testing](https://developer.android.com/guide/navigation/testing)
 
 Test a destination composable with parsed arguments and a navigation callback. Click the control and assert the callback's ID. For graph behavior, use the app's `NavHost` with `TestNavHostController` and `ComposeNavigator`. Add compatible `navigation-testing` to the local test source set. See the [Navigation Compose setup](compose-integrations.md#navigation-compose). Check the start screen and click a control. Assert the destination content and check the route when it matters.
 
 ## Routes, links, and back stack
 
-Sources: [Testing Navigation Compose](https://developer.android.com/develop/ui/compose/navigation#testing), [Navigation deep links](https://developer.android.com/guide/navigation/design/deep-link), [Navigation back stack](https://developer.android.com/guide/navigation/backstack)
+Sources: [Testing Navigation Compose](https://developer.android.com/guide/navigation/testing/compose), [Navigation deep links](https://developer.android.com/guide/navigation/design/deep-link), [Navigation back stack](https://developer.android.com/guide/navigation/backstack)
 
 Use representative IDs and query values for route arguments and filters. Check nested graphs, shared navigation controls, detail screens, and the back stack. Assert the screen or typed route arguments rather than a destination index. For missing or invalid arguments, check the app's documented fallback.
 
@@ -38,7 +38,7 @@ Run the selected local variant during development and an installed representativ
 
 ## Sources
 
-- https://developer.android.com/develop/ui/compose/navigation#testing
+- https://developer.android.com/guide/navigation/testing/compose
 - https://developer.android.com/guide/navigation/testing
 - https://developer.android.com/guide/navigation/design/deep-link
 - https://developer.android.com/guide/navigation/backstack

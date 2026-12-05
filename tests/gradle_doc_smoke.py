@@ -46,8 +46,6 @@ android {
 dependencies {
     implementation("androidx.activity:activity-compose:1.12.0")
     implementation("androidx.compose.material3:material3:1.5.0")
-    testImplementation("androidx.compose.ui:ui-test-junit4:$compose_version")
-    debugImplementation("androidx.compose.ui:ui-test-manifest:$compose_version")
 }
 
 """
@@ -233,6 +231,32 @@ def expect(cond, message):
     print(f"ok: {message}")
 
 
+def check_categories(project, docs):
+    tags = (docs / "core/test-tags.md").read_text()
+    imports, selection = one_block(tags, "kotlin", "includeCategories").split("\n\n", 1)
+    build = (project.dir / "build.gradle.kts").read_text()
+    project.write("build.gradle.kts", imports + "\n\n" + build + "\n" + selection)
+    project.write("src/test/java/example/Categories.kt", one_block(tags, "kotlin", "interface Smoke"))
+    project.write("src/test/java/example/LoginTest.kt", """package example
+
+import org.junit.Test
+import org.junit.experimental.categories.Category
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+@Category(Smoke::class)
+class LoginTest {
+    @Test fun smoke() {}
+    @Test @Category(Slow::class) fun fullJourney() {
+        error("The category filter should exclude this test")
+    }
+}
+""")
+    project.run([TASK, "--tests", "example.LoginTest"])
+    expect(project.testcases() == {"example.LoginTest.smoke": []}, "category filter excludes the slow test")
+
+
 def run_smoke(docs, workdir):
     project = Project(workdir)
     project.write("settings.gradle.kts", SETTINGS)
@@ -241,8 +265,10 @@ def run_smoke(docs, workdir):
         project.write(f"src/main/res/{directory}/strings.xml", f'<resources><string name="sign_in">{label}</string></resources>\n')
     project.write("src/test/java/example/Support.kt", SUPPORT_KT)
 
-    config = one_block((docs / "core/configuration.md").read_text(), "kotlin", "isIncludeAndroidResources")
-    project.write("build.gradle.kts", BUILD_PREAMBLE + config)
+    configuration = (docs / "core/configuration.md").read_text()
+    config = one_block(configuration, "kotlin", "isIncludeAndroidResources")
+    dependencies = one_block(section(configuration, "Compose dependencies for host tests"), "kotlin", "ui-test-junit4")
+    project.write("build.gradle.kts", BUILD_PREAMBLE + config + "\n" + dependencies)
 
     focus_source, focus_name = focus_test_source(docs)
     project.write("src/test/java/example/FocusNavigationTest.kt", focus_source)
@@ -255,6 +281,7 @@ def run_smoke(docs, workdir):
     execution = (docs / "infrastructure-ci-cd/test-execution.md").read_text()
     select = [arg.replace("sampleTestMethod", focus_name) for arg in doc_command(execution, "Select tests", "--tests")]
     run_all = doc_command(execution, "Run local tests", "testVariantNameUnitTest")
+    rerun = doc_command(execution, "Force tests to run", "--rerun")
     expect(run_all == [TASK], f"documented run command maps to {TASK}")
 
     project.run(run_all)
@@ -265,13 +292,14 @@ def run_smoke(docs, workdir):
 
     status = project.task_status(run_all)
     expect(status == "UP-TO-DATE", f"plain repeat is not a rerun ({status})")
-    status = project.task_status([*run_all, "--rerun"])
+    status = project.task_status(rerun)
     expect(status == "EXECUTED", f"`{TASK} --rerun` reruns the selected variant ({status})")
     expect(project.testcases() == cases, "tests still pass after rerun")
 
     project.run(select)
     cases = project.testcases()
     expect(list(cases) == [f"example.FocusNavigationTest.{focus_name}"], f"documented `{' '.join(select)}` ran only {focus_name}")
+    check_categories(project, docs)
 
 
 def main():

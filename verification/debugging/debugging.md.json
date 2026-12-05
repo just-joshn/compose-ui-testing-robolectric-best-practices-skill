@@ -1,18 +1,6 @@
 {
   "units": [
     {
-      "text": "The main way to solve problems in your tests is to look at the semantics tree. Print the tree by calling `composeTestRule.onRoot().printToLog()` at any point in your test. This function prints a log like this:",
-      "url": "https://developer.android.com/develop/ui/compose/testing/debug"
-    },
-    {
-      "text": "Node #1 at (...)px\n |-Node #2 at (...)px\n   OnClick = '...'\n   MergeDescendants = 'true'\n    |-Node #3 at (...)px\n    | Text = 'Hi'\n    |-Node #5 at (83.0, 86.0, 191.0, 135.0)px\n      Text = 'There'",
-      "url": "https://developer.android.com/develop/ui/compose/testing/debug"
-    },
-    {
-      "text": "These logs contain valuable information for tracking bugs down.",
-      "url": "https://developer.android.com/develop/ui/compose/testing/debug"
-    },
-    {
       "text": "Prints all the semantics nodes information into logs (as debug level).",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
     },
@@ -51,54 +39,6 @@
     {
       "text": "So the output can change over time if the tree changes.",
       "url": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction"
-    },
-    {
-      "text": "Some nodes merge the semantics information of their children. For example, a button with two text elements merges the text element labels:",
-      "url": "https://developer.android.com/develop/ui/compose/testing/apis"
-    },
-    {
-      "text": "MyButton {\n    Text(\"Hello\")\n    Text(\"World\")\n}",
-      "url": "https://developer.android.com/develop/ui/compose/testing/apis"
-    },
-    {
-      "text": "From a test, use `printToLog()` to show the semantics tree:",
-      "url": "https://developer.android.com/develop/ui/compose/testing/apis"
-    },
-    {
-      "text": "composeTestRule.onRoot().printToLog(\"TAG\")",
-      "url": "https://developer.android.com/develop/ui/compose/testing/apis"
-    },
-    {
-      "text": "This code prints the following output:",
-      "url": "https://developer.android.com/develop/ui/compose/testing/apis"
-    },
-    {
-      "text": "Node #1 at (...)px\n |-Node #2 at (...)px\n   Role = 'Button'\n   Text = '[Hello, World]'\n   Actions = [OnClick, GetTextLayoutResult]\n   MergeDescendants = 'true'",
-      "url": "https://developer.android.com/develop/ui/compose/testing/apis"
-    },
-    {
-      "text": "If you need to match a node of what would be the unmerged tree, you can set `useUnmergedTree` to `true`:",
-      "url": "https://developer.android.com/develop/ui/compose/testing/apis"
-    },
-    {
-      "text": "composeTestRule.onRoot(useUnmergedTree = true).printToLog(\"TAG\")",
-      "url": "https://developer.android.com/develop/ui/compose/testing/apis"
-    },
-    {
-      "text": "This code prints the following output:",
-      "url": "https://developer.android.com/develop/ui/compose/testing/apis"
-    },
-    {
-      "text": "Node #1 at (...)px\n |-Node #2 at (...)px\n   OnClick = '...'\n   MergeDescendants = 'true'\n    |-Node #3 at (...)px\n    | Text = '[Hello]'\n    |-Node #5 at (83.0, 86.0, 191.0, 135.0)px\n      Text = '[World]'",
-      "url": "https://developer.android.com/develop/ui/compose/testing/apis"
-    },
-    {
-      "text": "The `useUnmergedTree` parameter is available in all finders. For example, here it's used in an `onNodeWithText` finder.",
-      "url": "https://developer.android.com/develop/ui/compose/testing/apis"
-    },
-    {
-      "text": "composeTestRule\n    .onNodeWithText(\"World\", useUnmergedTree = true).assertIsDisplayed()",
-      "url": "https://developer.android.com/develop/ui/compose/testing/apis"
     },
     {
       "text": "A `TestFailurePolicy` dictates what diagnostic artifacts the testing framework should capture when a test fails (such as screenshots or UI tree dumps), and provides a mechanism to execute custom `TestFailureHandler`s to process those artifacts or report the failure.",

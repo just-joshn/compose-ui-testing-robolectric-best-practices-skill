@@ -3,6 +3,8 @@
 import re
 import sys
 
+import yaml
+
 from official import FENCE, H2, ROOT, SKILL, LEDGER, is_allowed
 from verify_claims import units
 
@@ -70,6 +72,30 @@ def section_errors(md, text):
                     yield f"'## {section}' link label must match its heading: {line[:80]}"
 
 
+def frontmatter_errors(text):
+    head = re.match(r"---\n(.*?)\n---\n", text, re.S)
+    if not head:
+        yield "SKILL.md: missing frontmatter"
+        return
+    try:
+        fields = yaml.safe_load(head[1])
+    except yaml.YAMLError as error:
+        yield f"SKILL.md: invalid YAML frontmatter: {error}"
+        return
+    if not isinstance(fields, dict):
+        yield "SKILL.md: frontmatter must be a YAML mapping"
+        return
+    if fields.get("name") != SKILL.name:
+        yield f"SKILL.md: name must be {SKILL.name}"
+    description = fields.get("description")
+    if not isinstance(description, str) or not description.strip():
+        yield "SKILL.md: missing description"
+    elif len(description) > 1024:
+        yield "SKILL.md: description exceeds 1024 characters"
+    if fields.get("disable-model-invocation") is True or fields.get("opencode/autoinvoke") is False:
+        yield "SKILL.md: automatic invocation must be enabled"
+
+
 def main():
     errors = []
     license_file = SKILL / "LICENSE"
@@ -77,21 +103,7 @@ def main():
         errors.append("The installed skill must contain the repository's MIT license")
     skill_md = SKILL / "SKILL.md"
     skill_text = skill_md.read_text()
-    head = re.match(r"---\n(.*?)\n---\n", skill_text, re.S)
-    if not head:
-        errors.append("SKILL.md: missing frontmatter")
-    else:
-        fm = head.group(1)
-        name = re.search(r"^name: (.+)$", fm, re.M)
-        if not name or name.group(1).strip() != SKILL.name:
-            errors.append(f"SKILL.md: name must be {SKILL.name}")
-        description = re.search(r"^description: (.+)$", fm, re.M)
-        if not description:
-            errors.append("SKILL.md: missing description")
-        elif len(description[1].strip()) > 1024:
-            errors.append("SKILL.md: description exceeds 1024 characters")
-        if re.search(r"^\s*(?:disable-model-invocation: true|opencode/autoinvoke: false)\s*$", fm, re.M):
-            errors.append("SKILL.md: automatic invocation must be enabled")
+    errors.extend(frontmatter_errors(skill_text))
 
     headings = re.findall(r"^## (.+)$", FENCE.sub("", skill_text), re.M)
     if headings != SKILL_REQUIRED:

@@ -3,19 +3,28 @@
 ## Table of Contents
 
 1. [Semantics Tree Printing](#semantics-tree-printing)
-2. [Merged vs Unmerged Tree](#merged-vs-unmerged-tree)
-3. [Failure Artifacts](#failure-artifacts)
-4. [Debugging Robolectric Environment Issues](#debugging-robolectric-environment-issues)
-5. [Debugging Rendering and Screenshots](#debugging-rendering-and-screenshots)
-6. [Common Issues](#common-issues)
-7. [Anti-Patterns to Avoid](#anti-patterns-to-avoid)
-8. [Investigation workflow](#investigation-workflow)
-9. [Related References](#related-references)
-10. [Sources](#sources)
+2. [Semantics printing APIs](#semantics-printing-apis)
+3. [Merged vs Unmerged Tree](#merged-vs-unmerged-tree)
+4. [Failure Artifacts](#failure-artifacts)
+5. [Debugging Robolectric Environment Issues](#debugging-robolectric-environment-issues)
+6. [Debugging Rendering and Screenshots](#debugging-rendering-and-screenshots)
+7. [Common Issues](#common-issues)
+8. [Anti-Patterns to Avoid](#anti-patterns-to-avoid)
+9. [Investigation workflow](#investigation-workflow)
+10. [Related References](#related-references)
+11. [Sources](#sources)
 
 ## Semantics Tree Printing
 
-The main way to solve problems in your tests is to look at the semantics tree. Print the tree by calling `composeTestRule.onRoot().printToLog()` at any point in your test. This function prints a log like this:
+Sources: [Compose debugging](https://developer.android.com/develop/ui/compose/testing/debug), [SemanticsNodeInteraction](https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction)
+
+In a Robolectric test, write the tree to standard output so it is captured in the Gradle test report. Import `androidx.compose.ui.test.onRoot` and `androidx.compose.ui.test.printToString`, then call:
+
+```kotlin
+println(composeTestRule.onRoot().printToString())
+```
+
+For example, the report can include:
 
 ```
 Node #1 at (...)px
@@ -28,7 +37,9 @@ Node #1 at (...)px
       Text = 'There'
 ```
 
-These logs contain valuable information for tracking bugs down.
+To write to Android's log, import `androidx.compose.ui.test.printToLog` and call `composeTestRule.onRoot().printToLog("TAG")`. On Robolectric, inspect [the captured log entries](logging.md) for that tag.
+
+## Semantics printing APIs
 
 #### `printToLog`
 
@@ -56,6 +67,8 @@ So the output can change over time if the tree changes.
 
 ## Merged vs Unmerged Tree
 
+Sources: [Compose debugging](https://developer.android.com/develop/ui/compose/testing/debug), [SemanticsNodeInteraction](https://developer.android.com/reference/kotlin/androidx/compose/ui/test/SemanticsNodeInteraction)
+
 Some nodes merge the semantics information of their children. For example, a button with two text elements merges the text element labels:
 
 ```kotlin
@@ -65,10 +78,10 @@ MyButton {
 }
 ```
 
-From a test, use `printToLog()` to show the semantics tree:
+From a Robolectric test, print the merged semantics tree:
 
 ```kotlin
-composeTestRule.onRoot().printToLog("TAG")
+println(composeTestRule.onRoot().printToString())
 ```
 
 This code prints the following output:
@@ -85,7 +98,7 @@ Node #1 at (...)px
 If you need to match a node of what would be the unmerged tree, you can set `useUnmergedTree` to `true`:
 
 ```kotlin
-composeTestRule.onRoot(useUnmergedTree = true).printToLog("TAG")
+println(composeTestRule.onRoot(useUnmergedTree = true).printToString())
 ```
 
 This code prints the following output:

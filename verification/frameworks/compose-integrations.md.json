@@ -2,79 +2,71 @@
   "units": [
     {
       "text": "Decouple the navigation code from your composable destinations to enable testing each composable in isolation, separate from the `NavHost` composable.",
-      "url": "https://developer.android.com/develop/ui/compose/navigation"
+      "url": "https://developer.android.com/guide/navigation/testing/compose"
     },
     {
-      "text": "The level of indirection provided by the `composable` lambda is what lets you separate your Navigation code from the composable itself. This works in two directions:",
-      "url": "https://developer.android.com/develop/ui/compose/navigation"
+      "text": "Don't pass the `NavController` directly into any composable. Instead, pass navigation callbacks (lambdas) as parameters. This allows all your composables to be individually testable, as they don't require an instance of `NavController` in tests.",
+      "url": "https://developer.android.com/guide/navigation/testing/compose"
     },
     {
-      "text": "- Pass only parsed arguments into your composable",
-      "url": "https://developer.android.com/develop/ui/compose/navigation"
+      "text": "The `composable` lambda in your `NavHost` acts as a bridge between the Navigation APIs and your composable:",
+      "url": "https://developer.android.com/guide/navigation/testing/compose"
     },
     {
-      "text": "- Pass lambdas that should be triggered by the composable to navigate, rather than the `NavController` itself.",
-      "url": "https://developer.android.com/develop/ui/compose/navigation"
+      "text": "@Composable\nfun ProfileScreen(\n    userId: String,\n    navigateToFriendProfile: (friendUserId: String) -> Unit\n) {\n // ...\n}\n\n// In your NavHost\ncomposable<Profile> { backStackEntry ->\n    val profile = backStackEntry.toRoute<Profile>()\n    ProfileScreen(userId = profile.id) { friendUserId ->\n        navController.navigate(route = Profile(id = friendUserId))\n    }\n}",
+      "url": "https://developer.android.com/guide/navigation/testing/compose"
     },
     {
-      "text": "For example, a `ProfileScreen` composable that takes in a `userId` as input and allows users to navigate to a friend's profile page might have the signature of:",
-      "url": "https://developer.android.com/develop/ui/compose/navigation"
+      "text": "This way, `ProfileScreen` can be tested independently of Navigation by passing mock values and callbacks.",
+      "url": "https://developer.android.com/guide/navigation/testing/compose"
     },
     {
-      "text": "@Composable\nfun ProfileScreen(\n    userId: String,\n    navigateToFriendProfile: (friendUserId: String) -> Unit\n) {\n ...\n}",
-      "url": "https://developer.android.com/develop/ui/compose/navigation"
+      "text": "It is recommended to write tests that cover your app navigation requirements by testing the `NavHost`, navigation actions passed to your composables, and your individual screen composables.",
+      "url": "https://developer.android.com/guide/navigation/testing/compose"
     },
     {
-      "text": "This way, the `ProfileScreen` composable works independently from Navigation, allowing it to be tested independently. The `composable` lambda would encapsulate the minimal logic needed to bridge the gap between the Navigation APIs and your composable:",
-      "url": "https://developer.android.com/develop/ui/compose/navigation"
+      "text": "To begin testing your `NavHost`, add the following navigation-testing dependency to your app module's `build.gradle` file:",
+      "url": "https://developer.android.com/guide/navigation/testing/compose"
     },
     {
-      "text": "@Serializable data class Profile(id: String)\n\ncomposable<Profile> { backStackEntry ->\n    val profile = backStackEntry.toRoute<Profile>()\n    ProfileScreen(userId = profile.id) { friendUserId ->\n        navController.navigate(route = Profile(id = friendUserId))\n    }\n}",
-      "url": "https://developer.android.com/develop/ui/compose/navigation"
+      "text": "dependencies {\n  androidTestImplementation \"androidx.navigation:navigation-testing:$navigationVersion\"\n}",
+      "url": "https://developer.android.com/guide/navigation/testing/compose"
     },
     {
-      "text": "It is recommended to write tests that cover your app navigation requirements by testing the `NavHost`, navigation actions passed to your composables as well as your individual screen composables.",
-      "url": "https://developer.android.com/develop/ui/compose/navigation"
+      "text": "Wrap your app's `NavHost` in a composable which accepts a `NavHostController` as a parameter:",
+      "url": "https://developer.android.com/guide/navigation/testing/compose"
     },
     {
-      "text": "To begin testing your `NavHost` , add the following navigation-testing dependency:",
-      "url": "https://developer.android.com/develop/ui/compose/navigation"
+      "text": "@Composable\nfun AppNavHost(navController: NavHostController){\n  NavHost(navController = navController, startDestination = Home){\n      composable<Home> { /*...*/ }\n      composable<Profile> { /*...*/ }\n  }\n}",
+      "url": "https://developer.android.com/guide/navigation/testing/compose"
     },
     {
-      "text": "dependencies {\n// ...\n  androidTestImplementation \"androidx.navigation:navigation-testing:$navigationVersion\"\n  // ...\n}",
-      "url": "https://developer.android.com/develop/ui/compose/navigation"
+      "text": "Now you can test `AppNavHost` and the navigation logic defined inside `NavHost` by passing an instance of the navigation testing artifact `TestNavHostController`.",
+      "url": "https://developer.android.com/guide/navigation/testing/compose"
     },
     {
-      "text": "Wrap your app's `NavHost` in a composable which accepts a `NavHostController` as a parameter.",
-      "url": "https://developer.android.com/develop/ui/compose/navigation"
+      "text": "A UI test that verifies the start destination of your app and `NavHost` would look like this:",
+      "url": "https://developer.android.com/guide/navigation/testing/compose"
     },
     {
-      "text": "@Composable\nfun AppNavHost(navController: NavHostController){\n  NavHost(navController = navController){ ... }\n}",
-      "url": "https://developer.android.com/develop/ui/compose/navigation"
-    },
-    {
-      "text": "Now you can test `AppNavHost` and all the navigation logic defined inside `NavHost` by passing an instance of the navigation testing artifact `TestNavHostController`. A UI test that verifies the start destination of your app and `NavHost` would look like this:",
-      "url": "https://developer.android.com/develop/ui/compose/navigation"
-    },
-    {
-      "text": "class NavigationTest {\n\n    @get:Rule\n    val composeTestRule = createComposeRule()\n    lateinit var navController: TestNavHostController\n\n    @Before\n    fun setupAppNavHost() {\n        composeTestRule.setContent {\n            navController = TestNavHostController(LocalContext.current)\n            navController.navigatorProvider.addNavigator(ComposeNavigator())\n            AppNavHost(navController = navController)\n        }\n    }\n\n    // Unit test\n    @Test\n    fun appNavHost_verifyStartDestination() {\n        composeTestRule\n            .onNodeWithContentDescription(\"Start Screen\")\n            .assertIsDisplayed()\n    }\n}",
-      "url": "https://developer.android.com/develop/ui/compose/navigation"
+      "text": "class NavigationTest {\n\n    @get:Rule\n    val composeTestRule = createComposeRule()\n    lateinit var navController: TestNavHostController\n\n    @Before\n    fun setupAppNavHost() {\n        composeTestRule.setContent {\n            navController = TestNavHostController(LocalContext.current)\n            navController.navigatorProvider.addNavigator(ComposeNavigator())\n            AppNavHost(navController = navController)\n        }\n    }\n\n    @Test\n    fun appNavHost_verifyStartDestination() {\n        composeTestRule\n            .onNodeWithContentDescription(\"Start Screen\")\n            .assertIsDisplayed()\n    }\n}",
+      "url": "https://developer.android.com/guide/navigation/testing/compose"
     },
     {
       "text": "You can test your navigation implementation in multiple ways, by performing clicks on the UI elements and then either verifying the displayed destination or by comparing the expected route against the current route.",
-      "url": "https://developer.android.com/develop/ui/compose/navigation"
+      "url": "https://developer.android.com/guide/navigation/testing/compose"
     },
     {
       "text": "As you want to test your concrete app's implementation, clicks on the UI are preferable.",
-      "url": "https://developer.android.com/develop/ui/compose/navigation"
+      "url": "https://developer.android.com/guide/navigation/testing/compose"
     },
     {
-      "text": "You also can use the `navController` to check your assertions by comparing the current route to the expected one, using `navController`'s `currentBackStackEntry`:",
-      "url": "https://developer.android.com/develop/ui/compose/navigation"
+      "text": "You can also use the `navController` to check navigation assertions by comparing the current route to the expected one, using the `currentBackStackEntry`:",
+      "url": "https://developer.android.com/guide/navigation/testing/compose"
     },
     {
-      "text": "@Test\nfun appNavHost_clickAllProfiles_navigateToProfiles() {\n    composeTestRule.onNodeWithContentDescription(\"All Profiles\")\n        .performScrollTo()\n        .performClick()\n\n    assertTrue(navController.currentBackStackEntry?.destination?.hasRoute<Profile>() ?: false)\n}",
-      "url": "https://developer.android.com/develop/ui/compose/navigation"
+      "text": "@Test\nfun appNavHost_clickProfile_navigatesToProfile() {\n    composeTestRule.onNodeWithContentDescription(\"Go to Profile\")\n        .performClick()\n\n    assertTrue(navController.currentBackStackEntry?.destination?.hasRoute<Profile>() ?: false)\n}",
+      "url": "https://developer.android.com/guide/navigation/testing/compose"
     },
     {
       "text": "To use Hilt in your tests, include the `hilt-android-testing` dependency in your project:",

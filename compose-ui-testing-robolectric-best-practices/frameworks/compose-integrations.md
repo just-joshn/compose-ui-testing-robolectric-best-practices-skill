@@ -14,12 +14,9 @@
 
 Decouple the navigation code from your composable destinations to enable testing each composable in isolation, separate from the `NavHost` composable.
 
-The level of indirection provided by the `composable` lambda is what lets you separate your Navigation code from the composable itself. This works in two directions:
+Don't pass the `NavController` directly into any composable. Instead, pass navigation callbacks (lambdas) as parameters. This allows all your composables to be individually testable, as they don't require an instance of `NavController` in tests.
 
-- Pass only parsed arguments into your composable
-- Pass lambdas that should be triggered by the composable to navigate, rather than the `NavController` itself.
-
-For example, a `ProfileScreen` composable that takes in a `userId` as input and allows users to navigate to a friend's profile page might have the signature of:
+The `composable` lambda in your `NavHost` acts as a bridge between the Navigation APIs and your composable:
 
 ```kotlin
 @Composable
@@ -27,15 +24,10 @@ fun ProfileScreen(
     userId: String,
     navigateToFriendProfile: (friendUserId: String) -> Unit
 ) {
- ...
+ // ...
 }
-```
 
-This way, the `ProfileScreen` composable works independently from Navigation, allowing it to be tested independently. The `composable` lambda would encapsulate the minimal logic needed to bridge the gap between the Navigation APIs and your composable:
-
-```kotlin
-@Serializable data class Profile(id: String)
-
+// In your NavHost
 composable<Profile> { backStackEntry ->
     val profile = backStackEntry.toRoute<Profile>()
     ProfileScreen(userId = profile.id) { friendUserId ->
@@ -44,30 +36,35 @@ composable<Profile> { backStackEntry ->
 }
 ```
 
-It is recommended to write tests that cover your app navigation requirements by testing the `NavHost`, navigation actions passed to your composables as well as your individual screen composables.
+This way, `ProfileScreen` can be tested independently of Navigation by passing mock values and callbacks.
+
+It is recommended to write tests that cover your app navigation requirements by testing the `NavHost`, navigation actions passed to your composables, and your individual screen composables.
 
 ### Testing the `NavHost`
 
-To begin testing your `NavHost` , add the following navigation-testing dependency:
+To begin testing your `NavHost`, add the following navigation-testing dependency to your app module's `build.gradle` file:
 
 ```groovy
 dependencies {
-// ...
   androidTestImplementation "androidx.navigation:navigation-testing:$navigationVersion"
-  // ...
 }
 ```
 
-Wrap your app's `NavHost` in a composable which accepts a `NavHostController` as a parameter.
+Wrap your app's `NavHost` in a composable which accepts a `NavHostController` as a parameter:
 
 ```kotlin
 @Composable
 fun AppNavHost(navController: NavHostController){
-  NavHost(navController = navController){ ... }
+  NavHost(navController = navController, startDestination = Home){
+      composable<Home> { /*...*/ }
+      composable<Profile> { /*...*/ }
+  }
 }
 ```
 
-Now you can test `AppNavHost` and all the navigation logic defined inside `NavHost` by passing an instance of the navigation testing artifact `TestNavHostController`. A UI test that verifies the start destination of your app and `NavHost` would look like this:
+Now you can test `AppNavHost` and the navigation logic defined inside `NavHost` by passing an instance of the navigation testing artifact `TestNavHostController`.
+
+A UI test that verifies the start destination of your app and `NavHost` would look like this:
 
 ```kotlin
 class NavigationTest {
@@ -85,7 +82,6 @@ class NavigationTest {
         }
     }
 
-    // Unit test
     @Test
     fun appNavHost_verifyStartDestination() {
         composeTestRule
@@ -101,13 +97,12 @@ You can test your navigation implementation in multiple ways, by performing clic
 
 As you want to test your concrete app's implementation, clicks on the UI are preferable.
 
-You also can use the `navController` to check your assertions by comparing the current route to the expected one, using `navController`'s `currentBackStackEntry`:
+You can also use the `navController` to check navigation assertions by comparing the current route to the expected one, using the `currentBackStackEntry`:
 
 ```kotlin
 @Test
-fun appNavHost_clickAllProfiles_navigateToProfiles() {
-    composeTestRule.onNodeWithContentDescription("All Profiles")
-        .performScrollTo()
+fun appNavHost_clickProfile_navigatesToProfile() {
+    composeTestRule.onNodeWithContentDescription("Go to Profile")
         .performClick()
 
     assertTrue(navController.currentBackStackEntry?.destination?.hasRoute<Profile>() ?: false)
@@ -317,7 +312,7 @@ fun button_resolvesStubChildAndDispatchesAction() = runComposeUiTest {
 
 ## Further integration guidance
 
-Sources: [Testing Navigation Compose](https://developer.android.com/develop/ui/compose/navigation#testing), [Hilt testing](https://developer.android.com/training/dependency-injection/hilt-testing), [Glance testing](https://developer.android.com/develop/ui/compose/glance/testing)
+Sources: [Testing Navigation Compose](https://developer.android.com/guide/navigation/testing/compose), [Hilt testing](https://developer.android.com/training/dependency-injection/hilt-testing), [Glance testing](https://developer.android.com/develop/ui/compose/glance/testing)
 
 For graph routes, back stack, deep links and test-layer boundaries, see [Navigation Compose testing](navigation.md). For state, lifecycle, form, overlay and injection cases, see [State and lifecycle in Compose tests](state-lifecycle.md). Glance unit tests inspect the widget representation and declared actions, not actual launcher rendering or click delivery; test those on a device.
 
@@ -333,7 +328,7 @@ For graph routes, back stack, deep links and test-layer boundaries, see [Navigat
 
 - https://dagger.dev/hilt/gradle-setup.html
 - https://dagger.dev/hilt/robolectric-testing.html
-- https://developer.android.com/develop/ui/compose/navigation#testing
+- https://developer.android.com/guide/navigation/testing/compose
 - https://developer.android.com/training/testing/local-tests
 - https://robolectric.org/getting-started
 - https://developer.android.com/develop/ui/compose/testing/common-patterns

@@ -118,22 +118,21 @@ When you use `--tests`, be aware that the inclusions declared in the build scrip
 
 ## Group and skip tests
 
-`Test.useJUnit(org.gradle.api.Action)` allows you to specify the JUnit categories you want to include and exclude. For example, the following configuration includes tests in CategoryA and excludes those in CategoryB for the `test` task:
+Sources: [Gradle test grouping](https://docs.gradle.org/current/userguide/java_testing.html), [JUnit `@Ignore`](https://junit.org/junit4/javadoc/latest/org/junit/Ignore.html)
 
-```kotlin
-tasks.test {
-    useJUnit {
-        includeCategories("org.gradle.junit.CategoryA")
-        excludeCategories("org.gradle.junit.CategoryB")
-    }
-}
-```
-
-Methods annotated with `Test` that are also annotated with `@Ignore` will not be executed as tests. Also, you can annotate a class containing test methods with `@Ignore` and none of the containing tests will be executed.
+Use [the Android variant category filter](../core/test-tags.md#selection-in-gradle) to include or exclude JUnit 4 categories. Apply `@Ignore` to skip one test method or every test in a class.
 
 ## Force tests to run
 
-You can always use the `--rerun` built-in task option to force a task to rerun.
+Sources: [Gradle 7.6 release notes](https://docs.gradle.org/7.6/release-notes.html#individual-rerun)
+
+On Gradle 7.6 or newer, add `--rerun` to the task that executes the tests, such as `:app:testDebugUnitTest` for the debug variant of `:app`. Append it to the variant task even when using `--tests`.
+
+```bash
+./gradlew testVariantNameUnitTest --rerun
+```
+
+`--rerun` only reruns the named task. On the aggregate `test` task it can leave variant tests `UP-TO-DATE`. To force the entire selected task graph, use `--rerun-tasks`.
 
 ## Rerun with older Gradle
 
@@ -189,7 +188,7 @@ Coverage reports are not generated if any of the relevant tests fail.
 
 - https://docs.gradle.org/7.6/release-notes.html#individual-rerun
 - https://developer.android.com/studio/test/command-line
-- https://developer.android.com/studio/preview/unit-test-suites#run-tests-and-inspect-reports
+- https://developer.android.com/studio/preview/unit-test-suites#run-tests
 - https://docs.gradle.org/current/userguide/java_testing.html
 - https://junit.org/junit4/javadoc/latest/org/junit/Ignore.html
 - https://developer.android.com/studio/test/coverage-report

@@ -3,15 +3,16 @@
 ## Table of Contents
 
 1. [Quick Reference](#quick-reference)
-2. [Test Anatomy](#test-anatomy)
-3. [Rule and Test Functions (v2)](#rule-and-test-functions-v2)
-4. [v2 APIs](#v2-apis)
-5. [Setting Content](#setting-content)
-6. [Running on Robolectric](#running-on-robolectric)
-7. [Test Scope](#test-scope)
-8. [Cautions](#cautions)
-9. [Related References](#related-references)
-10. [Sources](#sources)
+2. [Host test setup](#host-test-setup)
+3. [Test Anatomy](#test-anatomy)
+4. [Rule and Test Functions (v2)](#rule-and-test-functions-v2)
+5. [v2 APIs](#v2-apis)
+6. [Setting Content](#setting-content)
+7. [Running on Robolectric](#running-on-robolectric)
+8. [Test Scope](#test-scope)
+9. [Cautions](#cautions)
+10. [Related References](#related-references)
+11. [Sources](#sources)
 
 ## Quick Reference
 
@@ -40,9 +41,17 @@ class MyComposeTest {
 }
 ```
 
+## Host test setup
+
+Sources: [Android Robolectric guide](https://developer.android.com/training/testing/local-tests/robolectric)
+
+For tests in `src/test`, follow [Compose dependencies for host tests](configuration.md#compose-dependencies-for-host-tests). Use `testImplementation` for the Compose test rules.
+
 ## Test Anatomy
 
 Compose provides a set of testing APIs to find elements, verify their attributes, and perform user actions.
+
+### Instrumented test dependencies
 
 First, add the following dependencies to the build.gradle file of the module containing your UI tests:
 

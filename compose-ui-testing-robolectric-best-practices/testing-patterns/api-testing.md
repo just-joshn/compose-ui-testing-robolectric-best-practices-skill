@@ -38,21 +38,23 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-@Test fun createUpdateReadAndCleanup() {
-    val created = testApi.createItem(title = "Hammer")
-    assertEquals(201, created.status)
-    val id = created.body.id
-    try {
-        val updated = testApi.updateItem(id, title = "Claw hammer")
-        assertEquals(200, updated.status)
-        val fetched = testApi.getItem(id)
-        assertEquals(200, fetched.status)
-        assertTrue(fetched.contentType.startsWith("application/json"))
-        assertEquals("Claw hammer", fetched.body.title)
-    } finally {
-        assertEquals(204, testApi.deleteItem(id).status)
+class ItemApiTest {
+    @Test fun createUpdateReadAndCleanup() {
+        val created = testApi.createItem(title = "Hammer")
+        assertEquals(201, created.status)
+        val id = created.body.id
+        try {
+            val updated = testApi.updateItem(id, title = "Claw hammer")
+            assertEquals(200, updated.status)
+            val fetched = testApi.getItem(id)
+            assertEquals(200, fetched.status)
+            assertTrue(fetched.contentType.startsWith("application/json"))
+            assertEquals("Claw hammer", fetched.body.title)
+        } finally {
+            assertEquals(204, testApi.deleteItem(id).status)
+        }
+        assertEquals(404, testApi.getItem(id).status)
     }
-    assertEquals(404, testApi.getItem(id).status)
 }
 ```
 

@@ -36,13 +36,15 @@ import java.nio.charset.StandardCharsets.UTF_8
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-@Test fun exportContainsHeaderAndRows() {
-    val output = ByteArrayOutputStream()
-    writeReport(output, listOf(ReportRow("Widget", 2), ReportRow("Gadget", 3)))
-    assertEquals(
-        listOf("name,count", "Widget,2", "Gadget,3"),
-        output.toString(UTF_8.name()).trim().lines()
-    )
+class ReportExportTest {
+    @Test fun exportContainsHeaderAndRows() {
+        val output = ByteArrayOutputStream()
+        writeReport(output, listOf(ReportRow("Widget", 2), ReportRow("Gadget", 3)))
+        assertEquals(
+            listOf("name,count", "Widget,2", "Gadget,3"),
+            output.toString(UTF_8.name()).trim().lines()
+        )
+    }
 }
 ```
 

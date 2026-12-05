@@ -34,15 +34,17 @@ In an authorized **live service** environment, use distinct isolated users. This
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-@Test fun nonOwnerCannotReadPrivateDocument() {
-    val created = ownerApi.createPrivateDocument("Test document")
-    assertEquals(201, created.status)
-    val id = created.body.id
-    try {
-        assertEquals(200, ownerApi.getDocument(id).status)
-        assertEquals(403, otherUserApi.getDocument(id).status)
-    } finally {
-        assertEquals(204, ownerApi.deleteDocument(id).status)
+class DocumentAuthorizationTest {
+    @Test fun nonOwnerCannotReadPrivateDocument() {
+        val created = ownerApi.createPrivateDocument("Test document")
+        assertEquals(201, created.status)
+        val id = created.body.id
+        try {
+            assertEquals(200, ownerApi.getDocument(id).status)
+            assertEquals(403, otherUserApi.getDocument(id).status)
+        } finally {
+            assertEquals(204, ownerApi.deleteDocument(id).status)
+        }
     }
 }
 ```

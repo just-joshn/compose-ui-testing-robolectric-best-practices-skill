@@ -9,7 +9,6 @@ https://developer.android.com/develop/ui/compose/glance/testing
 https://developer.android.com/develop/ui/compose/agentic/testing
 https://developer.android.com/develop/ui/compose/system/predictive-back-test
 https://developer.android.com/develop/ui/compose/system/test-cutouts
-https://developer.android.com/develop/ui/compose/navigation
 https://developer.android.com/training/dependency-injection/hilt-testing
 https://developer.android.com/reference/kotlin/androidx/compose/ui/test
 https://developer.android.com/jetpack/androidx/releases/compose-ui

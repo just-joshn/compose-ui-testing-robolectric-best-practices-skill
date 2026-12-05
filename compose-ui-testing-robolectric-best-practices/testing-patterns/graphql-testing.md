@@ -35,13 +35,15 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-@Test fun partialDataAndErrorAreBothPreserved() {
-    val response = graphFixture.queryUser(id = "42")
-    assertEquals("UserById", graphFixture.recordedOperationName)
-    assertEquals(mapOf("id" to "42"), graphFixture.recordedVariables)
-    assertEquals("42", response.data!!.user!!.id)
-    assertNull(response.data!!.user!!.name)
-    assertEquals(listOf("user", "name"), response.errors.single().path)
+class GraphqlResponseTest {
+    @Test fun partialDataAndErrorAreBothPreserved() {
+        val response = graphFixture.queryUser(id = "42")
+        assertEquals("UserById", graphFixture.recordedOperationName)
+        assertEquals(mapOf("id" to "42"), graphFixture.recordedVariables)
+        assertEquals("42", response.data!!.user!!.id)
+        assertNull(response.data!!.user!!.name)
+        assertEquals(listOf("user", "name"), response.errors.single().path)
+    }
 }
 ```
 

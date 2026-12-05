@@ -56,6 +56,9 @@ Check the documentation and release notes against your project's versions, espec
 ## Validation
 
 ```bash
+python3 -m venv .cache/validation
+source .cache/validation/bin/activate
+python3 -m pip install -r requirements-dev.txt
 python3 scripts/check_skill.py
 python3 -m unittest discover -s tests
 python3 scripts/fetch_sources.py
@@ -64,7 +67,7 @@ python3 scripts/verify_claims.py
 
 GitHub Actions runs these checks and Agnix. The source check matches quotations to official pages and checks that citations for adapted guidance resolve. The Gradle smoke test below checks that selected examples run.
 
-GitHub Actions also runs `python3 tests/gradle_doc_smoke.py` with Java 21, Gradle 9.8.0, and Android SDK 37.2. The smoke test extracts Kotlin examples, a Gradle configuration block, and test commands from the references and runs them in a sample Android project.
+GitHub Actions also runs `python3 tests/gradle_doc_smoke.py` with Java 21, Gradle 9.8.0, and Android SDK 37.2. The smoke test uses the documented host dependencies to run Kotlin examples, select a method, filter by JUnit category, and force a variant task to rerun in a sample Android project.
 
 ## Releases
 

@@ -2,18 +2,27 @@
 
 ## Table of Contents
 
-1. [Setup](#setup)
-2. [Test in Isolation](#test-in-isolation)
-3. [Access the Activity and Resources After Setting Your Own Content](#access-the-activity-and-resources-after-setting-your-own-content)
-4. [Custom Semantics Properties](#custom-semantics-properties)
-5. [Running Compose Tests on Robolectric](#running-compose-tests-on-robolectric)
-6. [Best Practices](#best-practices)
-7. [State, slots and dependency boundaries](#state-slots-and-dependency-boundaries)
-8. [Controlled component and slot fixture](#controlled-component-and-slot-fixture)
-9. [Related References](#related-references)
-10. [Sources](#sources)
+1. [Host test setup](#host-test-setup)
+2. [Setup](#setup)
+3. [Test in Isolation](#test-in-isolation)
+4. [Access the Activity and Resources After Setting Your Own Content](#access-the-activity-and-resources-after-setting-your-own-content)
+5. [Custom Semantics Properties](#custom-semantics-properties)
+6. [Running Compose Tests on Robolectric](#running-compose-tests-on-robolectric)
+7. [Best Practices](#best-practices)
+8. [State, slots and dependency boundaries](#state-slots-and-dependency-boundaries)
+9. [Controlled component and slot fixture](#controlled-component-and-slot-fixture)
+10. [Related References](#related-references)
+11. [Sources](#sources)
+
+## Host test setup
+
+Sources: [Android Robolectric guide](https://developer.android.com/training/testing/local-tests/robolectric)
+
+For tests in `src/test`, follow [Compose dependencies for host tests](../core/configuration.md#compose-dependencies-for-host-tests). Use `testImplementation` for the Compose test rules.
 
 ## Setup
+
+### Instrumented test dependencies
 
 First, add the following dependencies to the build.gradle file of the module containing your UI tests:
 

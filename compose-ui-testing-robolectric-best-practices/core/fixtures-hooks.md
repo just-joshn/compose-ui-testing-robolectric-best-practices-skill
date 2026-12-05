@@ -1,4 +1,4 @@
-# Fixtures & Hooks
+# Fixtures & hooks
 
 ## Table of Contents
 
@@ -12,7 +12,7 @@
 
 Sources: [JUnit rules](https://junit.org/junit4/javadoc/4.13/org/junit/rules/ExternalResource.html), [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles), [Gradle test execution](https://docs.gradle.org/current/userguide/java_testing.html)
 
-Compose's test rule owns the UI environment, not an isolated browser, HTTP client, or backend. Construct fresh fakes and immutable input for each test; inject them before content is created. JUnit `@Before`/`@After` are per test, `@BeforeClass`/`@AfterClass` are per class, not per Gradle invocation or worker. A JUnit rule can wrap setup and teardown; unlike Playwright fixtures it is not automatically lazy. Use explicit construction or a small factory for optional resources. Avoid sharing an Activity, mutable fake, or account between tests.
+The Compose rule owns the UI test environment. Set up clients and services separately. Create fakes and immutable inputs per test and inject them before composition. JUnit runs `@Before` and `@After` per test. It runs `@BeforeClass` and `@AfterClass` per class. A rule can set up and tear down a resource. Use a factory to create optional resources only when needed. Keep activities, mutable fakes, and accounts separate between tests.
 
 For expensive shared resources, isolate mutable records per test or process. Gradle's `org.gradle.test.worker` identifies a fork, not an entire CI run; combine it with a run ID and a test-specific identifier when jobs can overlap. Cleanup only resources owned by that run.
 
@@ -39,7 +39,7 @@ class ExportTest {
 }
 ```
 
-When setup can partially fail, clean partial allocations in setup itself: `ExternalResource.after()` is not called if `before()` throws. Order dependent rules explicitly with `RuleChain` or supported JUnit rule ordering: install dependencies before an Activity launches, and release them after it closes. Never rely on unspecified field ordering. For failure diagnostics, use an appropriate rule or test listener; avoid logging secrets.
+Clean up partial allocations inside `before()` if it fails. JUnit skips `ExternalResource.after()` when `before()` throws. Order dependent rules with `RuleChain` or JUnit rule ordering. Install dependencies before launching the activity and release them after it closes. Use a rule or listener to capture failure diagnostics without logging secrets.
 
 ## Authentication and databases
 
@@ -51,9 +51,9 @@ For Room, use an in-memory database where appropriate and close it after each te
 
 ## Related References
 
-- [Test Data Factories & Generators](test-data.md)
-- [Global Setup & Teardown](global-setup.md)
-- [Screen Helpers](screen-helpers.md)
+- [Test data factories & generators](test-data.md)
+- [Global setup & teardown](global-setup.md)
+- [Screen helpers](screen-helpers.md)
 
 ## Sources
 

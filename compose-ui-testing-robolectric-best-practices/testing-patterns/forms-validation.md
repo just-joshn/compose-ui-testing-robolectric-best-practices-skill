@@ -1,4 +1,4 @@
-# Form Testing Patterns
+# Form testing patterns
 
 ## Table of Contents
 
@@ -12,9 +12,9 @@
 
 Sources: [Compose testing APIs](https://developer.android.com/develop/ui/compose/testing/apis), [Compose text input](https://developer.android.com/develop/ui/compose/text/user-input), [Compose semantics](https://developer.android.com/develop/ui/compose/accessibility/semantics)
 
-Find fields by their accessible label or a stable test tag, then use `performTextInput`, `performTextClearance`, and `performClick`; assert displayed values and enabled or checked state through semantics. Text input appends, so clear first when replacing. A click toggles a checkbox: assert its initial state before clicking rather than assuming an idempotent check operation. For dropdowns, open the actual menu and select a labeled option; date pickers require their own interaction rather than HTML input APIs.
+Find fields by label or stable test tag. Use `performTextInput` to append text and `performTextClearance` before replacing it. Check displayed values and enabled or checked state through semantics. A click toggles a checkbox, so assert the initial state. Open dropdowns and select a labeled option. Test date pickers through their own controls.
 
-Test empty required fields, invalid format, boundary values and valid correction separately. Assert the error appears at the intended trigger (typing, focus loss, or submit), clears when corrected, and invalid submission does not invoke the callback. Include accessible error semantics, not just color. For reset, assert each default, including switches and selection, and exercise both confirm and cancel on a dirty-form dialog.
+Test empty required fields, invalid formats, boundary values, and correction separately. Check that the error appears on typing, focus loss, or submit as intended and clears after correction. Submit invalid input and verify that the callback does not run. Assert accessible error semantics as well as any color change. Test both confirm and cancel in the reset dialog, and check that reset restores switches and selections.
 
 ## Dynamic and asynchronous flows
 

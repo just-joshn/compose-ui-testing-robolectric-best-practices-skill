@@ -1,4 +1,4 @@
-# Complex Authentication Flow Patterns
+# Complex authentication flow patterns
 
 ## Table of Contents
 
@@ -13,29 +13,29 @@
 
 Sources: [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles), [Android deep links](https://developer.android.com/training/app-links/deep-linking)
 
-Use a fake account gateway to drive registration through “check your inbox”, then deliver a synthetic app-owned deep-link event and return verification success. Repeat with invalid, expired and already-used outcomes. For reset, cover request confirmation, valid link, mismatched or weak passwords, success and expired-link error; assert accessible text and navigation for each. Do not make production APIs return email tokens merely for tests.
+Use a fake account gateway to register until the screen asks the user to check their inbox. Deliver a test deep link and return verification success. Also test invalid, expired, and used links. For password reset, check request confirmation, valid and expired links, mismatched or weak passwords, and successful reset. Assert accessible text and the destination screen in each case. Do not change the production API to return verification tokens for tests.
 
-The fake proves only app handling of supplied results. Test actual email delivery and reset/login with the new password against a controlled backend and private test inbox; separately exercise device intent resolution and verified App Links. Avoid public inboxes and never log links or credentials.
+Use a test backend and a private inbox to verify email delivery, password reset, and sign-in with the new password. Check App Links verification and intent resolution on a device. Keep links and credentials out of logs.
 
 ## Session expiry and persistence
 
 Sources: [Compose synchronization](https://developer.android.com/develop/ui/compose/testing/synchronization), [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles)
 
-Inject an app clock and session gateway before creating the screen. Set the clock near expiry, assert the warning and extension button, return a refresh success and assert warning removal; also return failure or expire the session and assert sign-in. A Compose clock alone is not wall time or backend time.
+Inject a wall clock and session gateway before creating the screen. Set the clock near expiry and check for the warning and extension button. Return a successful refresh and check that the warning disappears. On failed refresh or expiry, check that the app asks the user to sign in. `mainClock` drives Compose frames rather than session timestamps.
 
-For “remember me”, compare a new session-store instance backed by the same test storage with session-only state backed by memory. Activity recreation is not process death: test the actual storage implementation and process-restart behavior at the appropriate integration/device layer. Check that a protected screen no longer opens after session-only state is discarded.
+For "remember me", reopen the session store against the same storage and check that the session survives. For a memory-only session, discard it and check that the protected screen no longer opens. Test the storage implementation in an integration test and process restart on a device. Recreating an activity leaves the process alive.
 
 ## Logout
 
 Sources: [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles)
 
-Start signed in, sign out, assert the signed-out screen and that the injected credential store was cleared; attempt protected navigation again. For “sign out everywhere”, assert confirmation, a recorded gateway request, and success or failure UI. A fake request cannot establish that remote sessions were revoked: verify revocation across real test sessions in a backend integration test. Clean up test accounts and stores after each case.
+Sign out and assert that the app displays the signed-out screen and clears the injected credential store. Try opening a protected screen again. For "sign out everywhere", check the confirmation, gateway request, and result. Verify revocation across test sessions against the backend. Clean up test accounts and stores after each case.
 
 ## Expiry and verification recipes
 
 Sources: [Compose testing APIs](https://developer.android.com/develop/ui/compose/testing/apis), [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles)
 
-These JUnit 4 test-body examples assume the same Robolectric Compose rule and imports as [Authentication Testing](authentication.md#role-and-anonymous-access-recipe). **Required app fixtures:** `SessionFixture` supplies a mutable injected wall clock, a scripted refresh outcome, and `SessionRoute`; `VerificationFixture` receives app-level link events and scripts verification outcomes. Their names are examples, not framework APIs. The app observes fixture changes and renders the quoted text.
+Use the rule and imports in the [authentication example](authentication.md#role-and-anonymous-access-recipe). Supply `SessionFixture` with an injected wall clock, a refresh result, and `SessionRoute`. Supply `VerificationFixture` with a way to deliver a link event and set its result. The app should observe fixture changes and render the labels below.
 
 ```kotlin
 @Test fun refreshFailureRequiresSignIn() {
@@ -67,13 +67,13 @@ These JUnit 4 test-body examples assume the same Robolectric Compose rule and im
 }
 ```
 
-For verification success, assert “Email verified”. Use separate fixtures for invalid and already-used links. `runOnIdle` delivers an app event, not a real Android intent or provider callback; the injected wall clock is distinct from the Compose animation clock.
+Assert "Email verified" for success. Use separate fixtures for invalid and used links. The `runOnIdle` block delivers the event to the app directly. It bypasses Android intent resolution and the provider callback.
 
 ## Related References
 
-- [Authentication Testing](authentication.md)
+- [Authentication testing](authentication.md)
 - [Clock Control](clock-control.md)
-- [Third-Party Service Testing](third-party.md)
+- [Third-party service testing](third-party.md)
 
 ## Sources
 

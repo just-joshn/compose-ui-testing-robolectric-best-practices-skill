@@ -7,7 +7,7 @@
 3. [Device Tests](#device-tests)
 4. [Robolectric for Unit Tests](#robolectric-for-unit-tests)
 5. [Source Sets](#source-sets)
-6. [Layered Feature Coverage](#layered-feature-coverage)
+6. [Layered feature coverage](#layered-feature-coverage)
 7. [Related References](#related-references)
 8. [Sources](#sources)
 
@@ -71,11 +71,11 @@ android {
 }
 ```
 
-## Layered Feature Coverage
+## Layered feature coverage
 
 Sources: [Android testing strategies](https://developer.android.com/training/testing/fundamentals/strategies), [Android Robolectric guide](https://developer.android.com/training/testing/local-tests/robolectric)
 
-Choose the lowest layer that proves the intended claim; there is no universal percentage or required duplication across layers.
+Use the smallest test that can verify the behavior. Add a higher-level test when it covers a different risk.
 
 | Feature or risk | Focused layer | Complement |
 | --- | --- | --- |
@@ -87,7 +87,7 @@ Choose the lowest layer that proves the intended claim; there is no universal pe
 | Responsive appearance and accessibility | Component tests at selected configurations | Device checks for rendering and system accessibility behavior |
 | Real-time connection, OS UI, WebView or hardware | Device/integration or dedicated service tests | Fakes for deterministic app-side rendering only |
 
-For inventory, test duplicate SKU and permissions at the backend, form validation and empty/list/confirmation UI locally, and a few manager/staff journeys with real wiring in a safe environment. Avoid testing every validation permutation through an end-to-end UI, or claiming a component fake validates a backend contract. Seeding through a test API can shorten integration setup but does not replace testing a user's creation flow where it is the subject.
+For an inventory app, test duplicate SKUs and permissions at the backend. Check form validation, empty and populated lists, and confirmation locally. Use an integration environment for a few manager and staff workflows. Seed with a test API when creation is setup. If the test covers creation itself, create the record through the UI.
 
 ## Related References
 

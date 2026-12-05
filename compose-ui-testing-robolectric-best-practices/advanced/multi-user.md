@@ -1,4 +1,4 @@
-# Multi-User and Collaboration Testing
+# Multi-user and collaboration testing
 
 ## Table of Contents
 
@@ -13,27 +13,27 @@
 
 Sources: [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles), [Compose synchronization](https://developer.android.com/develop/ui/compose/testing/synchronization)
 
-Build separate session stores and ViewModels for Alice, Bob, and optionally an administrator, connected to a deliberately shared in-memory repository. Reset it per test and cancel collectors during teardown. Drive one screen at a time or test state holders directly; avoid assuming multiple Compose roots are independent Android processes. Assert that a user's support request is visible to the administrator and the reply reaches the user. A fake that shares data by design does not prove backend propagation.
+Give Alice, Bob, and any administrator their own session store and ViewModel. Connect them to one in-memory repository per test and cancel collectors in teardown. Test state holders directly or drive one screen at a time. Separate Compose roots still share the process. Check that the administrator sees a support request and the user sees the reply. Use a service test to verify backend delivery.
 
 ## Collaboration and conflicts
 
 Sources: [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles), [Robolectric guidance](https://developer.android.com/training/testing/local-tests/robolectric)
 
-Feed controlled updates into separate collectors to check document edits, presence indicators, cursor labels and chat send/receive rendering. Test loading, disconnection and reconnection states. For optimistic locking, arrange both editors at version 1, save Alice's version 2, then return a conflict for Bob's stale save; assert conflict text and reload action. For simultaneous saves, coordinate with explicit barriers in repository-level tests and assert one success and one conflict, rather than relying on timing.
+Send controlled updates to separate collectors. Check edits, presence, cursor labels, and sent and received messages. Cover loading and reconnection. To test optimistic locking, start both editors at version 1 and save Alice's version 2. Return a conflict for Bob's save and check the message and Reload action. For simultaneous saves, coordinate repository calls with barriers and assert one success and one conflict.
 
-These deterministic tests establish client handling only. Verify transport delivery, ordering, server concurrency and cross-device behavior with two isolated real test clients and the test backend, using observable completion with bounded waits and finally cleaning up both sessions and data.
+Use two isolated clients with the test backend to check delivery, ordering, concurrent writes, and cross-device behavior. Wait for an observable result with a deadline. Clean up sessions and data in teardown.
 
 ## Permissions
 
 Sources: [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles)
 
-Run a role matrix: admin can view, edit and delete; editor can view and edit; viewer can view only, according to the app's actual contract. Assert the expected visible, disabled or absent actions and a denied state for an unauthorized destination. These UI assertions do not establish access control: test authorization independently at the backend. Do not share mutable accounts across parallel shards.
+Use the app's permission rules to build a role matrix. For example, an admin can view, edit, and delete, an editor can view and edit, and a viewer can only view. Check which actions appear, which are disabled, and what the app shows when it denies access. Test authorization at the backend. Give parallel shards separate accounts when they change state.
 
 ## Version conflict recipe
 
 Sources: [Compose testing APIs](https://developer.android.com/develop/ui/compose/testing/apis), [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles)
 
-This state-holder test uses JUnit 4 (`org.junit.Test`, `org.junit.Assert.*`) without a Compose rule. **App-owned fixture contract:** `SharedDocument` stores a version and returns `Saved` or `Conflict` for `save(expectedVersion, text)`; each `Editor` has its own snapshot, `edit`, `save`, `reload`, `text` and `message`. `openEditor` loads version 1, and a failed save leaves the editor's draft intact. These are illustrative app APIs, not libraries.
+In this state-holder test, import `org.junit.Test` and `org.junit.Assert.*`. The app fixture supplies `SharedDocument`, which returns `Saved` or `Conflict` from `save(expectedVersion, text)`. Each `Editor` holds its own snapshot and draft. `openEditor` loads version 1, and a failed save keeps the draft.
 
 ```kotlin
 @Test fun staleEditorMustReload() {
@@ -54,13 +54,13 @@ This state-holder test uses JUnit 4 (`org.junit.Test`, `org.junit.Assert.*`) wit
 }
 ```
 
-Adapt the draft and reload expectations to the product contract. A separate Compose test should render the conflict and click “Reload”. The sequential stale-write setup is deterministic; it is not a simultaneous network race. Test the server's atomic version check with concurrent clients and explicit coordination.
+Use the app's draft and reload rules for the expected results. In a Compose test, render the conflict, click "Reload", and check the displayed content. Use concurrent clients to test whether the server checks versions atomically.
 
 ## Related References
 
-- [Authentication Testing](authentication.md)
-- [Multiple Windows and External Activities](multi-context.md)
-- [Advanced Network Testing](network-advanced.md)
+- [Authentication testing](authentication.md)
+- [Multiple windows and external activities](multi-context.md)
+- [Advanced network testing](network-advanced.md)
 
 ## Sources
 

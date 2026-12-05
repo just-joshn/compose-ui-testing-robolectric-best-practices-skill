@@ -1,4 +1,4 @@
-# Test Tags
+# Test tags
 
 ## Table of Contents
 
@@ -12,7 +12,7 @@
 
 Sources: [JUnit Category](https://junit.org/junit4/javadoc/4.13/org/junit/experimental/categories/Category.html), [Gradle test grouping](https://docs.gradle.org/current/userguide/java_testing.html)
 
-JUnit 4 categories are classes or interfaces, not Compose `Modifier.testTag` semantics IDs and not Playwright title tags. They may be attached at class or method level, including multiple categories. Category selection depends on the runner and Gradle integration: verify discovery with your actual Robolectric runner and test task rather than assuming an annotation filters itself.
+JUnit 4 categories use marker classes or interfaces. Annotate a test class or method with one or more categories. `Modifier.testTag` identifies UI nodes for Compose finders. Verify category filtering with the project's Robolectric runner and Gradle task.
 
 ```kotlin
 package example
@@ -27,7 +27,7 @@ Import `org.junit.experimental.categories.Category` in the tests. Add `@Category
 
 Sources: [Gradle test grouping](https://docs.gradle.org/current/userguide/java_testing.html), [Android command-line testing](https://developer.android.com/studio/test/command-line)
 
-Example Kotlin DSL in an Android module using Gradle's JUnit 4 test integration; target only the existing variant task, and confirm categories are honored by its runner:
+Configure the variant's existing `Test` task with Gradle's JUnit 4 integration.
 
 ```kotlin
 import org.gradle.api.tasks.testing.Test
@@ -40,7 +40,7 @@ tasks.named<Test>("testDebugUnitTest") {
 }
 ```
 
-This includes smoke and excludes slow; multiple include categories select alternatives, while include plus exclusion narrows the result. For more complex intersections, define a purpose-specific marker or supported suite rather than assuming Playwright regex syntax. `./gradlew :app:testDebugUnitTest --tests 'example.LoginTest'` filters by class, not category. Verify counts and skipped results in reports; a successful no-match or filtered run is not full-suite evidence. JUnit Platform tags require a compatible platform and engine setup; they are not interchangeable with JUnit 4 categories.
+This runs smoke tests and excludes slow tests. Multiple includes match any listed category, then exclusions remove matching tests. For an intersection, define a category or suite for that set. `./gradlew :app:testDebugUnitTest --tests 'example.LoginTest'` selects a class. Check the reports for matched and skipped tests. JUnit Platform tags require a compatible platform and engine.
 
 ## Organization
 
@@ -50,8 +50,8 @@ Choose a small documented vocabulary across speed, priority, feature, and pipeli
 
 ## Related References
 
-- [Test Annotations & Organization](annotations.md)
-- [Projects & Dependencies](projects-dependencies.md)
+- [Test annotations & organization](annotations.md)
+- [Projects & dependencies](projects-dependencies.md)
 - [Test Suite Structure](test-suite-structure.md)
 
 ## Sources

@@ -1,4 +1,4 @@
-# Container-Based Testing
+# Container-based testing
 
 ## Table of Contents
 
@@ -36,7 +36,7 @@ If reports cannot be written, inspect mount ownership and permissions rather tha
 
 - [CI/CD Integration](ci-cd.md)
 - [GitHub Actions for Compose and Robolectric](github-actions.md)
-- [GitLab CI/CD Configuration](gitlab.md)
+- [GitLab CI/CD configuration](gitlab.md)
 
 ## Sources
 

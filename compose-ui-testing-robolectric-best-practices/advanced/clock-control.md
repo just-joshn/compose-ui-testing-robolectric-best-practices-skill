@@ -200,9 +200,9 @@ fun runWithoutImplicitWaitSample() = runComposeUiTest {
 
 Sources: [Java Clock](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Clock.html), [Compose synchronization](https://developer.android.com/develop/ui/compose/testing/synchronization), [Android coroutine testing](https://developer.android.com/kotlin/coroutines/test)
 
-`mainClock` is not the current date, time zone, backend clock, or an arbitrary IO scheduler. Inject a `java.time.Clock` (on Android, use the app's supported API level or desugaring setup) before constructing the state holder. Use fixed UTC instants and explicit zones to cover relative timestamps, December versus January banners, month-end billing, expiry boundaries, and daylight-saving transitions. For example, the same instant can render on different calendar days in Los Angeles and Tokyo. Avoid process-global default time zones when an injected zone suffices; restore any global state in teardown.
+`mainClock` advances Compose time. It leaves the current date, default time zone, backend clock, and unrelated schedulers unchanged. Inject `java.time.Clock` before creating the state holder. Check Android API support or configure desugaring. Use fixed UTC instants and named zones to test relative timestamps, month-end billing, expiry, and daylight saving time. The same instant can fall in December in Los Angeles and January in Tokyo. Prefer an injected zone and restore any process-wide defaults in teardown.
 
-For a countdown, debounce, periodic refresh or notification queue, control the scheduler actually used by that work and assert before and after each boundary, including call counts where relevant. Advance Compose frames separately when recomposition or animation needs them. For work outside the Compose clock, use an idling resource or bounded `waitUntil`, not `advanceTimeUntil` or arbitrary sleep. Establish the clock and scheduler before creating the screen so initialization does not capture real time.
+Set the clock and scheduler before creating the screen. Use the scheduler that runs the countdown, debounce, refresh, or notification queue. Assert before and after each deadline. Check call counts where they matter. Advance Compose frames separately for recomposition or animation. For external work, use an idling resource or bounded `waitUntil`.
 
 ## Related References
 

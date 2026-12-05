@@ -12,7 +12,7 @@
 
 Sources: [CircleCI test data](https://circleci.com/docs/collect-test-data/), [Azure PublishTestResults](https://learn.microsoft.com/en-us/azure/devops/pipelines/tasks/reference/publish-test-results-v2), [Jenkins JUnit step](https://www.jenkins.io/doc/pipeline/steps/junit/), [Android test commands](https://developer.android.com/studio/test/command-line)
 
-Every provider needs a compatible JDK, Android SDK, wrapper and access to Robolectric runtime artifacts. In the checked-out Android project run `./gradlew :app:testDebugUnitTest`; substitute your actual module and variant. Publish `app/build/test-results/testDebugUnitTest/TEST-*.xml` plus the complete HTML directory `app/build/reports/tests/testDebugUnitTest/`.
+Give the runner a compatible JDK, Android SDK, wrapper, and access to Robolectric runtime artifacts. Run `./gradlew :app:testDebugUnitTest` with your module and variant. For `:app` debug, publish `app/build/test-results/testDebugUnitTest/TEST-*.xml` and the whole `app/build/reports/tests/testDebugUnitTest/` directory.
 
 | Provider | Results | Parallelization |
 | --- | --- | --- |
@@ -20,13 +20,13 @@ Every provider needs a compatible JDK, Android SDK, wrapper and access to Robole
 | Azure DevOps | `PublishTestResults@2` with JUnit; publish HTML as a pipeline artifact | Matrix jobs require explicit non-overlapping selections. |
 | Jenkins | `junit` in an `always` post block; `archiveArtifacts` for HTML | Parallel stages require isolated workspaces and explicit selections. |
 
-CircleCI's node index starts at zero; do not feed it into a one-based partitioner without conversion. Use unique artifact names and retain failures without hiding the original test exit code. Bind credentials only to trusted jobs, and set job timeouts appropriate to measured execution.
+CircleCI's node index starts at zero. Convert it if your partitioner starts at one. Use unique artifact names and preserve the test exit code. Provide credentials only to trusted jobs. Set timeouts based on observed job durations.
 
 ## CircleCI and Jenkins examples
 
 Sources: [CircleCI test data](https://circleci.com/docs/collect-test-data/), [Jenkins Pipeline syntax](https://www.jenkins.io/doc/book/pipeline/syntax/#post), [Jenkins JUnit step](https://www.jenkins.io/doc/pipeline/steps/junit/)
 
-Use these steps in a CircleCI job with a configured Android executor. Gradle writes XML under the module and task, so no additional formatter is required.
+Use these steps in a CircleCI job with an Android executor. The job uploads the XML that Gradle writes for the module and task.
 
 ```yaml
 steps:
@@ -64,7 +64,7 @@ When splitting work, assign non-overlapping class sets to separate executors or 
 
 Sources: [Gradle test reporting](https://docs.gradle.org/current/userguide/java_testing.html), [Azure PublishTestResults](https://learn.microsoft.com/en-us/azure/devops/pipelines/tasks/reference/publish-test-results-v2)
 
-For Azure, append this to an existing pipeline after the test step; it assumes the default Gradle XML path above:
+In Azure, append this step after the test command. Adjust the XML path if the module or variant differs.
 
 ```yaml
 - task: PublishTestResults@2
@@ -74,13 +74,13 @@ For Azure, append this to an existing pipeline after the test step; it assumes t
     testResultsFiles: 'app/build/test-results/testDebugUnitTest/TEST-*.xml'
 ```
 
-If no tests appear, check the actual task output, glob and job working directory, then inspect whether setup failed before test execution. Empty reports or missing jobs are not passes. Limit forks when memory-constrained and verify JDK/SDK compatibility rather than introducing browser installation steps. Provider integration and actual Android behavior still need their own test layers.
+If no tests appear, check the task output, glob, and working directory. Find out whether setup failed before any tests ran. Report missing jobs and empty results as unverified. Reduce forks if the runner runs out of memory and check JDK and SDK compatibility. Test provider and device behavior in separate jobs.
 
 ## Related References
 
 - [Running and Reporting Tests](test-execution.md)
-- [Sharding and Parallel Execution](parallel-sharding.md)
-- [Test Reports and Artifacts](reporting.md)
+- [Sharding and parallel execution](parallel-sharding.md)
+- [Test reports and artifacts](reporting.md)
 
 ## Sources
 

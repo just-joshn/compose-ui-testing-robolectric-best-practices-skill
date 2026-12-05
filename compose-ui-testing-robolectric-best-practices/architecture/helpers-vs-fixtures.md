@@ -1,4 +1,4 @@
-# Organizing Reusable Compose Test Code
+# Organizing reusable Compose test code
 
 ## Table of Contents
 
@@ -18,13 +18,13 @@ Sources: [Android testing strategies](https://developer.android.com/training/tes
 | Repeated multi-step screen interaction | Small screen/component helper holding the test rule | A locator-only class, or one helper for the whole app |
 | Setup and cleanup of a resource | JUnit rule, `@Before`/`@After`, or `try/finally` | Cleanup hidden in a screen helper or shared singleton |
 
-These are heuristics, not interaction-count thresholds. Keep the behavior and decisive assertion visible in the test; model intent rather than exposing implementation details. Compose finders are semantic queries, not browser locators. Start inline, extract genuine repetition, and split fixtures by responsibility.
+Start with finders and actions inline. Extract repeated actions by what the user does and keep the assertion in the test. Give each fixture responsibility for its own resource.
 
 ## Screen helpers and data builders
 
 Sources: [Compose testing APIs](https://developer.android.com/develop/ui/compose/testing/apis), [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles)
 
-Example assumes JUnit 4, a configured Compose UI test rule and an app-defined screen with these labels. Imports are shown; use your project's compatible Compose UI test version.
+Use a JUnit 4 Compose rule and a screen with the labels in the example.
 
 ```kotlin
 import androidx.compose.ui.test.junit4.ComposeTestRule
@@ -50,7 +50,7 @@ The test constructs `BookingScreen(rule)`, supplies app state, calls `enterGuest
 
 Sources: [JUnit ExternalResource](https://junit.org/junit4/javadoc/4.13/org/junit/rules/ExternalResource.html), [Robolectric best practices](https://robolectric.org/best-practices)
 
-Use a per-test rule or `try/finally` for servers, temporary files, registered idling resources and executors; unregister, close or stop what the test creates. `ExternalResource.after()` runs after the test if `before()` succeeds, but **not** if `before()` throws: clean up partial acquisition within `before()` itself. Explicitly order dependent JUnit rules rather than relying on incidental ordering. Inject fixture-owned fakes into the screen or application; don't let a screen helper seed and delete a database.
+Use a per-test rule or `try/finally` to stop servers, remove temporary files, unregister idling resources, and close executors. If `ExternalResource.before()` throws after allocating a resource, clean it up there. JUnit skips `after()` when `before()` fails. Set the order of dependent rules. Use a fixture to seed or delete a database and pass its fakes to the screen.
 
 For example, create a fake repository per test; install it before launching the activity, then close its executor in teardown. A test that needs a real local service belongs in a separately configured integration suite, with isolated data and teardown. Avoid a monolithic fixture that implicitly signs in, seeds inventory and controls payments even for tests that do not need them.
 

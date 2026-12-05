@@ -1,4 +1,4 @@
-# Test Coverage
+# Test coverage
 
 ## Table of Contents
 
@@ -31,7 +31,7 @@ Sources: [Android coverage reports](https://developer.android.com/studio/test/co
 
 Line and branch coverage measure executed bytecode mapped to source, not assertion quality, untested behavior or device correctness. Check the report includes intended source classes, including unexecuted ones; generated Kotlin/Compose code and compiler transformations can affect the denominator. Review critical paths and missing branches rather than pursuing a number alone.
 
-For a project-specific threshold or XML report, configure a compatible JaCoCo report and verification task against the same variant's classes, sources and execution data; check its output and fail the CI job on threshold violation. Do not average shard percentages: aggregate compatible execution data against matching class files before calculating a single report. Preserve unique shard data and verify every shard completed. AGP's unified test-type/module/variant coverage is experimental and requires AGP 9.5.0-alpha05 or newer plus `android.experimental.reportAggregationSupport=true`; follow the current Android documentation for tasks and limitations.
+For an XML report or a coverage threshold, configure JaCoCo's report and verification tasks against the same variant's classes, sources, and execution data. Check the output and fail CI when coverage falls below the threshold. Keep data from each shard, confirm every shard completed, and combine compatible data against the matching class files. Calculate coverage from the combined data. Experimental coverage across test types, modules, and variants requires AGP 9.5.0-alpha05 or newer and `android.experimental.reportAggregationSupport=true`. Check the Android docs for supported tasks and limitations.
 
 Coverage of simulated SDKs or injected fakes does not establish device, service, or backend coverage. Instrumented test coverage requires its own configuration and execution. Browser JavaScript/CSS coverage, V8 conversion and source-map recipes do not apply to Kotlin/JVM bytecode.
 
@@ -39,7 +39,7 @@ Coverage of simulated SDKs or injected fakes does not establish device, service,
 
 - [Running and Reporting Tests](test-execution.md)
 - [CI/CD Integration](ci-cd.md)
-- [Performance and Parallelization](performance.md)
+- [Performance and parallelization](performance.md)
 
 ## Sources
 

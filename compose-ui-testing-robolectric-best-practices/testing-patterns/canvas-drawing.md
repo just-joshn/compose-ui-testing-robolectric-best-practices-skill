@@ -1,4 +1,4 @@
-# Canvas Drawing Testing
+# Canvas drawing testing
 
 ## Table of Contents
 
@@ -12,7 +12,7 @@
 
 Sources: [Compose drawing overview](https://developer.android.com/develop/ui/compose/graphics/draw/overview), [Compose test APIs](https://developer.android.com/reference/kotlin/androidx/compose/ui/test/package-summary), [Compose semantics](https://developer.android.com/develop/ui/compose/accessibility/semantics)
 
-Canvas draws pixels, not a semantic node per shape. Attach an appropriate label or test tag to the drawing surface and expose meaningful accessible alternatives for chart data or controls. Check the chart's data-to-display mapping and selection state independently of screenshots. Use touch input relative to the measured surface to select a chart point, draw a stroke, drag a shape or pinch; assert the resulting selection, model or observable UI, including zoom and bounds. Do not assert merely that the bitmap is nonempty: a background alone can satisfy that condition.
+Canvas draws pixels without exposing individual shapes as semantic nodes. Give the Canvas a label or test tag and expose accessible controls or alternatives for chart data. Check data mapping and selection independently of screenshots. Use coordinates relative to the Canvas bounds to select a point, draw a stroke, drag a shape, or pinch. Assert the selection, saved model, zoom, or bounds. A background alone can produce a nonempty bitmap.
 
 For visual behavior, capture the node after rendering has settled and compare a reviewed baseline, optionally inspecting a meaningful pixel where appropriate. Keep density, size, fonts, data and clock deterministic. Pixel values and absolute coordinates are fragile when size or rendering changes; use bounded tolerances and normalized positions where appropriate.
 
@@ -20,7 +20,7 @@ For visual behavior, capture the node after rendering has settled and compare a 
 
 Sources: [Compose animation tests](https://developer.android.com/develop/ui/compose/animation/testing), [Robolectric testing guidance](https://developer.android.com/training/testing/local-tests/robolectric), [Android OpenGL ES](https://developer.android.com/develop/ui/views/graphics/opengl)
 
-Control Compose animations with the test clock and wait for the draw pass before capture. For a game, test deterministic model steps and selected frames; a fake game loop is not a frame-rate measurement. Chart libraries should be tested through their actual documented public API and user-visible output, not guessed internal properties. Robolectric screenshots cannot establish GPU, OpenGL ES, hardware driver or real-device performance fidelity: test actual rendering, capability, lifecycle and interactions on representative devices. WebGL, browser canvas and browser-specific chart APIs are not Compose equivalents.
+Advance the Compose clock and wait for the draw pass before capture. For a game, test repeatable model steps and selected frames. Measure frame rate on hardware. Test chart libraries through their public APIs and displayed output. Use representative devices for GPU and OpenGL ES rendering, driver support, lifecycle, interaction, and performance. Test WebGL and browser Canvas code in the browser.
 
 ## Interactive chart fixture
 
@@ -82,12 +82,12 @@ class ChartTest {
 }
 ```
 
-For a drawing app, replace the tap with `down`, `moveTo`, and `up` on the surface and assert the saved stroke points or visible result. For pinch or animated charts, assert zoom or a selected deterministic frame; do not interpret an opaque nonempty background as evidence that a chart was drawn.
+To test a stroke, use `down`, `moveTo`, and `up` on the Canvas and assert saved points or the resulting drawing. For a pinch, assert zoom. For an animation, compare the selected frame with its expected rendering.
 
 ## Related References
 
 - [Visual Regression Testing](visual-regression.md)
-- [Drag and Drop Testing](drag-drop.md)
+- [Drag and drop testing](drag-drop.md)
 - [Testing Animations](animations.md)
 
 ## Sources

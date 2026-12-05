@@ -1,4 +1,4 @@
-# Logs and Error Diagnostics
+# Logs and error diagnostics
 
 ## Table of Contents
 
@@ -39,14 +39,14 @@ Use a per-test fixture if many tests share this policy. A narrow, documented all
 
 Sources: [Android Log reference](https://developer.android.com/reference/android/util/Log), [Compose debugging](https://developer.android.com/develop/ui/compose/testing/debug), [Robolectric ShadowLog 4.18](https://robolectric.org/javadoc/4.18/org/robolectric/shadows/ShadowLog.html)
 
-An error log is not necessarily an uncaught exception, and absence of logged errors does not prove no crash occurred. Let uncaught exceptions fail the test; for intentionally handled exceptions assert the app's fallback and, if part of its contract, the logged event. ShadowLog captures Android `Log`, not arbitrary JVM logging, device logcat, browser console, WebView JavaScript errors or every background thread exception. Use the relevant logger's test sink, device logcat or WebView-specific instrumentation for those layers.
+Let uncaught exceptions fail the test. For handled exceptions, assert the fallback and check the logged event if the app promises one. `ShadowLog` captures Android `Log` calls. Use a JVM log sink, device logcat, browser console, or WebView instrumentation for other sources. A clean log does not establish that no thread crashed.
 
-Keep useful failure artifacts such as sanitized log excerpts, stack traces, semantics dumps and screenshots in CI reports where supported. Record the action and timing, but redact credentials, session tokens, personal data and request bodies; restrict retention and access. Avoid treating an allowlist as a substitute for investigation.
+When CI supports it, retain sanitized logs, stack traces, semantics dumps, and screenshots. Record the action and timing. Remove credentials, tokens, personal data, and request bodies. Limit artifact retention and access.
 
 ## Related References
 
 - [Debugging & Troubleshooting](debugging.md)
-- [Error and Edge Case Testing](error-testing.md)
+- [Error and edge case testing](error-testing.md)
 - [Debugging and Managing Flaky Tests](flaky-tests.md)
 
 ## Sources

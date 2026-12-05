@@ -1,4 +1,4 @@
-# Projects & Dependencies
+# Projects & dependencies
 
 ## Table of Contents
 
@@ -18,7 +18,7 @@ Select a module, variant, local test task, and Robolectric configuration. Use `@
 
 Sources: [Gradle task execution](https://docs.gradle.org/current/userguide/controlling_task_execution.html), [Gradle test execution](https://docs.gradle.org/current/userguide/java_testing.html)
 
-Use `dependsOn` for prerequisites such as a disposable service. `mustRunAfter` orders tasks already scheduled. A failed prerequisite blocks its dependent task. Use independent setup tasks when possible, and chain them only when one depends on another. See [Global Setup & Teardown](global-setup.md) for cleanup after partial setup.
+Use `dependsOn` for prerequisites such as a disposable service. `mustRunAfter` orders tasks already scheduled. A failed prerequisite blocks its dependent task. Use independent setup tasks when possible, and chain them only when one depends on another. See [Global setup & teardown](global-setup.md) for cleanup after partial setup.
 
 Create an independent fake session for each role in a host test. For real credentials or seed data, use isolated test infrastructure and CI secrets.
 
@@ -30,9 +30,9 @@ Run a local variant with `./gradlew :app:testDebugUnitTest` and select a class w
 
 ## Related References
 
-- [Global Setup & Teardown](global-setup.md)
-- [Fixtures & Hooks](fixtures-hooks.md)
-- [Test Tags](test-tags.md)
+- [Global setup & teardown](global-setup.md)
+- [Fixtures & hooks](fixtures-hooks.md)
+- [Test tags](test-tags.md)
 - [Configuration](configuration.md)
 
 ## Sources

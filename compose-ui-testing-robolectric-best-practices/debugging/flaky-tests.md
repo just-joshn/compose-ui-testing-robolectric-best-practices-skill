@@ -7,7 +7,7 @@
 3. [Main Looper and Threads](#main-looper-and-threads)
 4. [Best Practices](#best-practices)
 5. [Input Mode Leakage](#input-mode-leakage)
-6. [Reproduce and Triage Intermittent Failures](#reproduce-and-triage-intermittent-failures)
+6. [Reproduce and triage intermittent failures](#reproduce-and-triage-intermittent-failures)
 7. [Related References](#related-references)
 8. [Sources](#sources)
 
@@ -239,7 +239,7 @@ class FocusTest {
 }
 ```
 
-## Reproduce and Triage Intermittent Failures
+## Reproduce and triage intermittent failures
 
 Sources: [Android command-line tests](https://developer.android.com/studio/test/command-line), [Compose synchronization](https://developer.android.com/develop/ui/compose/testing/synchronization), [Robolectric best practices](https://robolectric.org/best-practices)
 
@@ -253,7 +253,7 @@ Run the exact variant, class, and method repeatedly. [Force the test task to run
 | Only CI | Resource contention, SDK/JDK/configuration drift, network | Match environment, isolate external services, reduce contention |
 | Visual mismatch | Draw not completed, rendering mode or platform difference | Await draw, compare matching configurations; confirm device-specific claims on device |
 
-Track recurring flakes with owner and reproduction evidence. If temporarily quarantined, keep the test visible in a separate run and set a removal plan; retries can collect evidence but must not hide failures. Rerun after a root-cause fix and include related tests. Don't “fix” all flakes by increasing global timeouts or disabling animations when the animation itself is under test.
+Record an owner and reproduction steps for recurring flakes. If you quarantine a test, keep it in a separate run and define when to return it to the main suite. Retain failed attempts in reports. After the fix, repeat the test and run related tests. Avoid global timeout increases. Keep animations enabled when the test checks them.
 
 ## Related References
 
@@ -263,7 +263,7 @@ Track recurring flakes with owner and reproduction evidence. If temporarily quar
 - [Runtime Modes](../core/runtime-modes.md)
 - [Coroutines in Compose Tests](../testing-patterns/coroutines.md)
 - [Test Doubles: Shadows and Mocks](../architecture/test-doubles.md)
-- [Logs and Error Diagnostics](logging.md)
+- [Logs and error diagnostics](logging.md)
 
 ## Sources
 

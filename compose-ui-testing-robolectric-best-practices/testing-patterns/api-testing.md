@@ -1,4 +1,4 @@
-# API Testing
+# API testing
 
 ## Table of Contents
 
@@ -15,7 +15,7 @@ Sources: [Android test doubles](https://developer.android.com/training/testing/f
 
 Use a fresh fake repository in a Compose/Robolectric test to control loading, empty, populated, validation, unauthorized, forbidden, missing, conflict, rate-limited and unavailable states. Assert visible messages, enabled actions and the request parameters captured at the app boundary. Exercise retry with a fake that fails once then succeeds; assert the attempt count and final state. This verifies the client's reaction, not HTTP serialization or server enforcement.
 
-Test the real HTTP client separately against a controlled test server: check method, path, query, headers, JSON or form body and response mapping. Test the deployed service in a dedicated contract/integration suite. Separate credentials and roles in fixtures; inject test-only configuration and secrets from the environment, never source control or logs.
+Test the HTTP client against a controlled server. Check method, path, query, headers, body, and response mapping. Use a separate integration suite for the deployed test service. Give each role its own fixture and read credentials from the test environment. Keep secrets out of the repository and logs.
 
 ## Contracts and workflows
 
@@ -31,7 +31,7 @@ Sources: [Android testing strategies](https://developer.android.com/training/tes
 
 Sources: [Android testing strategies](https://developer.android.com/training/testing/fundamentals/strategies), [JUnit 4.13.2](https://junit.org/junit4/javadoc/4.13.2/org/junit/Test.html)
 
-This JUnit 4.13.2 **live service** test uses an app-specific `testApi` fixture, not an Android or JUnit API. `createItem`, `getItem`, `updateItem` and `deleteItem` return responses with the indicated fields; configure a dedicated test service and credentials in the fixture. The contract here specifies 201, 200, 204 and 404; yours may differ.
+This JUnit 4.13.2 test uses the app's `testApi` fixture. Configure it with a dedicated service and credentials. Adjust the expected `201`, `200`, `204`, and `404` responses to match the service contract.
 
 ```kotlin
 import org.junit.Assert.assertEquals
@@ -62,12 +62,12 @@ Add service-specific validation and separate unauthenticated and restricted-role
 
 Sources: [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles)
 
-Connection failures: verify endpoint, server availability and CI configuration. Unexpected 401: check which test client owns the credentials; do not assume a UI session shares them. JSON parsing failures: inspect status and content type first, and redact diagnostics. CI-only failures often indicate shared data, missing secrets or inconsistent service versions; isolate and clean up fixtures.
+If the client cannot connect, verify the endpoint, server status, and CI configuration. If it returns `401`, check the client's credentials separately from the UI session. If JSON parsing fails, inspect the status and content type and redact diagnostic data. For CI-only failures, check for shared data, missing secrets, or different service versions. Isolate and clean up fixtures.
 
 ## Related References
 
-- [GraphQL Testing](graphql-testing.md)
-- [File Upload and Download Testing](file-upload-download.md)
+- [GraphQL testing](graphql-testing.md)
+- [File upload and download testing](file-upload-download.md)
 
 ## Sources
 

@@ -1,4 +1,4 @@
-# Third-Party Service Testing
+# Third-party service testing
 
 ## Table of Contents
 
@@ -13,27 +13,27 @@
 
 Sources: [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles), [Robolectric guidance](https://developer.android.com/training/testing/local-tests/robolectric)
 
-Wrap provider SDKs in app-owned interfaces and inject fakes before constructing the screen. For OAuth or SSO, return known user profiles for each provider, cancellation and errors; assert welcome, retry and signed-out states. This does not verify provider identity, SAML assertions, callbacks or secure token exchange: use a test tenant and backend/device integration coverage.
+Wrap provider SDKs in app-owned interfaces. Inject a fake before creating the screen. For OAuth or single sign-on, return known profiles, cancellations, and errors. Assert welcome, retry, and signed-out states. Use a test tenant with device and backend tests for provider identity, SAML assertions, callbacks, and token exchange.
 
-For payment, script approved, declined, cancelled and pending outcomes and assert order confirmation or error UI. Record the intended amount and currency at the gateway; do not use real card data or real charges. A successful fake is not a payment or proof of provider capture. Verify SDK handoff and backend order/capture behavior with the provider's supported sandbox, including asynchronous completion.
+Script approved, declined, cancelled, and pending payments. Check confirmation or error UI and record the requested amount and currency. Use the provider's sandbox to check SDK handoff, order creation, capture, and asynchronous completion. Keep real card data and charges out of tests.
 
 ## Email and SMS
 
 Sources: [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles), [Android deep links](https://developer.android.com/training/app-links/deep-linking)
 
-Script send and verification results at the account gateway. Enter a synthetic code or deliver a synthetic verification link to the app and assert confirmed, invalid, expired and resend states. These do not prove delivery, link ownership or code validity. Use isolated private test inboxes or provider test facilities for delivery integration; test actual deep-link resolution on a device. Avoid real personal data, public inboxes and logging secrets.
+Script send and verification results at the account gateway. Enter a test code or deliver a test link and check confirmation, invalid and expired codes, and resend. Use private test inboxes or the provider's test tools to verify delivery, link ownership, and code validity. Verify deep links on a device. Keep personal data and secrets out of fixtures and logs.
 
 ## Analytics
 
 Sources: [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles)
 
-Inject a no-op analytics implementation for unrelated tests. For tracking behavior, inject a recording fake, perform the purchase action and assert the event name and allowed properties, such as currency and amount, after the state transition. Check consent and absence of sensitive fields. A recorded local event does not prove network delivery or provider ingestion; check that in a controlled integration environment without polluting production analytics.
+Use a no-op analytics implementation in tests that do not check events. To test tracking, perform the purchase with a recording fake and check the event name and allowed properties after success. Verify consent and check for sensitive fields. Use an isolated integration environment to verify network delivery and provider ingestion.
 
 ## Payment outcome and analytics recipe
 
 Sources: [Compose testing APIs](https://developer.android.com/develop/ui/compose/testing/apis), [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles)
 
-With the JUnit 4 Robolectric Compose rule and imports in [Authentication Testing](authentication.md#role-and-anonymous-access-recipe), these are **app-owned fixtures**: `PaymentFake` returns the next scripted result and records `amountMinor` and `currency`; `RecordingAnalytics` records locally; `CheckoutRoute` retries after a decline and records a purchase only after success. No SDK or payment-provider API is implied.
+Use the rule and imports in the [authentication example](authentication.md#role-and-anonymous-access-recipe). Supply `PaymentFake` to return the next result and record `amountMinor` and `currency`. `RecordingAnalytics` stores events in memory. `CheckoutRoute` retries after a decline and records a purchase only on approval.
 
 ```kotlin
 @Test fun declineThenApprovalRecordsOnePurchase() {
@@ -60,9 +60,9 @@ Test consent disabled and assert no event. In cancelled and pending payment stat
 
 ## Related References
 
-- [Authentication Testing](authentication.md)
-- [Complex Authentication Flow Patterns](authentication-flows.md)
-- [Advanced Network Testing](network-advanced.md)
+- [Authentication testing](authentication.md)
+- [Complex authentication flow patterns](authentication-flows.md)
+- [Advanced network testing](network-advanced.md)
 
 ## Sources
 

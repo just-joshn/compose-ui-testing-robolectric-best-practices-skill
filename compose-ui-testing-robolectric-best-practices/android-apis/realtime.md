@@ -1,4 +1,4 @@
-# Real-Time Data and Connections
+# Real-time data and connections
 
 ## Table of Contents
 
@@ -48,13 +48,13 @@ In a separate UI test, enter a reply and assert the callback payload.
 
 Sources: [Testing Kotlin flows](https://developer.android.com/kotlin/flow/test), [Compose synchronization](https://developer.android.com/develop/ui/compose/testing/synchronization), [Offline-first architecture](https://developer.android.com/topic/architecture/data-layer/offline-first)
 
-Drive explicit connecting → connected → disconnected → reconnecting → connected states. Assert user-visible status, pending-send behavior, retry policy and the eventual restored data; test malformed input, duplicate or out-of-order updates according to the app's contract. Use an injected scheduler or test dispatcher to control retry/backoff, rather than sleeping. A Compose idle wait does not automatically wait for independent network jobs; coordinate those jobs or wait for a bounded observable condition.
+Start connecting, establish a connection, then disconnect and reconnect. Check each displayed status, pending sends, retries, and restored data. Use the app's rules to test malformed, duplicate, and out-of-order updates. Inject a scheduler or dispatcher to control retry delays. Coordinate network jobs separately from Compose idleness or wait for an observable result with a deadline.
 
 To test cross-user synchronization, use a controlled backend and independently authenticated clients.
 
 ## Related References
 
-- [Android Background Work and Offline Data](background-work.md)
+- [Android background work and offline data](background-work.md)
 - [Synchronization & Waiting](../core/synchronization.md)
 - [Coroutines in Compose Tests](../testing-patterns/coroutines.md)
 

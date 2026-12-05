@@ -1,4 +1,4 @@
-# Authentication Testing
+# Authentication testing
 
 ## Table of Contents
 
@@ -16,13 +16,13 @@ Sources: [Android test doubles](https://developer.android.com/training/testing/f
 
 For a screen that requires a signed-in user, inject a fresh in-memory session before creating its ViewModel or composing the screen. This avoids repeating login or saving real credentials. Start with an anonymous session to test login, signup, public screens, and protected navigation. Assert the destination or visible error.
 
-For a small integration suite, use a dedicated test environment and test accounts; authenticate through the supported API when UI login is not under test. Avoid assuming that a session created by one client automatically populates another client's credential store. Keep credentials and session artifacts out of source control and logs; expire and clean them up.
+Use a dedicated environment and test accounts for integration tests. If the test does not cover the sign-in screen, authenticate through the supported API. Set up each client's credential store separately. Keep credentials and session files out of the repository and logs, and revoke sessions after use.
 
 ## Role and session fixtures
 
 Sources: [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles)
 
-Create independent fixtures for admin, member, guest, and anonymous states. Test visible and disabled actions, denied screens, and sign-in redirects. UI gating is not authorization: verify enforcement separately against the real test backend. Mutating parallel tests need isolated accounts and data; include both shard and worker identity in allocations, and clean up in teardown. A shared read-only session is appropriate only if it remains immutable.
+Create fixtures for admin, member, guest, and anonymous states. Assert available and disabled actions, denial screens, and sign-in redirects. Verify authorization against the test backend. Give tests that write data separate accounts and records identified by shard and worker. Clean them up in teardown. Share a session only if tests leave it unchanged.
 
 Test session refresh, expiry and failed refresh as explicit fake results, including a user-visible reauthentication path. For live integration sessions, validate freshness before reuse and regenerate expired credentials. Do not mask refresh defects by silently reauthenticating in the test that is intended to verify refresh.
 
@@ -30,18 +30,18 @@ Test session refresh, expiry and failed refresh as explicit fake results, includ
 
 Sources: [Compose testing APIs](https://developer.android.com/develop/ui/compose/testing/apis), [Android deep links](https://developer.android.com/training/app-links/deep-linking)
 
-Drive labels and buttons through semantics: valid login, invalid credentials, required field errors, forgot-password navigation, and signup. A small login helper can centralize finders and actions, but assertions should remain visible in each test.
+Use semantics to test successful sign-in, invalid credentials, required fields, password reset navigation, and sign-up. Put repeated finders and actions in a helper and keep assertions in each test.
 
-For OAuth, SSO, and MFA, inject an app-owned identity gateway returning success, cancellation, failure, or challenge; verify screen transitions and retries. This does not test provider authentication, callback validation, token exchange, or system browser behavior. Cover those with a dedicated provider test tenant and device/backend integration tests, including state and redirect validation. MFA should not be disabled in all integration coverage. Do not add production-accessible authentication bypass endpoints or embed credentials in examples.
+Inject an identity gateway that returns success, cancellation, failure, or a challenge. Check how the app navigates or retries. Use a provider test tenant, backend tests, and a device to verify sign-in, callback state and redirects, token exchange, and system browser behavior. Keep MFA enabled in its integration tests. Keep authentication bypasses out of production and credentials out of examples.
 
 ## Troubleshooting
 
 Sources: [Compose synchronization](https://developer.android.com/develop/ui/compose/testing/synchronization), [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles)
 
-- An unexpected login screen: check the fake was installed before ViewModel construction and is not reset between setup and composition.
-- An intermittent 401 in integration: inspect session lifetime and account isolation without logging tokens.
-- A provider launches unexpectedly: replace the gateway before the action, rather than trying to intercept an external browser after launch.
-- A missing node: inspect the semantics tree and wait for observable state, not a fixed sleep.
+- If the login screen appears unexpectedly, install the fake before creating the ViewModel. Check whether setup resets the session.
+- If integration tests return intermittent `401` responses, inspect session lifetime and account isolation without logging tokens.
+- If the provider launches unexpectedly, replace the gateway before triggering the action.
+- If a node is missing, inspect the semantics tree and wait for the expected state.
 
 ## Role and anonymous access recipe
 
@@ -78,9 +78,9 @@ Add a member case using the app's permission rules. Verify denial against the te
 
 ## Related References
 
-- [Complex Authentication Flow Patterns](authentication-flows.md)
-- [Third-Party Service Testing](third-party.md)
-- [Multi-User and Collaboration Testing](multi-user.md)
+- [Complex authentication flow patterns](authentication-flows.md)
+- [Third-party service testing](third-party.md)
+- [Multi-user and collaboration testing](multi-user.md)
 
 ## Sources
 

@@ -1,4 +1,4 @@
-# Screen Helpers
+# Screen helpers
 
 ## Table of Contents
 
@@ -13,7 +13,7 @@ Sources: [Compose testing APIs](https://developer.android.com/develop/ui/compose
 
 A screen helper wraps a semantics provider so each test can name an action and assert its result. Create helpers per test. Give shared dialogs and navigation bars their own helpers. Prefer text, content descriptions, roles, and stable tags over positional indexes. Use the unmerged tree only when the merged tree lacks the node you need.
 
-The following is a JUnit 4 Compose test helper using the Compose UI test API. Assumes the screen exposes an editable node tagged `email` and a button labeled `Continue`; import the installed version's v2 `createComposeRule` (1.11.0-alpha03 or newer) in the test class.
+Use this JUnit 4 helper for an editable node tagged `email` and a button labeled `Continue`. Import the v2 `createComposeRule` in the test class with Compose UI testing 1.11.0-alpha03 or newer.
 
 ```kotlin
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
@@ -39,7 +39,7 @@ Build a screen helper from smaller helpers for controls used across screens. If 
 ## Related References
 
 - [Semantics & Finders](semantics-finders.md)
-- [Fixtures & Hooks](fixtures-hooks.md)
+- [Fixtures & hooks](fixtures-hooks.md)
 - [Assertions & Actions](assertions-actions.md)
 
 ## Sources

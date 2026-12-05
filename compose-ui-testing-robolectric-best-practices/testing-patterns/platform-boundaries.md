@@ -1,4 +1,4 @@
-# Platform Boundaries
+# Platform boundaries
 
 ## Table of Contents
 
@@ -11,22 +11,22 @@
 
 Sources: [Chrome extension tutorial](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world), [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles)
 
-Robolectric does not load a browser extension. For a Compose client that communicates with one, test its own messaging adapter and UI using a fake transport, including message correlation, error and disconnect states. That establishes only the client's behavior.
+For a Compose client that communicates with an extension, inject a fake transport. Test message correlation, errors, and disconnection in the client. Run extension code in the browser.
 
-Test the extension in its actual supported browser: install/load and lifecycle, popup state, service worker, content script injection and page changes, messaging, storage, tabs, menus, permissions and cross-browser behavior. Exercise actual permission prompts and worker lifecycle separately; a simulated response is not a browser grant. Manifest versions and browser support are browser-specific; verify against the browser's current documentation rather than assuming legacy background pages exist.
+Install the extension in each supported browser. Test loading, popup state, worker lifecycle, content scripts and page changes, messaging, storage, tabs, and menus. Exercise permission prompts and grants in the browser. Check the browser's current manifest support before using legacy background pages.
 
 ## Electron applications
 
 Sources: [Electron automated testing](https://www.electronjs.org/docs/latest/tutorial/automated-testing), [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles)
 
-An Android Compose test cannot launch Electron or verify its main/renderer isolation, preload bridge, IPC, windows, menu, clipboard, native notifications or dialogs. Test any shared protocol and Android-side UI with a fake bridge, then run Electron's supported desktop test approach against the real app for IPC, window behavior and native integrations. A stubbed dialog or notification tests the caller, not the OS surface.
+Use a fake bridge to test the shared protocol and Android UI. Run Electron to verify main and renderer process isolation, the preload bridge, interprocess communication, windows, menus, clipboard, notifications, and dialogs. A stubbed dialog or notification checks the caller. Use the desktop OS to check the native interaction.
 
-Cover both development and freshly built packaged binaries on supported operating systems; isolate app data and close the process in cleanup. Test multiple-window readiness and messaging without assuming events cannot arrive before a listener is registered. Validate packaging, distribution and platform security in the desktop environment, not in Robolectric.
+Test development and newly packaged builds on supported operating systems. Isolate app data and close the process in teardown. Register listeners before triggering window events and test readiness and messaging across windows. Use the desktop environment to verify packaging, distribution, and platform security.
 
 ## Related References
 
-- [API Testing](api-testing.md)
-- [File Operations Testing](file-operations.md)
+- [API testing](api-testing.md)
+- [File operations testing](file-operations.md)
 
 ## Sources
 

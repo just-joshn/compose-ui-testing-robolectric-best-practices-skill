@@ -1,4 +1,4 @@
-# Performance and Parallelization
+# Performance and parallelization
 
 ## Table of Contents
 
@@ -21,13 +21,13 @@ Cache Gradle dependencies and reproducible build outputs only with compatible ke
 
 Sources: [Android benchmarking overview](https://developer.android.com/topic/performance/benchmarking/benchmarking-overview), [Android Macrobenchmark](https://developer.android.com/studio/profile/macrobenchmark)
 
-Host JVM timings measure test infrastructure, not real app startup, rendering, device memory or network latency. Use Android Macrobenchmark on a representative device for startup, scrolling and animations; use the appropriate device profiling tools for hardware behavior. Browser navigation timing, resource blocking and Lighthouse are not Compose/Robolectric metrics. A fast fake cannot establish production backend latency.
+Use host JVM timings to measure the test suite. Use Android Macrobenchmark on a representative device for startup, scrolling, and animation, and device profilers for rendering and memory. Measure network and backend latency with the service in the loop. Use browser timing and Lighthouse only for web content.
 
 ## Related References
 
-- [Sharding and Parallel Execution](parallel-sharding.md)
+- [Sharding and parallel execution](parallel-sharding.md)
 - [CI/CD Integration](ci-cd.md)
-- [Test Coverage](test-coverage.md)
+- [Test coverage](test-coverage.md)
 
 ## Sources
 

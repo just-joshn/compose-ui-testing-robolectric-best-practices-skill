@@ -1,4 +1,4 @@
-# Android Background Work and Offline Data
+# Android background work and offline data
 
 ## Table of Contents
 
@@ -12,7 +12,7 @@
 
 Sources: [Offline-first architecture](https://developer.android.com/topic/architecture/data-layer/offline-first), [Testing Kotlin flows](https://developer.android.com/kotlin/flow/test)
 
-Seed a local data source and make the network boundary unavailable. Verify cached content and offline indication, an uncached empty/error fallback, and a retry action. For queued writes, assert the local pending item, reconnect, then assert synchronized state and removal from the queue; cover duplicate delivery, failures, and the app's conflict policy. An online-only transaction should instead show failure or disable submission, not claim it was queued.
+Seed the local store and make the network unavailable. Check cached content, the offline indicator, the empty or error state when no cache exists, and Retry. For a queued write, check the pending item before reconnecting. After reconnecting, check synchronized content and an empty queue. Test duplicate delivery, failures, and conflict resolution. An online-only transaction should fail or disable submission when offline.
 
 Test cache refresh, schema/data migration and persistence with the actual local storage implementation; a fake repository alone cannot prove persistence across process death. Distinguish offline-first functionality from unexpected transport errors. Reinitialize per-test storage and workers; wait for explicit persisted state, not a fixed cache-population delay.
 
@@ -22,7 +22,7 @@ Sources: [WorkManager integration testing](https://developer.android.com/develop
 
 Use `work-testing` matching the app's WorkManager version. Test individual worker results and input/output with the appropriate test worker builder; for `CoroutineWorker`, the official guide recommends `TestListenableWorkerBuilder`. For enqueueing and unique-work policies, use `WorkManagerTestInitHelper` and a test configuration, isolate its initialization and storage, enqueue, and inspect `WorkInfo`.
 
-For constraints and timing use `TestDriver.setAllConstraintsMet`, `setInitialDelayMet`, or `setPeriodDelayMet` as applicable; then assert the expected state or effect. Cover success, failure, retry, cancellation and deduplication. TestDriver simulates constraints and timing: it does not prove Android's actual scheduling, process restart, network detection, battery policy, or execution deadline. Verify those on an emulator or device.
+Use `TestDriver.setAllConstraintsMet`, `setInitialDelayMet`, or `setPeriodDelayMet` to simulate constraints and timing. Assert the resulting state or effect. Cover success, failure, retry, cancellation, and deduplication. Use an emulator or device for system scheduling, process restart, network detection, battery policy, and execution deadlines.
 
 ## Push and browser service workers
 
@@ -30,13 +30,13 @@ Sources: [Offline-first architecture](https://developer.android.com/topic/archit
 
 Inject a message into the app's own handler to check parsing, notification intent, and enqueueing sync. A fake push token or callback does not prove provider registration, delivery, or system display; use the provider's approved test environment and device for those. Test notification navigation separately, and do not infer delivery from an enqueued worker.
 
-WorkManager is not a browser service worker. Web service-worker installation, activation, update, scope, Cache Storage and browser push belong to an actual supported browser or WebView integration test; validate lifecycle and real cached resources there, with isolated test origins and cleanup. A test-mode WorkManager cannot demonstrate any of them.
+Use a supported browser or WebView to test service-worker installation, activation, updates, scope, cached resources, and push. Use an isolated test origin and clear its data afterward. WorkManager tests cover Android jobs.
 
 ## Related References
 
-- [Real-Time Data and Connections](realtime.md)
-- [Android Platform Services](platform-services.md)
-- [WebView and Embedded Web Content](webview.md)
+- [Real-time data and connections](realtime.md)
+- [Android platform services](platform-services.md)
+- [WebView and embedded web content](webview.md)
 
 ## Sources
 

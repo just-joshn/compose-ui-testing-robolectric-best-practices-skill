@@ -319,15 +319,15 @@ fun button_resolvesStubChildAndDispatchesAction() = runComposeUiTest {
 
 Sources: [Testing Navigation Compose](https://developer.android.com/develop/ui/compose/navigation#testing), [Hilt testing](https://developer.android.com/training/dependency-injection/hilt-testing), [Glance testing](https://developer.android.com/develop/ui/compose/glance/testing)
 
-For graph routes, back stack, deep links and test-layer boundaries, see [Navigation Compose Testing](navigation.md). For state, lifecycle, form, overlay and injection cases, see [State and Lifecycle in Compose Tests](state-lifecycle.md). Glance unit tests inspect the widget representation and declared actions, not actual launcher rendering or click delivery; test those on a device.
+For graph routes, back stack, deep links and test-layer boundaries, see [Navigation Compose testing](navigation.md). For state, lifecycle, form, overlay and injection cases, see [State and lifecycle in Compose tests](state-lifecycle.md). Glance unit tests inspect the widget representation and declared actions, not actual launcher rendering or click delivery; test those on a device.
 
 ## Related References
 
 - [Component Testing](../testing-patterns/component-testing.md)
 - [Configuration](../core/configuration.md)
 - [Test Doubles: Shadows and Mocks](../architecture/test-doubles.md)
-- [Navigation Compose Testing](navigation.md)
-- [State and Lifecycle in Compose Tests](state-lifecycle.md)
+- [Navigation Compose testing](navigation.md)
+- [State and lifecycle in Compose tests](state-lifecycle.md)
 
 ## Sources
 

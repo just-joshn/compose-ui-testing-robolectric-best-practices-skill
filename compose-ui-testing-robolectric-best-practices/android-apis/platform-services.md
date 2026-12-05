@@ -1,4 +1,4 @@
-# Android Platform Services
+# Android platform services
 
 ## Table of Contents
 
@@ -11,7 +11,7 @@
 
 Sources: [Android runtime permissions](https://developer.android.com/training/permissions/requesting), [Compose testing](https://developer.android.com/develop/ui/compose/testing), [Android location](https://developer.android.com/develop/sensors-and-location/location/permissions)
 
-Keep permission decisions and location acquisition behind app-owned boundaries. In a local UI test, provide deterministic granted, denied, rationale, and revoked states; verify the feature's result or its manual-entry fallback. For tracking, emit an initial coordinate followed by a second, and assert the displayed position changes. Include unavailable and stale data, approximate location, and cancellation when the screen leaves. A coordinate fake tests the app's response, not GPS accuracy or permission dialogs.
+Inject permission state and location data into the UI. Test granted and denied permissions, the rationale, and revocation. Check the result or manual-entry fallback. For tracking, emit two coordinates and check that the displayed position updates. Cover unavailable, stale, and approximate values, and cancellation when the user leaves the screen. Verify GPS and permission dialogs on a device.
 
 Request only permissions the feature needs, at the moment of use. Check each relevant result independently: camera granted does not imply microphone granted. Test the real system dialog, one-time grants, revocation, and foreground/background behavior on appropriate API-level devices. Do not assume an empty permission setup simulates a user denial.
 
@@ -52,10 +52,10 @@ The fixture's exact text and API are application-specific. Reset fakes for each 
 
 Sources: [Copy and paste](https://developer.android.com/develop/ui/views/touch-and-input/copy-paste), [Notification permission](https://developer.android.com/develop/ui/views/notifications/notification-permission), [CameraX architecture](https://developer.android.com/media/camera/camerax/architecture), [Android runtime permissions](https://developer.android.com/training/permissions/requesting)
 
-- **Clipboard:** inject a clipboard boundary for deterministic copy/paste tests. Assert the copied link or pasted editable text, including empty content; use a device for actual system clipboard behavior and privacy restrictions.
-- **Notifications:** fake the app's notification publisher and assert title, content, and target passed on enable. Exercise the app's deep-link handling separately. On Android 13+ check notification permission and channels on device; simulated callback delivery does not prove display or a real notification tap.
-- **Camera and microphone:** return fake available device choices, successful preview state, denied access, and acquisition failure; assert camera selection and an audio-only fallback as applicable. A synthetic frame or fake source cannot validate capture, recording, device switching, or privacy indicators. Test these on suitable hardware, including real lifecycle release.
-- Test permission combinations deliberately, not just all-granted. Keep sensitive data out of logs and avoid requiring real hardware for every UI state.
+- Inject a clipboard fake to check the copied link, pasted text, and empty content. Test system clipboard behavior and privacy restrictions on a device.
+- Fake the notification publisher and check the title, content, and tap destination. Test deep-link handling separately. On Android 13 and later, check permission, channels, display, and tap behavior on a device.
+- Supply fake media choices, preview state, permission denial, and acquisition failure. Check camera selection and any audio-only fallback. Use hardware to check capture, recording, camera switching, privacy indicators, and resource release.
+- Test mixed permission results as well as all-granted. Keep sensitive data out of logs.
 
 ## Related References
 

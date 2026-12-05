@@ -1,4 +1,4 @@
-# Performance Testing
+# Performance testing
 
 ## Table of Contents
 
@@ -12,7 +12,7 @@
 
 Sources: [Macrobenchmark overview](https://developer.android.com/topic/performance/benchmarking/macrobenchmark-overview), [Microbenchmark overview](https://developer.android.com/topic/performance/benchmarking/microbenchmark-overview)
 
-Robolectric's host execution and Compose virtual clock are useful for functional behavior, not device startup time, frame rate, memory or network latency. Use Macrobenchmark on representative physical hardware for app startup, scrolling and animations; use Microbenchmark for isolated code. The recommended Macrobenchmark setup uses a separate test module and a profileable, non-debuggable, release-like app build.
+Use Robolectric and the Compose clock to test behavior. Use Macrobenchmark on representative hardware to measure startup, scrolling, and animation. Put Macrobenchmark in a separate test module and target a profileable, non-debuggable build that matches release. Use Microbenchmark for isolated code. Measure device memory and network latency separately.
 
 Browser LCP, FID, CLS, DOM/navigation and resource timing, Lighthouse and JavaScript heap are not Compose metrics. If the product includes web content, use browser-native measurement separately rather than renaming Android metrics as Web Vitals.
 
@@ -20,7 +20,7 @@ Browser LCP, FID, CLS, DOM/navigation and resource timing, Lighthouse and JavaSc
 
 Sources: [Macrobenchmark overview](https://developer.android.com/topic/performance/benchmarking/macrobenchmark-overview), [Benchmarking in CI](https://developer.android.com/topic/performance/benchmarking/benchmarking-in-ci), [Benchmark releases](https://developer.android.com/jetpack/androidx/releases/benchmark)
 
-Define scenario-specific startup and frame-time budgets from an agreed baseline, not copied browser thresholds. Fix device model, OS, build, compilation/startup mode, dataset and workload; repeat iterations and retain distributions and traces. Record environmental changes alongside results. Compare like with like and investigate regressions using traces before changing a budget.
+Set startup and frame-time budgets for each scenario using a measured baseline. Keep the device model, OS, build, compilation mode, startup mode, data, and workload fixed. Run multiple iterations and retain the measurements and traces. Record changes to the setup. Inspect traces for regressions before changing budgets.
 
 Macrobenchmark emits JSON and per-iteration traces for CI; retain these as artifacts and track trend by commit. Missing measurements are failures or explicitly unverified, not silent passes. Do not equate an emulator or host result with physical-device performance. For Compose interaction use UI Automator with exposed test tags as resource IDs as documented by the Macrobenchmark guide.
 
@@ -28,7 +28,7 @@ Macrobenchmark emits JSON and per-iteration traces for CI; retain these as artif
 
 Sources: [Macrobenchmark overview](https://developer.android.com/topic/performance/benchmarking/macrobenchmark-overview), [Benchmarking in CI](https://developer.android.com/topic/performance/benchmarking/benchmarking-in-ci), [Benchmark releases](https://developer.android.com/jetpack/androidx/releases/benchmark)
 
-This **device benchmark**, not a Robolectric test, uses AndroidX Benchmark Macro JUnit4 1.3.4 and JUnit 4.13.2 in a separate benchmark module. Replace the package with the target app's application ID; configure the target as profileable and release-like as in the official setup. Run on a representative physical device.
+Run this benchmark on a physical device in a separate module with AndroidX Benchmark Macro JUnit4 1.3.4 and JUnit 4.13.2. Set `packageName` to the target application ID. Configure a profileable build that matches release.
 
 ```kotlin
 import androidx.benchmark.macro.StartupMode

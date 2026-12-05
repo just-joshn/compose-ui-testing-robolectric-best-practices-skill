@@ -1,4 +1,4 @@
-# GitLab CI/CD Configuration
+# GitLab CI/CD configuration
 
 ## Table of Contents
 
@@ -11,7 +11,7 @@
 
 Sources: [GitLab unit test reports](https://docs.gitlab.com/ci/testing/unit_test_reports/), [Android test commands](https://developer.android.com/studio/test/command-line)
 
-Example `.gitlab-ci.yml`; assumes the runner supplies a compatible JDK, Android SDK and network/mirror access, plus an `:app` debug host test task. Select an appropriate runner or a pinned project image.
+This `.gitlab-ci.yml` example runs the `:app` debug host tests. Choose a runner or pinned image with a compatible JDK and Android SDK, and provide access to dependencies or a mirror.
 
 ```yaml
 host-tests:
@@ -31,7 +31,7 @@ host-tests:
     - if: $CI_PIPELINE_SOURCE == "schedule"
 ```
 
-GitLab parses JUnit reports but does not use them to set job status: keep the Gradle command's nonzero exit status. A report glob must match XML files, not merely a directory. Set up the schedule in GitLab when full regression should run outside merge requests.
+GitLab reads JUnit XML for reports and uses the command's exit status for the job result. Preserve the Gradle exit status. Match XML files in the artifact glob. Schedule the full suite in GitLab if it runs separately from merge requests.
 
 ## Pipeline choices and troubleshooting
 
@@ -39,15 +39,15 @@ Sources: [GitLab CI YAML](https://docs.gitlab.com/ci/yaml/), [GitLab variables](
 
 `parallel` creates jobs but does not partition tests. Map `CI_NODE_INDEX` to a verified disjoint class list and preserve each job's reports. Matrix SDK values represent simulated Robolectric SDK configurations, not device coverage. Use separate device jobs for platform-dependent behavior.
 
-Cache compatible Gradle dependencies based on wrapper and dependency versions, not reports or credentials. Protected variables should only reach trusted jobs; do not assume protected secrets are available in every merge request pipeline. For real integration jobs, configure service aliases and readiness explicitly.
+Cache Gradle dependencies using wrapper and dependency versions as keys. Keep reports and credentials out of the cache. Restrict protected variables to trusted jobs. For tests that call an integration service, configure its alias and wait until it is ready.
 
 If the report is empty, verify the task/variant, file glob, test count and artifact expiry; duplicate test names can be collapsed in GitLab. For hangs or memory pressure compare a single fork before adjusting resource limits. Missing Android runtime jars require network or an explicitly provisioned offline repository.
 
 ## Related References
 
 - [Running and Reporting Tests](test-execution.md)
-- [Sharding and Parallel Execution](parallel-sharding.md)
-- [Test Reports and Artifacts](reporting.md)
+- [Sharding and parallel execution](parallel-sharding.md)
+- [Test reports and artifacts](reporting.md)
 
 ## Sources
 

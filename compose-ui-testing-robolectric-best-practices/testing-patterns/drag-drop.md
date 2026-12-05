@@ -1,4 +1,4 @@
-# Drag and Drop Testing
+# Drag and drop testing
 
 ## Table of Contents
 
@@ -14,13 +14,13 @@ Sources: [Compose gestures](https://developer.android.com/develop/ui/compose/tou
 
 For a reorderable list, begin on the actual handle, move through the gesture's touch slop or long-press threshold as required, then release. Assert the complete order, not merely that a drag callback fired. For a board, assert the item is absent from the source and present in the target, including counts; exercise multiple stages, same-column reorder, cancellation and undo. If the app persists the order, recreate or reload using a controlled repository; separately verify real persistence in an integration test.
 
-Use `performTouchInput` on a tagged surface with positions relative to that node. Match the app's real sequence (`down`, movement, `up`, or cancellation); use intermediate movement when gesture recognition needs it. For diagrams test grid snapping, resize handles and bounds relative to the container, not absolute screen coordinates. Inspect in-progress preview and target highlight before release and their removal afterward; test multi-selection count and final membership. Synchronize with observable UI state instead of fixed delays.
+Use `performTouchInput` with coordinates relative to the tagged node. Call `down`, move as the gesture requires, then release or cancel. For diagrams, check grid snapping, resize handles, and bounds relative to the container. Verify the preview and target highlight before release and check that both disappear afterward. For multiple selection, assert the count and which items remain selected. Wait for the expected UI state.
 
 ## Platform drag and accessibility
 
 Sources: [Compose drag and drop](https://developer.android.com/develop/ui/compose/touch-input/user-interactions/drag-and-drop), [Accessibility principles](https://developer.android.com/guide/topics/ui/accessibility/principles)
 
-Compose pointer gestures and Android system drag-and-drop are different protocols. Test the application's drop-handler behavior with representative accepted and rejected data; a simulated event or file selection does not prove cross-app drag, URI permissions, or system preview. Exercise those on an emulator or device with a real source and target. HTML `DataTransfer` and iframe dragging have no direct Compose equivalent. Provide and test keyboard or accessible reorder actions as an alternative to dragging; check resulting order, not only focus.
+Test the drop handler with accepted and rejected inputs. Use an emulator or device with a source and target app to check cross-app drag, URI permissions, and system preview. Use web tests for HTML `DataTransfer` and iframe dragging. Provide keyboard or accessible reorder actions and assert the resulting order.
 
 ## Drag and undo fixture
 
@@ -84,11 +84,11 @@ class DragTest {
 }
 ```
 
-The threshold above is in pointer pixels and intentionally does not represent a physical drop target. A board test should assert both columns and their counts, cancellation and order after reload; a separate device test verifies real URI permissions. Do not call the move callback directly and claim the gesture was recognized.
+The example measures movement in pointer pixels. For a board, drag to the actual target and check both columns, their counts, cancellation, and order after reload. A direct callback test covers the handler. Use injected touch input to verify gesture recognition.
 
 ## Related References
 
-- [Canvas Drawing Testing](canvas-drawing.md)
+- [Canvas drawing testing](canvas-drawing.md)
 - [Accessibility Testing](accessibility.md)
 - [Assertions & Actions](../core/assertions-actions.md)
 

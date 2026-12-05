@@ -1,4 +1,4 @@
-# Error and Edge Case Testing
+# Error and edge case testing
 
 ## Table of Contents
 
@@ -14,13 +14,13 @@ Sources: [Android test doubles](https://developer.android.com/training/testing/f
 
 Inject a per-test repository fake or state holder with explicit outcomes. Cover distinct app behavior for invalid request, unauthenticated, forbidden, missing, server/unavailable, timeout, connection failure, malformed response and cancellation; don't merely loop over status codes if the UI treats them differently. Assert the specific error, available retry or sign-in action, and that stale content isn't presented as fresh. Test client mapping of HTTP responses at the data boundary; use a real service contract test for actual server status and payload behavior.
 
-Compose has no general React-style error boundary. Test a fallback only if the app explicitly handles that failure and exposes a fallback state; an uncaught composition exception is a test failure, not evidence of recovery. Do not deliberately crash from malformed fake data and assume Compose catches it.
+Test fallback UI for errors the app handles. An uncaught composition exception fails the test. Compose does not catch it and render an application fallback.
 
 ## Loading, empty and validation states
 
 Sources: [Compose synchronization](https://developer.android.com/develop/ui/compose/testing/synchronization), [Compose testing APIs](https://developer.android.com/develop/ui/compose/testing/apis)
 
-Control completion explicitly: hold a fake request pending, assert skeleton or progress and disabled submission, then release it and assert success and disappearance of loading. Avoid sleeps and never-completing requests that prevent idleness; if an idling resource tracks a deliberately pending request, don't wait for idle before releasing it. For an empty response assert the empty message and create action; for failure during upload assert the failure and retry without assuming a simulated interruption represents real network behavior.
+Hold a fake request open. Assert the skeleton or progress indicator and disabled submission. Complete the request and check that content appears and loading ends. If an idling resource tracks the pending request, release it before waiting for idle. For an empty response, check the empty message and create action. For an upload failure, check the error and retry action.
 
 This host test uses the [v2 Compose JUnit rule](../core/test-suite-structure.md#v2-apis). `LoadState` and `ResultsScreen` are app types.
 
@@ -53,7 +53,7 @@ For forms test required and malformed input, correction clearing errors, and no 
 
 Sources: [Android testing strategies](https://developer.android.com/training/testing/fundamentals/strategies), [Compose synchronization](https://developer.android.com/develop/ui/compose/testing/synchronization)
 
-Configure a fake to fail once then succeed; assert the error, tap Retry, assert success and the expected request count. Model offline → refresh → failure → online → retry → content with a controllable connectivity abstraction, including cached/degraded UI if the app supports it. This verifies app decisions only. Verify Android connectivity callbacks, actual transport interruption, background work and provider integration separately on suitable emulator/device and controlled service environments. Use `waitUntil` for external completion, Compose clock only for work driven by that clock, and always release resources.
+Configure a fake to fail once and then succeed. Check the error, tap Retry, and check the result and request count. To test offline recovery, refresh while offline and assert failure or cached content. Reconnect, retry, and check that content returns. Use a device or controlled service to verify connectivity callbacks, transport interruption, background work, and provider integration. Use `waitUntil` for work outside the Compose clock. Release resources in teardown.
 
 ## Related References
 

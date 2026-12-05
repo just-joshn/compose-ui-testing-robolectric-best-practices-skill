@@ -279,9 +279,9 @@ class FocusTest {
 
 Sources: [Compose accessibility testing](https://developer.android.com/develop/ui/compose/accessibility/testing), [Compose semantics](https://developer.android.com/develop/ui/compose/accessibility/semantics), [Focus testing](https://developer.android.com/develop/ui/compose/touch-input/focus/testing-focus)
 
-Check critical screens and states, not just the first screen. Assert meaningful labels, roles, toggle and expanded state, error descriptions and live-region semantics where the UI provides them. A semantic live region is not proof that TalkBack actually announces the right content: verify with the service on a device. Unlike web ARIA landmarks or axe rules, Compose semantics and Android accessibility checks use Android's own model.
+Check critical screens and states. Assert labels, roles, toggle and expanded states, error descriptions, and available live-region semantics. Use TalkBack on a device to verify what it announces. Use Android accessibility checks for Compose rather than web ARIA or axe rules.
 
-Exercise keyboard-only operation, forward and reverse traversal, dismissal of dialogs and restoration of focus to the trigger. If a modal promises to contain focus, traverse its controls and verify focus remains in the modal, rather than inferring focus from text. Test a shortcut immediately after launch as well as when an embedded or hosted surface has focus; host window routing requires a realistic device integration test. Check contrast and touch targets with device accessibility checks and manual inspection; assess high-contrast and reduced-motion behavior against actual supported Android settings, not browser media emulation. Record narrowly scoped known exceptions and revisit them; disabling all checks or relying only on automation leaves gaps.
+Use only the keyboard to move focus forward and backward, dismiss dialogs, and check that focus returns to the trigger. If focus should remain inside a modal, traverse its controls and assert whether focus leaves it. Test shortcuts after launch and while the embedded view has focus. Verify window-level routing on a device. Check contrast and touch targets with Android accessibility checks and manual inspection. Use supported Android settings for high contrast and reduced motion. Document specific exceptions and review them later.
 
 ## Semantic state fixture
 

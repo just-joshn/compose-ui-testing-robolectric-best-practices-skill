@@ -1,4 +1,4 @@
-# Test Data Factories & Generators
+# Test data factories & generators
 
 ## Table of Contents
 
@@ -12,7 +12,7 @@
 
 Sources: [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles), [Kotlin data classes](https://kotlinlang.org/docs/data-classes.html)
 
-Use small, deterministic factories with readable defaults and explicit overrides; model relationships so totals and ownership remain consistent. Traits such as sold-out or featured are named factory functions or `copy` overrides, not mutable global state.
+Give factories defaults and let tests override them by name. Keep related records consistent, including totals and ownership. Use named factory functions or `copy` for traits such as sold out or featured.
 
 ```kotlin
 data class Product(val id: String, val priceCents: Int, val stock: Int)
@@ -24,7 +24,7 @@ val soldOut = product().copy(stock = 0)
 val order = Order(listOf(product("p1"), product("p2").copy(priceCents = 900)))
 ```
 
-Pass these values into a fresh fake repository or screen state, and assert user-visible output and callbacks. Such a fake does not verify serialization, server pricing, or network behavior; cover contracts separately at the real boundary.
+Pass these values into a fresh repository fake or screen state. Assert the displayed result and callbacks. Test serialization, pricing, and network behavior with the client or service that implements them.
 
 ## Scenarios and reproducibility
 
@@ -32,7 +32,7 @@ Sources: [JUnit parameterized tests](https://junit.org/junit4/javadoc/4.13/org/j
 
 Use explicit cases for success, invalid input, empty, error, and loading. A table-driven loop is convenient for pure logic; use separate tests or a compatible parameterized Robolectric runner when independent reporting and setup are important. JUnit permits one `@RunWith` runner per class, so do not combine `Parameterized` and `RobolectricTestRunner` as two annotations; check the runner integration supported by your installed version.
 
-Use checked-in JSON or CSV only for clear, non-sensitive examples and validate parsing separately. For generated data use a locally seeded generator, record seed and version in failure output, and avoid a global random generator shared between concurrent tests. Fixed edge cases remain essential; random-looking input alone is not coverage.
+Keep secrets and personal data out of JSON and CSV fixtures. Test parsing separately. For generated data, seed a generator per test and report the seed and version on failure. Keep specific regression and edge cases as fixed inputs.
 
 ## Seeding and cleanup
 
@@ -42,8 +42,8 @@ Seed a per-test fake or in-memory database with factory values. For an actual in
 
 ## Related References
 
-- [Fixtures & Hooks](fixtures-hooks.md)
-- [Global Setup & Teardown](global-setup.md)
+- [Fixtures & hooks](fixtures-hooks.md)
+- [Global setup & teardown](global-setup.md)
 - [Test Suite Structure](test-suite-structure.md)
 
 ## Sources

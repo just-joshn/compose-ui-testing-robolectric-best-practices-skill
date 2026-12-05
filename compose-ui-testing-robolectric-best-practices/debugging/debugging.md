@@ -9,7 +9,7 @@
 5. [Debugging Rendering and Screenshots](#debugging-rendering-and-screenshots)
 6. [Common Issues](#common-issues)
 7. [Anti-Patterns to Avoid](#anti-patterns-to-avoid)
-8. [Investigation Workflow](#investigation-workflow)
+8. [Investigation workflow](#investigation-workflow)
 9. [Related References](#related-references)
 10. [Sources](#sources)
 
@@ -365,15 +365,15 @@ In summary, Robolectric provides enough fidelity to run most UI tests but some c
 
 - DON'T mock or spy on Android classes that will be acted on by other Android code (e.g. `Context`, `SharedPreferences`, and many others). Stubbing is very brittle and can lead to breakages on Robolectric or Android Platform upgrades. The small exceptions to this rule are classes with very narrow responsibilities, such as event listeners.
 
-## Investigation Workflow
+## Investigation workflow
 
 Sources: [Compose debugging](https://developer.android.com/develop/ui/compose/testing/debug), [Android command-line tests](https://developer.android.com/studio/test/command-line), [Android Robolectric guide](https://developer.android.com/training/testing/local-tests/robolectric)
 
 Reproduce the exact Gradle variant and test. If it is intermittent, [force the selected test task to run](../infrastructure-ci-cd/test-execution.md#force-tests-to-run). Inspect the failure and the merged and unmerged semantics trees. A missing node can mean the wrong state or tree. Multiple nodes require a narrower matcher or root. Capture a screenshot after the relevant draw. Compare the same SDK, graphics mode, locale, and dimensions. The experimental Robolectric Simulator previews the app. It does not provide device fidelity or recorded browser traces.
 
-For network and authentication problems, inspect sanitized events at the injected client boundary: request completion, status and elapsed time, plus whether credentials are present—not their values. Wait for a specific observable completion and assert resulting UI. A fake tells you what the app did with a simulated response; investigate real transport, auth and server behavior in a controlled integration environment. Avoid saving credentials, tokens or raw personal data in logs and CI artifacts.
+For network and authentication failures, inspect when requests completed, their status, and their duration. Record whether credentials were present and omit their values. Wait for the expected result and check the UI. Use a controlled service to diagnose transport, authentication, or server behavior. Remove credentials and personal data from logs and CI artifacts.
 
-If only CI fails, compare JDK, SDK, dependencies, variant, system properties, worker count and resources; inspect test reports and retained artifacts. If resources fail to load, check resource configuration and Robolectric's diagnostic logging. If a test fails only on a device, consider framework, WebView, system UI and rendering differences rather than forcing a shadow to emulate them. Fix the cause, rerun the focused test repeatedly, and run affected neighbors.
+If only CI fails, compare JDK, SDK, dependencies, variant, system properties, forks, and resources. Inspect test reports and artifacts. If resources fail to load, check configuration and Robolectric logs. For device-only failures, investigate framework, WebView, system UI, and rendering on the device. After the fix, repeat the focused test and run related tests.
 
 ## Related References
 
@@ -382,8 +382,8 @@ If only CI fails, compare JDK, SDK, dependencies, variant, system properties, wo
 - [Semantics & Finders](../core/semantics-finders.md)
 - [Runtime Modes](../core/runtime-modes.md)
 - [Visual Regression Testing](../testing-patterns/visual-regression.md)
-- [Logs and Error Diagnostics](logging.md)
-- [Error and Edge Case Testing](error-testing.md)
+- [Logs and error diagnostics](logging.md)
+- [Error and edge case testing](error-testing.md)
 
 ## Sources
 

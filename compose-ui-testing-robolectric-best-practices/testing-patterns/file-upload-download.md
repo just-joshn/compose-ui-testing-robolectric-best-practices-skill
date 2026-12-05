@@ -1,4 +1,4 @@
-# File Upload and Download Testing
+# File upload and download testing
 
 ## Table of Contents
 
@@ -21,9 +21,9 @@ Picker MIME filtering is not a substitute for client or server validation. An in
 
 Sources: [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles), [Compose synchronization](https://developer.android.com/develop/ui/compose/testing/synchronization)
 
-Use a controllable fake transfer: start in pending state, emit a known progress value and assert accessible progress semantics, then emit completion and verify success. For cancel, assert the fake received cancellation, the UI leaves progress and does not show success. For retry, emit failure, click retry, assert exactly two attempts and then deliver success. Coordinate via observable state or the test scheduler rather than sleeps; Compose idleness alone does not wait for arbitrary external work.
+Start with a pending fake transfer. Emit a progress value and check its semantics, then complete the transfer and check success. For cancellation, verify that the fake received the request, progress stopped, and success never appeared. For retry, fail the transfer, click Retry, check for two attempts, then return success. For work outside Compose, control the scheduler or wait for a visible result.
 
-Separately run a real-client integration test to establish whether network cancellation, partial transfers, retry and server-side processing actually occur. A fake's cancellation flag does not establish that uploaded bytes were discarded by a server.
+Use the real client in an integration test for cancellation, partial transfers, and retry. Check whether the server discards partial data or continues processing after cancellation.
 
 ## Download and authentication
 
@@ -37,7 +37,7 @@ On device, test the selected destination and provider's actual behavior; content
 
 Sources: [Compose testing](https://developer.android.com/develop/ui/compose/testing), [Compose synchronization](https://developer.android.com/develop/ui/compose/testing/synchronization), [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles), [Compose UI releases](https://developer.android.com/jetpack/androidx/releases/compose-ui), [Robolectric local tests](https://developer.android.com/training/testing/local-tests/robolectric)
 
-This **Robolectric Compose UI** example uses Compose UI test 1.8.0 and JUnit 4.13.2. `UploadScreen` and `FakeUploadController` are app-specific fixtures: the controller accepts selected display names, records attempts, and synchronously exposes failure or completion to the screen. The labels are this example app's semantics, not Android APIs.
+This Robolectric example uses Compose UI test 1.8.0 and JUnit 4.13.2. Supply the app's `UploadScreen` and a `FakeUploadController` that accepts file display names, records attempts, and updates the screen when a transfer fails or completes.
 
 ```kotlin
 import androidx.compose.ui.test.assertIsDisplayed
@@ -74,8 +74,8 @@ class UploadTest {
 
 ## Related References
 
-- [File Operations Testing](file-operations.md)
-- [API Testing](api-testing.md)
+- [File operations testing](file-operations.md)
+- [API testing](api-testing.md)
 
 ## Sources
 

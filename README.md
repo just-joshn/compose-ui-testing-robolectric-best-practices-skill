@@ -1,4 +1,4 @@
-# Compose UI Testing with Robolectric Best Practices Skill
+# Best practices for Compose UI testing with Robolectric
 
 A skill that gives the AI specialized guidance for writing, debugging, and maintaining **Jetpack Compose UI tests** in **Kotlin** with **Robolectric**. Use it in Android repositories to get focused guidance on UI behavior, component tests, accessibility, screenshot testing, and when to run tests on a device.
 
@@ -12,7 +12,7 @@ The skill is activity-based. The AI opens the references for your task instead o
 
 To install from a checkout, run `npx skills add /path/to/checkout`. Select a client with `-a opencode` or `-a claude-code`. See the [supported clients and install paths](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
 
-## When the Skill Is Used
+## When the skill runs
 
 The skill triggers when the AI infers you need help with things like:
 
@@ -30,7 +30,7 @@ The skill triggers when the AI infers you need help with things like:
 
 You don't have to mention the skill. Describe the task, for example, "This Compose test passes on an emulator. Move it to Robolectric and verify it still runs" or "Fix this flaky assertion after migrating to Compose testing v2."
 
-## What's Inside
+## Reference categories
 
 [SKILL.md](compose-ui-testing-robolectric-best-practices/SKILL.md) maps activities to references, includes a quick decision tree, and ends with a loop to run, fix, and rerun tests.
 
@@ -47,7 +47,7 @@ You don't have to mention the skill. Describe the task, for example, "This Compo
 
 The [parity audit](PARITY.md) maps upstream files and workflows to their Android equivalents and records deviations.
 
-## Official Sources
+## Official sources
 
 Adapted sections cite official documentation on a `Sources:` line. The ledgers in [`verification/`](verification/) record the original source of each quotation. [`sources.txt`](sources.txt) lists the allowed sources.
 

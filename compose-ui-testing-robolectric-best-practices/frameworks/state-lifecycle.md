@@ -1,4 +1,4 @@
-# State and Lifecycle in Compose Tests
+# State and lifecycle in Compose tests
 
 ## Table of Contents
 
@@ -20,7 +20,7 @@ For forms exercise empty submit, invalid and corrected input, blur validation if
 
 Sources: [Compose synchronization](https://developer.android.com/develop/ui/compose/testing/synchronization), [Compose testing APIs](https://developer.android.com/develop/ui/compose/testing/apis), [Compose animations testing](https://developer.android.com/develop/ui/compose/animation/testing)
 
-Test derived totals and counter changes through semantics; for debounced search use a controlled scheduler and capture requests, then verify the latest response wins when earlier work completes late. Compose's clock is not a general network clock. Register idling resources or wait on a bounded external condition when work is outside Compose.
+Check totals and counter changes through semantics. For debounced search, control the scheduler and record requests. Complete an older request late and verify that the latest result stays visible. For work outside Compose, register an idling resource or wait for an observable result with a deadline.
 
 Exercise menus, dropdown selection, autocomplete, dialogs (confirm and cancel), sort and pagination, snackbars, and multi-step forms using their visible semantics. Dialogs or popups can be separate roots: inspect the semantics tree instead of assuming a parent-child relationship. Check keyboard/focus and dismissal where supported. For timed disappearance or an animation intermediate frame, control the test clock; also assert the final state. Do not disable animations in a test intended to verify them.
 
@@ -32,12 +32,12 @@ Sources: [Hilt testing](https://developer.android.com/training/dependency-inject
 
 Directly construct a ViewModel with fakes for a unit test. When testing actual Hilt wiring, configure the test application and rule order, replace production bindings with `@TestInstallIn` where shared or `@UninstallModules` for an individual test, and install the fake before the activity is created. See [Compose Integrations](compose-integrations.md#hilt) for setup. Reset fake data for each test.
 
-`remember` survives recomposition, not recreation; `rememberSaveable` uses saved state for supported values. Test recomposition, save/restore, and actual activity recreation as distinct scenarios. Test persisted data through its real storage boundary and process-recreation scenarios on device when needed; reloading a fake is not persistence. Lifecycle-aware collection needs an appropriate owner and lifecycle state; check stop/resume behavior instead of treating a permanently active collector as proof.
+`remember` keeps values across recomposition. `rememberSaveable` uses saved state for supported values. Test recomposition, state restoration, and activity recreation separately. Verify persistence with the storage implementation and test process recreation on a device when needed. Give lifecycle-aware collection the expected owner and test what happens when it stops and resumes.
 
 ## Related References
 
 - [Compose Integrations](compose-integrations.md)
-- [Navigation Compose Testing](navigation.md)
+- [Navigation Compose testing](navigation.md)
 - [State Restoration Testing](../testing-patterns/state-restoration.md)
 - [Synchronization & Waiting](../core/synchronization.md)
 

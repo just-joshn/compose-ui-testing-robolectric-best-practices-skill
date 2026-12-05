@@ -273,9 +273,9 @@ Robolectric allows display properties to be changed during a test using setters 
 
 Sources: [Compose testing APIs](https://developer.android.com/develop/ui/compose/testing/apis), [Robolectric guidance](https://developer.android.com/training/testing/local-tests/robolectric), [Test different screen sizes](https://developer.android.com/training/testing/different-screens)
 
-Choose compact, medium and expanded widths around the app's actual breakpoints, including values immediately either side. Assert navigation drawer versus persistent navigation, sheet selection and confirmation, and portrait and landscape layouts. Test configuration changes separately from initial configuration; screenshot comparisons can supplement semantic assertions but host rendering is not device pixel fidelity.
+Test compact, medium, and expanded widths, including just below and above each breakpoint. Check where the app switches between a drawer and persistent navigation. Verify sheet selection and confirmation, and check portrait and landscape layouts. Test configuration changes separately from startup. Use screenshots to supplement semantics and check device rendering on the device.
 
-Use Compose touch input to exercise tap, swipe, long press, pinch and pull-to-refresh where the component supports them. Assert the resulting dialog, slide, zoom state, deletion affordance or refreshed content. Hold a fake response to observe loading before releasing it. Synthetic gestures test the app's handler, not hardware, system gestures or native browser behavior; cover those on devices. An override is not an emulated named phone or browser.
+Use Compose touch input for taps, swipes, long presses, pinches, and pull-to-refresh where supported. Assert the resulting dialog, panel, zoom, delete control, or refreshed content. Hold the fake response until you can check the loading state. A configuration override selects resources and layout conditions. Use a device to test hardware input, system gestures, and browser behavior.
 
 ## Related References
 

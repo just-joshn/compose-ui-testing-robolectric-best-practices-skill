@@ -1,4 +1,4 @@
-# GraphQL Testing
+# GraphQL testing
 
 ## Table of Contents
 
@@ -12,7 +12,7 @@
 
 Sources: [GraphQL specification: response](https://spec.graphql.org/October2021/#sec-Response), [GraphQL specification: operations](https://spec.graphql.org/October2021/#sec-Language.Operations)
 
-Test named queries and mutations, typed variables, nested fields and expected values. An execution response can contain both partial `data` and `errors`; request errors can omit `data`. Assert the expected data and error paths together rather than treating a successful HTTP status as GraphQL success. Error extension codes are service-specific, not universally guaranteed.
+Test named queries and mutations with typed variables and nested fields. An execution response can contain both `data` and `errors`. A request error can omit `data`. Check returned values and error paths even on a successful HTTP status. Assert extension codes only where the service defines them.
 
 For a mutation, check the submitted variables, resulting state and cleanup. Cover invalid variables, service-specific validation and authorization errors, partial results, null propagation and transport failures. Keep reusable operation documents or generated operation types instead of duplicating strings.
 
@@ -20,7 +20,7 @@ For a mutation, check the submitted variables, resulting state and cleanup. Cove
 
 Sources: [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles), [GraphQL specification: validation](https://spec.graphql.org/October2021/#sec-Validation)
 
-In Robolectric, inject a fake repository returning explicit success, partial data, validation or authentication failure; assert the UI's rendering and retry action. Use a controlled server with the real client to verify operation name, variable names/types, serialization, authentication headers and decoding. Run schema and authorization checks against the real service in a dedicated environment. A fake error does not prove server authorization.
+In Robolectric, inject success, partial data, validation failure, or authentication failure. Check the UI result and retry action. Use the real client with a controlled server to check the operation name, variable names and types, serialization, authentication headers, and decoding. Test the schema and authorization against a dedicated service.
 
 When data is null, inspect the errors and paths without logging credentials or sensitive data. For an unknown field, compare the operation against the deployed schema or an authorized schema artifact; introspection may be disabled. For ignored variables, check exact case, declarations, types and the client's serialized request.
 
@@ -28,7 +28,7 @@ When data is null, inspect the errors and paths without logging credentials or s
 
 Sources: [GraphQL response](https://spec.graphql.org/October2021/#sec-Response), [GraphQL operations](https://spec.graphql.org/October2021/#sec-Language.Operations), [JUnit 4.13.2](https://junit.org/junit4/javadoc/4.13.2/org/junit/Test.html)
 
-For a **controlled-server JVM** client test, the app-specific fixture below exposes the real client's decoded response and the recorded request. Its operation document declares `$id: ID!` and selects `user { id name }`. The server fixture returns a user with a null name and an error at `user.name`; it is not a live schema or authorization test.
+In this JVM client test, the fixture exposes the decoded response and recorded request. The operation declares `$id: ID!` and selects `user { id name }`. Configure the test server to return a null name and an error at `user.name`.
 
 ```kotlin
 import org.junit.Assert.assertEquals
@@ -49,7 +49,7 @@ For mutations, record the variables and verify returned state; on a dedicated li
 
 ## Related References
 
-- [API Testing](api-testing.md)
+- [API testing](api-testing.md)
 
 ## Sources
 

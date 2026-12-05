@@ -1,4 +1,4 @@
-# Global Setup & Teardown
+# Global setup & teardown
 
 ## Table of Contents
 
@@ -12,17 +12,17 @@
 
 Sources: [Gradle task execution](https://docs.gradle.org/current/userguide/controlling_task_execution.html), [JUnit ExternalResource](https://junit.org/junit4/javadoc/4.13/org/junit/rules/ExternalResource.html), [Gradle test execution](https://docs.gradle.org/current/userguide/java_testing.html)
 
-There is no Compose equivalent of Playwright's single global setup hook with browser fixtures. Prefer per-test fake data and rule-managed cleanup. Use class setup only for class-scoped immutable or safely partitioned resources. A Gradle task or CI job can provision shared integration infrastructure before selected test tasks; it runs in the build process, not inside the Compose rule. A fork or another CI job can independently run setup, so design it to be idempotent and explicitly scoped.
+Create fake data per test and clean it up with a rule. Use class setup only for immutable or partitioned resources shared by that class. Use a Gradle task or CI job to provision shared integration services before tests run. Scope resources to each run and make setup safe to repeat if another fork or job also provisions them.
 
-Declare a real prerequisite with `dependsOn`; `mustRunAfter` only orders tasks already scheduled. A `finalizedBy` cleanup runs if its finalized task fails or is up-to-date, but process termination, an unscheduled task, or failure before ownership is established can still leave resources. Clean partial setup in setup's own error path and use a separate stale-resource policy. Never run broad database resets or delete resources not owned by the test run.
+Declare prerequisites with `dependsOn`. `mustRunAfter` only orders scheduled tasks. Gradle runs a `finalizedBy` task if the task it finalizes fails or is up-to-date. It cannot guarantee cleanup after process termination, when the task never runs, or when setup fails before recording ownership. Clean partial allocations in setup and define when to remove stale resources. Delete only resources the test run owns.
 
 ## Provisioning safely
 
 Sources: [Gradle task execution](https://docs.gradle.org/current/userguide/controlling_task_execution.html), [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles)
 
-For true integration tests, provision a dedicated test service, configure its endpoint externally, validate configuration, and use a bounded readiness check with an actionable error. Track ownership of processes or containers and tear down only what this run started. Do not hardcode or print credentials; use the CI secret mechanism. A container being discarded is not sufficient cleanup for an external database or account.
+Provision a dedicated integration service and pass its endpoint through test configuration. Validate the endpoint and set a deadline for readiness. On timeout, report which dependency never became ready. Track the processes and containers the run started. Clean up any external database records and accounts separately. Use CI secrets for credentials and keep them out of logs.
 
-UI tests should generally inject a fake session per test rather than share a serialized real login. Real authentication, network availability and service behavior require their own authorized integration or device tests. Never present a local fake as a provider test.
+Inject a fake session per UI test. Use authorized service or device tests for authentication, connectivity, and provider behavior.
 
 ## Database and parallelism
 
@@ -32,9 +32,9 @@ Run migrations against a disposable database at the appropriate integration laye
 
 ## Related References
 
-- [Fixtures & Hooks](fixtures-hooks.md)
-- [Projects & Dependencies](projects-dependencies.md)
-- [Test Data Factories & Generators](test-data.md)
+- [Fixtures & hooks](fixtures-hooks.md)
+- [Projects & dependencies](projects-dependencies.md)
+- [Test data factories & generators](test-data.md)
 
 ## Sources
 

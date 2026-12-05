@@ -166,7 +166,7 @@ DON'T mock or spy on Android classes that will be acted on by other Android code
 
 Sources: [Compose testing APIs](https://developer.android.com/develop/ui/compose/testing/apis), [Compose state](https://developer.android.com/develop/ui/compose/state), [Test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles)
 
-Mount the smallest useful composable with `setContent`, supplying its real theme and required composition locals. Exercise parameter variants, disabled and loading states, and changes to observable state after the first composition. For state-hoisted fields, host the value and update callback in a test wrapper so input causes recomposition; also capture callback payloads. For internally owned state, assert user-visible semantics before and after interaction rather than inspecting implementation fields.
+Use `setContent` with the smallest composable that shows the behavior. Supply its theme and required composition locals. Try parameter variants, disabled and loading states, and state updates after first composition. For a state-hoisted field, own the value and update callback in the test wrapper. Check recomposition and the callback payload. For internal state, check semantics before and after the interaction.
 
 Supply representative title, body, and footer slots. Check that each appears and its actions work. Capture navigation, selection, and submission callbacks. Exercise keyboard and touch where supported. Before composition, inject a fake repository, feature flag, or session to test loading, success, empty, and error states. Use an integration test to verify API or identity-provider wiring.
 

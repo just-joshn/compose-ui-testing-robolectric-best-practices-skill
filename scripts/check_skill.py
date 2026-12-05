@@ -11,8 +11,8 @@ UNVERIFIED_SECTION_LINE = {
     "Related References": re.compile(r"- \[[^\]]+\]\((?!https?:)[^)\s]+\.md(?:#[\w-]+)?\)"),
     "Sources": re.compile(r"- https?://\S+"),
 }
-SKILL_REQUIRED = ["Activity-Based Reference Guide", "Quick Decision Tree",
-                  "Official Documentation", "Test Validation Loop"]
+SKILL_REQUIRED = ["Activity-based reference guide", "Quick decision tree",
+                  "Official documentation", "Test validation loop"]
 
 LINK = re.compile(r"\[([^\]]*)\]\(([^)\s]+)\)")
 URL = re.compile(r"https?://[^\s)>`\"']+")
@@ -96,7 +96,7 @@ def main():
     headings = re.findall(r"^## (.+)$", FENCE.sub("", skill_text), re.M)
     if headings != SKILL_REQUIRED:
         errors.append("SKILL.md: activity guide, decision tree, sources, or validation loop missing or out of order")
-    activity_guide, _, decision_tree = skill_text.partition("## Quick Decision Tree")
+    activity_guide, _, decision_tree = skill_text.partition("## Quick decision tree")
     routes = {target.partition("#")[0] for _, target in LINK.findall(activity_guide)}
     tree_paths = set(REFERENCE_PATH.findall(decision_tree.split("## ", 1)[0]))
     if not tree_paths:

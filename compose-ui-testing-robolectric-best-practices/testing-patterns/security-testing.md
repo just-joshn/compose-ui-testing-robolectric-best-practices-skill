@@ -1,4 +1,4 @@
-# Security Testing
+# Security testing
 
 ## Table of Contents
 
@@ -20,9 +20,9 @@ Test separate users and roles with isolated state. For each, assert the UI gives
 
 Sources: [Android security best practices](https://developer.android.com/privacy-and-security/security-best-practices), [Network security configuration](https://developer.android.com/privacy-and-security/security-config)
 
-In an authorized isolated service environment, verify role and ownership decisions, session expiration and concurrent session policy, reset-token lifetime and single use, and applicable CSRF protections. Check expected response security headers and actual TLS configuration where relevant. Keep credentials out of source, logs and artifacts. Service tests—not Robolectric fakes—establish server enforcement.
+Use an authorized, isolated service environment to verify role and ownership rules, session expiry and concurrency, reset-token lifetime and single use, and applicable CSRF protections. Check expected response headers and TLS configuration. Keep credentials out of source, logs, and artifacts.
 
-Review and test the release manifest and network security configuration, exported component and URI-grant policy, private data storage and WebView configuration at their real integration boundaries. Browser-specific CSP, script execution and CSRF semantics require appropriate web/server tests; a Compose `Text` assertion cannot verify a WebView or backend. Do not treat absence of an error message as evidence of security. Use only defensive assertions; do not reproduce exploits.
+Review the release manifest and test exported components, URI grants, private storage, network security configuration, and WebView settings. Use web or server tests for browser content security policy, script execution, and CSRF. Assert the expected defensive behavior. A missing error message does not verify enforcement.
 
 ## Authorization boundary example
 
@@ -51,8 +51,8 @@ Adapt the expected denial to the documented contract, including services that co
 
 ## Related References
 
-- [API Testing](api-testing.md)
-- [File Operations Testing](file-operations.md)
+- [API testing](api-testing.md)
+- [File operations testing](file-operations.md)
 
 ## Sources
 

@@ -1,4 +1,4 @@
-# Test Annotations & Organization
+# Test annotations & organization
 
 ## Table of Contents
 
@@ -12,7 +12,7 @@
 
 Sources: [JUnit Ignore](https://junit.org/junit4/javadoc/4.13/org/junit/Ignore.html), [JUnit Assume](https://junit.org/junit4/javadoc/4.13/org/junit/Assume.html), [JUnit Test](https://junit.org/junit4/javadoc/4.13/org/junit/Test.html)
 
-`@Ignore("reason and issue")` skips a class or method; review it as test debt. `Assume.assumeTrue` skips when a meaningful precondition is absent; put it before side effects. Runner reporting may differ. A known broken behavior is not a successful test: JUnit 4 has no built-in equivalent of Playwright's expected-failure inversion. Track the issue and keep a failing test in an appropriate non-blocking workflow, or temporarily ignore it with a reason; do not mistake `@Test(expected = ...)` for an expected failing assertion.
+Use `@Ignore("reason and issue")` to skip a class or method. Put `Assume.assumeTrue` before side effects when the test has a precondition. Runners may report an unmet assumption differently. JUnit 4's `@Test(expected = ...)` checks for an exception. It cannot invert the result of a test for a known bug. Keep that test in a non-blocking job or temporarily ignore it with an issue link.
 
 This JUnit 4.13.2 example checks a fixture that is available only in the configured integration job. A missing variable skips the test. An empty fixture fails it.
 
@@ -35,17 +35,17 @@ class EnvironmentTest {
 
 Sources: [JUnit Test](https://junit.org/junit4/javadoc/4.13/org/junit/Test.html), [Compose synchronization](https://developer.android.com/develop/ui/compose/testing/synchronization)
 
-JUnit `@Test(timeout = ...)` is not a Playwright slow annotation and executes the test method on a different thread; it may conflict with UI threading and rules. Prefer a bounded Compose `waitUntil` for external conditions and virtual-clock control for Compose work. Diagnose stuck idleness rather than globally increasing timeouts. Break a long journey into clearly named helper functions or tests with focused assertions; these are not automatically reported as nested Playwright steps.
+JUnit runs a method annotated with `@Test(timeout = ...)` on a separate thread, which may conflict with UI threading and rules. Use bounded `waitUntil` for external conditions and the Compose clock for frames. Diagnose stuck idleness before changing timeouts. Split a long test into named helpers or focused tests. JUnit does not report helper calls as nested steps.
 
 ## Metadata and conditions
 
 Sources: [JUnit categories](https://junit.org/junit4/javadoc/4.13/org/junit/experimental/categories/Category.html), [Gradle test execution](https://docs.gradle.org/current/userguide/java_testing.html), [Robolectric configuration](https://robolectric.org/configuring/)
 
-Use categories for supported selection and issue links or ownership in project metadata; a custom annotation alone does not create reporter output. Use `@Config` for actual Robolectric SDK or resource qualifiers rather than assuming a browser or physical device. Conditional skips are for non-applicable environments, not for suppressing intermittent failures. Inspect reports for skipped tests and regularly remove obsolete ignores.
+Use categories to select tests and project metadata for owners and issue links. A custom annotation needs reporter support to appear in results. Set the simulated SDK and resource qualifiers with `@Config`. Use conditional skips only when a test does not apply to the environment. Inspect reports for skips and remove obsolete ignores.
 
 ## Related References
 
-- [Test Tags](test-tags.md)
+- [Test tags](test-tags.md)
 - [Test Suite Structure](test-suite-structure.md)
 - [Synchronization & Waiting](synchronization.md)
 

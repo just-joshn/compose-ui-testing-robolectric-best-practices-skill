@@ -1,14 +1,14 @@
-# Multiple Windows and External Activities
+# Multiple windows and external activities
 
 ## Table of Contents
 
-1. [App surfaces and external launches](#app-surfaces-and-external-launches)
+1. [Dialogs and external launches](#dialogs-and-external-launches)
 2. [Coordination and cleanup](#coordination-and-cleanup)
 3. [Launch and return recipe](#launch-and-return-recipe)
 4. [Related References](#related-references)
 5. [Sources](#sources)
 
-## App surfaces and external launches
+## Dialogs and external launches
 
 Sources: [Android intents](https://developer.android.com/guide/components/intents-filters), [Android deep links](https://developer.android.com/training/app-links/deep-linking), [Robolectric guidance](https://developer.android.com/training/testing/local-tests/robolectric)
 
@@ -65,8 +65,8 @@ For an incoming redirect, supply a fixture that delivers the callback to the app
 
 ## Related References
 
-- [Multi-User and Collaboration Testing](multi-user.md)
-- [Authentication Testing](authentication.md)
+- [Multi-user and collaboration testing](multi-user.md)
+- [Authentication testing](authentication.md)
 - [Views, Espresso & UiAutomator Interoperability](interoperability.md)
 
 ## Sources

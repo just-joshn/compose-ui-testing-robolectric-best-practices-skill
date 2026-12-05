@@ -1,4 +1,4 @@
-# File Operations Testing
+# File operations testing
 
 ## Table of Contents
 
@@ -12,7 +12,7 @@
 
 Sources: [Storage Access Framework](https://developer.android.com/training/data-storage/shared/documents-files), [Android test doubles](https://developer.android.com/training/testing/fundamentals/test-doubles)
 
-Compose tests can inject a document-selection boundary and deliver a selected URI, multiple URIs, cancellation or an error. Assert the selected names, preview, removal, replacement, save action and resulting UI state. Observe the requested MIME type and whether multiple selection was requested through your own abstraction. This does not operate or validate the system picker.
+Inject a fake document selector and deliver one URI, multiple URIs, cancellation, or an error. Check names, previews, removal, replacement, and saving. Record the requested MIME type and whether the app allows multiple files.
 
 Use instrumented tests on representative Android versions and providers for actual picker behavior, URI grants, permissions, provider-specific metadata, missing or moved documents and persistence across recreation or restart. `ACTION_CREATE_DOCUMENT` lets the user choose a location; filename conflicts may be renamed by the system. Do not treat a content URI as a filesystem path.
 
@@ -20,7 +20,7 @@ Use instrumented tests on representative Android versions and providers for actu
 
 Sources: [Storage Access Framework](https://developer.android.com/training/data-storage/shared/documents-files), [App-specific storage](https://developer.android.com/training/data-storage/app-specific)
 
-Unit-test export writers against isolated in-memory streams or per-test temporary files. Verify CSV headers and rows, JSON structure, or parse real PDF and spreadsheet fixtures with the project's appropriate parser; an extension alone does not validate contents. Verify streams close on success and failure. Use unique test-owned directories and clean them up; do not delete arbitrary user files.
+Test export writers with in-memory streams or per-test files. Check CSV headers and rows or JSON structure. Parse PDF and spreadsheet fixtures with the project's parser. Check stream ownership on success and failure. Use a separate directory per test and remove only files it owns.
 
 For batch exports assert each requested item and content, not only a count. Test an import's actual parser with valid and malformed files; bytes labeled PDF are not necessarily a valid PDF. A fake drop or selection tests the app handler only; actual Android drag-and-drop and cross-app grants need device coverage.
 
@@ -28,7 +28,7 @@ For batch exports assert each requested item and content, not only a count. Test
 
 Sources: [App-specific storage](https://developer.android.com/training/data-storage/app-specific), [JUnit 4.13.2](https://junit.org/junit4/javadoc/4.13.2/org/junit/Test.html)
 
-This **JVM** JUnit 4.13.2 example assumes the app-specific `writeReport(OutputStream, List<ReportRow>)` writes UTF-8 CSV and `ReportRow` is the app's model. It tests the real writer, not a document provider. Use a CSV parser for quoted commas and other complex cases.
+This JUnit 4.13.2 JVM test calls the app's `writeReport(OutputStream, List<ReportRow>)` and checks UTF-8 CSV. Use a CSV parser for quoted commas and other complex fields.
 
 ```kotlin
 import java.io.ByteArrayOutputStream
@@ -50,8 +50,8 @@ Test failure and stream ownership against the writer's documented contract. Devi
 
 ## Related References
 
-- [File Upload and Download Testing](file-upload-download.md)
-- [API Testing](api-testing.md)
+- [File upload and download testing](file-upload-download.md)
+- [API testing](api-testing.md)
 
 ## Sources
 

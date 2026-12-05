@@ -27,7 +27,10 @@ def git(project, *args):
 def make_project(directory):
     project = directory / "project"
     project.mkdir()
-    for name in ("package.json", "README.md", "LICENSE"):
+    manifest = json.loads((ROOT / "package.json").read_text())
+    manifest["version"] = "2.0.0"
+    (project / "package.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    for name in ("README.md", "LICENSE"):
         shutil.copyfile(ROOT / name, project / name)
     shutil.copytree(ROOT / "compose-ui-testing-robolectric-best-practices", project / "compose-ui-testing-robolectric-best-practices")
     git(project, "init", "-q")

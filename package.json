@@ -1,6 +1,6 @@
 {
   "name": "@justjoshn/compose-ui-testing-robolectric-best-practices-skill",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Activity-based best practices for Jetpack Compose UI testing with Robolectric",
   "keywords": [
     "agent-skill",

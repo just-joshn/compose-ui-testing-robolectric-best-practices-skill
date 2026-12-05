@@ -24,9 +24,7 @@ tasks.withType<Test>().configureEach {
 Measure memory and run time before raising the limit. To split the two `:app` debug test classes across CI jobs, run one command in each job.
 
 ```bash
-# Job 1
 ./gradlew :app:testDebugUnitTest --tests 'com.example.CartTest'
-# Job 2
 ./gradlew :app:testDebugUnitTest --tests 'com.example.LoginTest'
 ```
 

@@ -42,7 +42,6 @@ def page_texts(url):
 
 
 def guidance_sections(text):
-    """Yield the heading, citations, and source range of each authored H2 section."""
     masked = FENCE.sub(lambda match: re.sub(r"[^\n]", " ", match[0]), text)
     headings = [*H2.finditer(masked), None]
     for heading, next_heading in zip(headings, headings[1:]):

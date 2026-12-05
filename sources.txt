@@ -41,7 +41,6 @@ https://robolectric.org
 https://github.com/robolectric/robolectric/releases
 # Excluded: blog posts are dated or self-described as unofficial, so they are not current documentation.
 !https://robolectric.org/blog
-# Android platform and app architecture guides used in the adapted recipes.
 https://developer.android.com/build/build-variants
 https://developer.android.com/develop/background-work/background-tasks/testing/persistent
 https://developer.android.com/develop/sensors-and-location/location/permissions
@@ -86,7 +85,6 @@ https://developer.android.com/training/permissions/requesting
 https://developer.android.com/training/testing/espresso/web
 https://developer.android.com/training/testing/fundamentals
 https://firebase.google.com/docs/cloud-messaging/android/receive-messages
-# Official documentation for supporting APIs and test execution environments.
 https://circleci.com/docs/collect-test-data
 https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world
 https://docs.docker.com/build/building/best-practices

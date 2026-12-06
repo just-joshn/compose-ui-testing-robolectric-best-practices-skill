@@ -16,7 +16,7 @@ Give each worker:
 - The checkout and exact revision, module and Gradle variant or device, target test identifiers, and separately owned output path.
 - Observable acceptance criteria, the real verification command or interaction sequence, and the evidence and limits to report.
 
-For a flaky lock-screen test, name the original command, device conditions, logs to retain, and which checkout can be written. A blocked test or missing coverage stays open. Report unrelated baseline failures separately. Do not add approval gates beyond the assignment.
+For a flaky lock-screen test, name the original command, device conditions, logs to retain, and which checkout can be written. Workers decide reversible choices and obtain authorization for irreversible actions. Block delivery on failures attributable to the assignment. Report unrelated baseline failures separately, and keep missing coverage open. Do not add approval gates beyond the assignment.
 
 ## 48. Worker lifecycle management
 
@@ -38,9 +38,9 @@ When a host has a validated role-config writer, use it. Otherwise use its suppor
 
 ## 56. Decision recording
 
-Maintain one append-only TSV in the assignment's persisted evidence directory. The coordinator is its sole writer. Workers keep evidence in their own outputs and return immutable references for the coordinator to record.
+For substantial, unattended, or multi-stage work, maintain one append-only TSV in the persisted evidence directory. Record each important decision, abandoned approach, correction, verification result, and iteration when it occurs. Omit routine operations. The coordinator is the sole writer. Workers retain their own evidence and return stable references for the coordinator to record.
 
-The bundled [record writer](../scripts/record_decision.py) accepts the record path, stage, decision, rationale, evidence reference, and result. Resolve the script path from the installed skill directory. For example, after verifying a reproduced failure:
+The bundled [record writer](../scripts/record_decision.py) accepts the record path, stage, decision, rationale, evidence reference, and result. Set `SKILL_DIR` to the directory containing the loaded `SKILL.md` and `EVIDENCE_DIR` to the existing evidence directory. For example, after verifying a reproduced failure:
 
 ```bash
 python3 "$SKILL_DIR/scripts/record_decision.py" "$EVIDENCE_DIR/decisions.tsv" \
@@ -48,7 +48,7 @@ python3 "$SKILL_DIR/scripts/record_decision.py" "$EVIDENCE_DIR/decisions.tsv" \
   "$EVIDENCE_DIR/before/TEST-example.ExpiryTest.xml" Failed
 ```
 
-On takeover, append a start row that identifies the writer and the preceding logged interval. Correct earlier entries by appending a new row. Audit important decisions against actual execution and resolve each evidence reference. Before delivery, get a separate audit from another provider and report its findings or the missing independent coverage.
+On takeover, append a start row identifying the writer and preceding interval. Before delivery, audit the rows against actual execution. Add missing decisions and append corrections for unsupported rows. Resolve every evidence reference and ensure it supports the claim. Get a separate audit from another provider and report its findings or the missing independent coverage.
 
 ## 64. Host integration
 

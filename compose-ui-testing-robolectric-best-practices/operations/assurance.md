@@ -19,12 +19,12 @@ Record procedure-specific results alongside the normalized state. A successful G
 
 ## 51. Project-specific behavioral verification
 
-If the project lacks a dependable way to exercise its actual functionality, the coordinator builds a reusable capability:
+Build a reusable verification tool when the project cannot reliably exercise a real user path:
 
 1. Discover from the project its user interactions, startup sequence, authentication, initial data, existing automation, observable outputs, and isolation constraints. Identify which interactions require a device or external service rather than a host fake.
 2. Document startup and a health inspection that confirms the expected application instance, configuration, and readiness. Provide interaction procedures that exercise operations available to users, evidence capture for actions, responses and relevant side effects, reusable helpers, and cleanup that preserves evidence.
 3. Create a feature catalog with normally three to five major user-facing features and a verification path for each. Use Compose semantics and actions where applicable; identify device and external-service paths separately. See [finders](../core/semantics-finders.md), [actions](../core/assertions-actions.md), and [test doubles](../architecture/test-doubles.md).
-4. Before delivery, execute startup, health inspection, one documented feature interaction, evidence capture, and cleanup. Confirm the evidence remains available after cleanup. Save the command or procedure, environment, observed results, and evidence locations.
+4. Start and check the application, execute one cataloged interaction, save its evidence, and clean up. Confirm the artifacts survive cleanup. Save the command or procedure, environment, observed results, and artifact locations.
 
 An instruction that has never successfully executed remains a draft, not a completed capability. A host harness is useful for its demonstrated scope but does not replace a live device or service path when that path is required.
 
@@ -53,7 +53,7 @@ Examine each counterexample against actual implementation behavior. If its seque
 
 ## 55. Verification visualization
 
-When presenting a formal result, derive a state-transition view from the verified representation, not from an imagined UI flow. Identify states, actions, guards, terminal behavior, and violations; map each to the relevant Compose state-holder behavior. Distinguish always-invalid states from mixed valid/invalid underlying conditions, unproven relationships, hidden or consolidated transitions, and shortest demonstrated paths to violations. Simplification must not hide a known failure path or narrow a transition guard incorrectly.
+When presenting a formal result, derive the diagram from the checked model. Map states, actions, guards, terminal results, and violations to the Compose state holder. Mark every summarized or hidden edge and distinguish unproven paths, mixed-validity states, and states that always violate the property. Show the shortest known counterexample. Preserve known failure paths and their full guards.
 
 For a proof, show proposition dependencies, unsupported assumptions, and failed proof operations. Link the diagram to its model, property, bounds, and result. A UI flow diagram or generated-input trace is not itself a formal verification result.
 
@@ -71,15 +71,15 @@ Record accepted lessons, rejected lessons with reasons, and ideas needing struct
 
 ## 59. Operator-specific adaptation
 
-To propose an operator profile for Compose work, use previous interactions and corrections, delegation and verification history, writing and delivery conventions, and direct operator input. Independent investigators examine separate portions of recent history; repeated observations across at least two portions merit greater confidence. Distinguish observed preferences from inference and record their supporting history.
+To propose an operator profile, assign separate time windows of recent work to independent reviewers. Ask for examples of corrections, delegation, acceptance evidence, writing, and delivery. Give more weight to a convention observed in at least two windows. Keep direct operator statements and inferences separate and cite the supporting history.
 
 When updating a profile, examine evidence since its preceding modification and preserve requirements not contradicted. Include only operator-specific deviations worth recording, such as a demonstrated device-test acceptance convention rather than a generic testing rule. The operator reviews the resulting profile before delivery.
 
 ## 60. Instruction minimization
 
-Classify each candidate Compose testing instruction as redundant with structural definition, mechanically enforceable, or judgment-dependent. Remove redundancy and replace mechanically enforceable prose with verified enforcement. For remaining judgment instructions, comparative evaluation may use one or two representative assignments and three independent executions per condition: A, complete existing instructions; B, domain-specific instructions only; C, minimal foundational instructions.
+Classify each candidate Compose testing instruction as redundant with structural definition, mechanically enforceable, or judgment-dependent. Remove redundancy and replace mechanically enforceable prose with verified enforcement. To compare the remaining instructions, choose either one or two representative assignments. For each assignment, run each condition three times independently. Compare the complete instructions, the Android-specific guidance alone, and the minimum operating guidance.
 
-Before running the comparison, establish the retention criterion. Compare behavior, outputs, verification results, and actual instruction access, not merely prose length. Remove instructions that fail the criterion; route repeated behavioral failures toward structural prevention rather than adding prose. Record assignments, conditions, independent runs, criterion, evidence, and disposition.
+Before running the comparison, establish the retention criterion. Inspect the decisions and deliverables, read the test evidence, and check which instructions each run actually opened. Remove instructions that fail the criterion. For recurring mistakes, add structural prevention before writing another instruction. Record assignments, conditions, independent runs, criterion, evidence, and disposition.
 
 ## 61. General writing transformation
 

@@ -48,8 +48,8 @@ class OperationToolsTests(unittest.TestCase):
             command = ["java", SCRIPTS / "ComparePixels.java", reference, actual]
             cases = [
                 (reference.read_bytes(), 0, "Differing pixels: 0"),
-                (png(b"\x20\x20\x21\xff"), 1, "Differing pixels: 1"),
-                (png(b"\x20\x20\x20\xff" * 2), 1, "Dimensions differ"),
+                (png(b"\x20\x20\x21\xff"), 3, "Differing pixels: 1"),
+                (png(b"\x20\x20\x20\xff" * 2), 3, "Dimensions differ"),
                 (b"not a PNG", 2, "Comparison unavailable"),
             ]
             for image, status, message in cases:
@@ -58,3 +58,12 @@ class OperationToolsTests(unittest.TestCase):
                     result = subprocess.run(command, capture_output=True, text=True)
                     self.assertEqual(result.returncode, status, result.stdout + result.stderr)
                     self.assertIn(message, result.stdout + result.stderr)
+
+            missing_script = Path(directory) / "MissingComparator.java"
+            result = subprocess.run(
+                ["java", "--source", "11", missing_script, reference, actual],
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertNotEqual(result.returncode, 3)

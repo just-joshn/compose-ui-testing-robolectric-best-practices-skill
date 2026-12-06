@@ -19,7 +19,7 @@ class ComparePixels {
             if (width != actual.getWidth() || height != actual.getHeight()) {
                 System.out.printf("Dimensions differ: reference=%dx%d actual=%dx%d%n",
                         width, height, actual.getWidth(), actual.getHeight());
-                System.exit(1);
+                System.exit(3);
             }
 
             long differences = 0;
@@ -35,8 +35,8 @@ class ComparePixels {
                 }
             }
             System.out.printf("Differing pixels: %d%n", differences);
-            System.exit(differences == 0 ? 0 : 1);
-        } catch (IOException | IllegalArgumentException error) {
+            System.exit(differences == 0 ? 0 : 3);
+        } catch (IOException | RuntimeException error) {
             System.err.println("Comparison unavailable: " + error.getMessage());
             System.exit(2);
         }

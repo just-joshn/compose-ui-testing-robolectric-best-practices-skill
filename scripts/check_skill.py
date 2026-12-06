@@ -21,6 +21,7 @@ URL = re.compile(r"https?://[^\s)>`\"']+")
 REFERENCE_PATH = re.compile(r"[\w-]+/[\w-]+\.md")
 RULE_ROW = re.compile(r"^\| (G\d{2}) \| ([^|\n]+) \| ([^|\n]+) \|$", re.M)
 SECTION_NUMBER = re.compile(r"^(\d+)\. .+$")
+WORK_ITEM = re.compile(r"^(\d+)\. ")
 OPERATING_SECTIONS = {
     "procedures.md": range(1, 23),
     "mechanisms.md": range(27, 43),
@@ -123,6 +124,10 @@ def operation_errors(policy, operations):
         for title, bodies in reference_sections(operations[name]).items():
             if not all(bodies):
                 yield f"{name}: empty operating section {title}"
+            if name == "procedures.md":
+                items = [int(match[1]) for body in bodies for line in body if (match := WORK_ITEM.match(line))]
+                if len(items) < 2 or items != list(range(1, len(items) + 1)):
+                    yield f"{name}: {title} requires ordered work items starting at 1"
 
     rules = [f"G{number:02}" for number in range(1, 25)]
     bindings = [

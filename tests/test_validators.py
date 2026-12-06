@@ -113,6 +113,14 @@ class StructureTests(unittest.TestCase):
         self.assertNotEqual(status, 0, output)
         self.assertIn("empty operating section 32. Regression-first correction", output)
 
+    def test_operating_work_items_must_keep_their_sequence(self):
+        status, output = self.check_structure(
+            lambda text: text.replace("2. Trace the behavior through", "9. Trace the behavior through"),
+            OPERATIONS / "procedures.md",
+        )
+        self.assertNotEqual(status, 0, output)
+        self.assertIn("requires ordered work items starting at 1", output)
+
     def test_rule_cannot_be_omitted(self):
         status, output = self.check_structure(
             lambda text: re.sub(r"(?m)^\| G17 \|.*\n", "", text),

@@ -50,7 +50,7 @@ For a test-suite timing comparison, fix revision, task, variant, SDK, workload a
 
 ## 35. Independent implementation cleanup
 
-A specialized reviewer examines redundant comments, concealed structural deficiencies, temporary workarounds, and unsupported constraints. Remove obvious explanations; simplify complexity they conceal; investigate and correct workaround causes within scope; propose enforcement for unenforced constraints; retain constraints imposed by unchangeable external dependencies when evidence supports them. The coordinator checks proposed modifications and rejects unsupported classifications or scope violations. A rejected review gets one retry; a second unacceptable review remains unresolved and fails cleanup. Do not use cleanup to authorize unrelated restructuring.
+Ask a separate reviewer to inspect comments, unexplained fixture complexity, provisional fixes, and project rules that no check enforces. Delete obvious explanations. Simplify the code when a comment exists to explain needless complexity. Trace in-scope workarounds to their cause and propose enforcement for project rules. Retain evidenced constraints imposed by an external dependency the team cannot change. Reject unsupported or out-of-scope proposals. Retry a rejected review once; if the replacement also falls short, fail this cleanup step and report the unresolved findings.
 
 For example, investigate a fixed sleep in a Compose test using [synchronization](../core/synchronization.md), rather than merely adding a comment defending it.
 
@@ -68,7 +68,7 @@ Example progression: user action → composable; then composable → state holde
 
 ## 38. Historical context reconstruction
 
-Reconstruct context from prior interactions, current state and shared records. Default to the last seven days unless another interval is requested; limit historical interactions to the active workspace unless broader search is authorized. For a named subsystem, defect or feature, inspect its shared record as well as personal history. Check historical claims against current state, since work may be reversed, superseded or unintegrated. Return a short current-state summary, individually classified work items, recurring problems and the most useful next action. If asked to resume a specific prior execution, transfer to the continuation procedure.
+Reconstruct context from prior interactions, current state, and shared records. Search seven days by default, or use the requested interval. Stay within the workspace unless authorized to look elsewhere. For a named test, defect, or subsystem, inspect its shared issue or change history as well as the operator's interactions. Cross-check each old claim against the current branch and reports. Summarize the current state, classify each item, identify repeated failures, and recommend the next useful action. Use the continuation procedure to resume a particular assignment.
 
 For a Compose regression, compare the recorded failing variant and revision with the current branch and reports before describing it as fixed.
 
@@ -80,21 +80,21 @@ Example evidence: revision and `testDebugUnitTest` XML for verified work; a devi
 
 ## 40. Assignment refinement
 
-Improve the assignment without executing it: identify missing professional practices, most direct evidence, suitable methods, and an independently observable success condition. Increase rigor without unnecessary scope. Assign empirically resolvable choices to experiments; leave product and preference decisions to the operator.
+Improve the brief without implementing it. Identify missing testing practices, choose the strongest practical evidence and method, and define an acceptance check another person can observe. Keep the assignment focused. Resolve factual choices by experiment and leave product preferences to the operator.
 
 Example: refine “test login” into a specified variant, SDK, observable error and success semantics, test data and XML evidence, without implementing the test. The same mechanism applies to non-Android assignments.
 
 ## 41. Conceptual reframing
 
-Investigate the underlying problem, not synonyms. If ambiguous, identify two or three plausible problem categories and observations that distinguish them. Then give eight to twelve relevant concepts ordered by likely design impact, each with meaning, applicability, a verified real-world example and enabled decisions. Examine two or three related disciplines for transferable mechanisms and their limits. Deliver a more precise statement of the original objective.
+Investigate the underlying problem. If the request is ambiguous, list two or three plausible problem types and the evidence that distinguishes them. Rank eight to twelve relevant concepts by their effect on design. Explain what each means, when it applies, where it has been verified in practice, and what decisions it enables. Look for useful techniques in two or three adjacent disciplines and explain their limits. Restate the objective with the more precise terms.
 
 For example, distinguish a missing Compose semantics node from an asynchronous state update through tree and timing evidence; verify cited real-world examples rather than presenting hypothetical examples as historical facts. This remains a general problem-framing mechanism.
 
 ## 42. Additional communication mechanisms
 
-- **Intent confirmation:** independently restate the objective before execution to expose misunderstanding.
-- **Simplification:** express the preceding explanation in fewer, more accessible words without changing its meaning.
-- **Operational guidance:** identify the relevant procedure, explain how to apply it, and provide an actionable request without starting execution.
-- **Video synchronization:** present completed work as a short visual account; provide outstanding operator decisions separately as text. Use at most ten slides, one point per slide; keep subtitles visible for the entire corresponding slide and allow at least one second per three newly introduced words. Inspect the rendered output before delivery. Do not imply that Robolectric automatically records video; use an explicitly configured capture or rendered presentation and disclose its source.
+- **Intent confirmation.** Tell the operator what outcome you understood before working. Surface gaps in that interpretation.
+- **Simplification.** Shorten the previous explanation and use plain language while keeping its meaning.
+- **Operational guidance.** Recommend a procedure, explain when and how to run it, and write a request the operator can use. Stop before execution.
+- **Video synchronization.** Show completed work in no more than ten slides, with one point on each. Keep captions visible throughout the slide. Give viewers a minimum of one second to read each group of three new words. Inspect the rendered result and put open decisions in separate text. Identify the capture or render source.
 
 These modes work independently of Android. For a Compose example, show the tested state and cite the actual task and report; distinguish host rendering from device evidence.

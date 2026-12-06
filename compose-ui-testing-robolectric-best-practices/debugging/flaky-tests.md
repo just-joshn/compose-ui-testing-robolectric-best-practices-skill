@@ -253,7 +253,7 @@ Run the exact variant, class, and method repeatedly. [Force the test task to run
 | Only CI | Resource contention, SDK/JDK/configuration drift, network | Match environment, isolate external services, reduce contention |
 | Visual mismatch | Draw not completed, rendering mode or platform difference | Await draw, compare matching configurations; confirm device-specific claims on device |
 
-Record an owner and reproduction steps for recurring flakes. If you quarantine a test, keep it in a separate run and define when to return it to the main suite. Retain failed attempts in reports. After the fix, repeat the test and run related tests. Avoid global timeout increases. Keep animations enabled when the test checks them.
+Record an owner and reproduction steps for recurring flakes. Moving a required test out of a validation gate requires independent evidence and separate authorization. Keep an approved quarantined test in a separate run and define when to return it to the main suite. Retain failed attempts in reports. After the fix, repeat the original reproduction and run related tests. Keep animations enabled when the test checks them.
 
 ## Related References
 

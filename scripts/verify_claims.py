@@ -14,7 +14,7 @@ from collections import namedtuple
 from functools import lru_cache
 
 from official import (FENCE, H2, LEDGER, SKILL, SOURCE_LINK, SOURCE_LIST, canonical,
-                      guidance_sections, is_allowed, page_texts, prose)
+                      guidance_sections, is_allowed, page_texts, prose, technical_references)
 
 EXEMPT_SECTIONS = {"Table of Contents", "Related References", "Sources"}
 SOURCE_LINE = re.compile(r"^- (https?://\S+)$", re.M)
@@ -282,7 +282,7 @@ def check_file(rel):
 
 
 def main(argv):
-    files = argv or sorted(str(p.relative_to(SKILL)) for p in SKILL.rglob("*.md") if p.name != "SKILL.md")
+    files = argv or sorted(str(p.relative_to(SKILL)) for p in technical_references(SKILL))
     problems = [problem for rel in files for problem in check_file(rel)]
     for problem in problems:
         print(problem)

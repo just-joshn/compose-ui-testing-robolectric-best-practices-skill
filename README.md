@@ -8,7 +8,7 @@ A skill that gives the AI specialized guidance for writing, debugging, and maint
 npx skills add https://github.com/just-joshn/compose-ui-testing-robolectric-best-practices-skill
 ```
 
-The skill is activity-based. The AI opens the references for your task instead of loading the whole reference library.
+The skill selects a [Compose operating procedure](compose-ui-testing-robolectric-best-practices/operations/procedures.md) by the result you need. It uses the Compose references to carry it out and checks the result against the original acceptance criterion. The procedures and their tools ship with the skill.
 
 To install from a checkout, run `npx skills add /path/to/checkout`. Select a client with `-a opencode` or `-a claude-code`. See the [supported clients and install paths](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
 
@@ -32,7 +32,7 @@ You don't have to mention the skill. Describe the task, for example, "This Compo
 
 ## Reference categories
 
-[SKILL.md](compose-ui-testing-robolectric-best-practices/SKILL.md) maps activities to references, includes a quick decision tree, and ends with a loop to run, fix, and rerun tests.
+[SKILL.md](compose-ui-testing-robolectric-best-practices/SKILL.md) points to the operating policy, maps activities to references, and explains how to verify test execution in Gradle.
 
 | Category | Use for |
 | --- | --- |
@@ -65,7 +65,7 @@ python3 scripts/fetch_sources.py
 python3 scripts/verify_claims.py
 ```
 
-GitHub Actions runs these checks and Agnix. The source check matches quotations to official pages and checks that citations for adapted guidance resolve. The Gradle smoke test below checks that selected examples run.
+GitHub Actions runs these checks and Agnix. `check_skill.py` checks that procedures, mechanisms, and rules are complete and reachable inside the installation. The source check matches quotations to official pages and checks that citations for adapted guidance resolve. The Gradle smoke test below checks that selected examples run.
 
 GitHub Actions also runs `python3 tests/gradle_doc_smoke.py` with Java 21, Gradle 9.8.0, and Android SDK 37.2. The smoke test uses the documented host dependencies to run Kotlin examples, select a method, filter by JUnit category, and force a variant task to rerun in a sample Android project.
 

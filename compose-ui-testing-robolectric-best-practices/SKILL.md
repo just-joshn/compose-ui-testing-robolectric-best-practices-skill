@@ -11,6 +11,19 @@ metadata:
 
 Write, debug, review, and maintain Jetpack Compose UI tests with Robolectric. Use device or integration tests when host-side tests cannot verify the behavior.
 
+## Operating policy
+
+1. Restate the requested outcome and the smallest sufficient change. Capture the acceptance criterion, required evidence, known facts, and constraints. Separate required work from optional improvements. A continuation retains its procedure and constraints; a new objective starts a new assignment.
+2. Select the [Compose operating procedure](operations/procedures.md) by the intended deliverable. Read it and initialize its ordered work items before opening project files or technical references. Use the host's task tracker for this step, including for read-only work. If none is exposed, keep the checklist in conversation or authorized run state. If no procedure fits, [construct one](operations/mechanisms.md#31-custom-procedure-construction).
+3. Load the [governing rule index](operations/governance.md) at the start of substantial work. Load each triggered rule before deciding. Read the relevant operating mechanisms before carrying out a work item:
+   - [Specialized mechanisms](operations/mechanisms.md) for design alternatives, delegation, adversarial examination, regression-first work, measurements, and communication.
+   - [Assurance](operations/assurance.md) for verification states, real application checks, formal verification, learning, writing, and Kotlin types.
+   - [Host execution](operations/host.md) for worker initialization, model allocation, decision recording, permission and tool discovery, and optional automation.
+4. Investigate the current state. Decide reversible choices and disclose them. Test uncertain premises and run experiments for factual decisions. Compare independent alternatives when several designs fit. Obtain authorization before irreversible external actions. Preserve explicit preferences and reject unsupported work with reasons.
+5. Establish structure before implementation. Delegate bounded work when it improves the result or the procedure requires it. Independently examine delegated results and retain ownership. Use the activity guide for the required Compose, Gradle, device, or service operation.
+6. Verify each work item against its own criterion and record the evidence. Investigate failures, identify missing evidence for inconclusive checks, and resolve or report blockers. Advance dependent work only after verification. On explicit suspension, persist a resumable checkpoint.
+7. Verify the complete deliverable against the original objective and constraints. Report actual outcomes, evidence, remaining limits, and which governing rules changed a decision. Follow the selected procedure's delivery and authorization boundaries.
+
 ## Activity-based reference guide
 
 Start with the most specific activity. Read its linked references and open other references only for questions that remain.
@@ -225,11 +238,8 @@ Use the cited docs to check API versions and runner support. For topics beyond t
 - [Android's Robolectric guide](https://developer.android.com/training/testing/local-tests/robolectric), [Robolectric documentation](https://robolectric.org/), and [compatibility table](https://robolectric.org/compatibility_table/)
 - [Android test commands](https://developer.android.com/studio/test/command-line) and [Gradle test execution](https://docs.gradle.org/current/userguide/java_testing.html)
 
-## Test validation loop
+## Gradle verification
 
-After writing or modifying tests:
+Select the [test task and filters](infrastructure-ci-cd/test-execution.md#run-local-tests) for the real module and variant. For an app module named `app` with a `debug` variant, the local task is `./gradlew :app:testDebugUnitTest`. Use a device task when host-side execution cannot establish the required behavior.
 
-1. **Run the tests.** Select the real module and variant. For a local Android app module named `app` with a `debug` variant, start with `./gradlew :app:testDebugUnitTest`. Use the [project's test task and filters](infrastructure-ci-cd/test-execution.md#run-local-tests), including a device task when the behavior requires one.
-2. **If tests fail, diagnose, fix, and rerun.** Read the [test report](infrastructure-ci-cd/test-execution.md#test-reports) and inspect the relevant [semantics, clocks, logs, or artifacts](debugging/debugging.md). Fix the cause in the test, app, or build. Run the affected test first, then the relevant suite.
-3. **Confirm the intended tests ran and passed.** Report skipped, unmatched, or blocked tests as unverified.
-4. **Repeat critical tests five times.** On Gradle 7.6 or newer, pass [`--rerun` to the variant task that executes the tests](infrastructure-ci-cd/test-execution.md#force-tests-to-run) each time. For an aggregate task such as `test`, or on older releases, use `--rerun-tasks`. Confirm the tests executed each time, compare results, and investigate intermittent failures.
+Use the [test report](infrastructure-ci-cd/test-execution.md#test-reports) to confirm the intended cases executed and capture their results. If the procedure calls for repeated execution, [force the selected test task to run](infrastructure-ci-cd/test-execution.md#force-tests-to-run). Use [semantics, clocks, logs, and other diagnostics](debugging/debugging.md) to investigate failures.

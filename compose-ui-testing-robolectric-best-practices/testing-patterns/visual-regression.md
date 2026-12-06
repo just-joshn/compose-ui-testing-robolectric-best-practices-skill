@@ -177,9 +177,11 @@ Sources: [Screenshot testing](https://developer.android.com/training/testing/ui-
 
 Capture components for variants, disabled states, and long content. Capture the whole screen when you need to verify how sections fit together. A root capture can omit off-screen content, so capture relevant scroll positions separately. Name baselines by size, theme, font scale, locale, and direction. Choose combinations that cover known layout risks.
 
-Fix data, time, images, size, density, and fonts. Use stable fixtures for changing content. If the comparator supports masking, check that the mask does not hide behavior under test. Advance the Compose clock to the desired frame and wait for drawing. Control external animations separately. Start with a strict comparison and loosen the threshold only for inspected rendering differences the team accepts.
+Fix data, time, images, size, density, and fonts. Use stable fixtures for changing content. Advance the Compose clock to the desired frame and wait for drawing. Control external animations separately.
 
-Use the same host, SDK, renderer, and dependencies to create and compare baselines. Keep separate baselines for different environments. Inspect expected, actual, and diff images. If a change is intentional, regenerate the baseline with the configured tool and review the files. For blank captures, check content and draw completion. For platform-only differences, match environments before updating. Use device screenshots when hardware or system rendering matters. Keep behavior and accessibility tests alongside screenshots.
+Use the same host, SDK, renderer, and dependencies to create and compare baselines. Keep separate baselines for different environments. Inspect expected, actual, and diff images. For blank captures, check content and draw completion. Use device screenshots when hardware or system rendering matters. Keep behavior and accessibility tests alongside screenshots.
+
+To preserve an existing appearance, [compare screenshots pixel for pixel](../operations/procedures.md#10-match-existing-compose-screenshots-pixel-for-pixel). If the assignment requests a new appearance, review the intended change before recording its new baseline.
 
 ## Capturing a deterministic component
 

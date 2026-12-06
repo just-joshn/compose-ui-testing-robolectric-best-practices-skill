@@ -23,6 +23,8 @@ Sources: [Android benchmarking overview](https://developer.android.com/topic/per
 
 Use host JVM timings to measure the test suite. Use Android Macrobenchmark on a representative device for startup, scrolling, and animation, and device profilers for rendering and memory. Measure network and backend latency with the service in the loop. Use browser timing and Lighthouse only for web content.
 
+Follow the [measurement requirements](../operations/mechanisms.md#34-quantitative-measurement-integrity) before drawing conclusions from those timings.
+
 ## Related References
 
 - [Sharding and parallel execution](parallel-sharding.md)

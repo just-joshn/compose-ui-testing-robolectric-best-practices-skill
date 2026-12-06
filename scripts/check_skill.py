@@ -5,7 +5,7 @@ import sys
 
 import yaml
 
-from official import FENCE, H2, ROOT, SKILL, LEDGER, is_allowed
+from official import FENCE, H2, LEDGER, OPERATIONS, ROOT, SKILL, is_allowed, technical_references
 from verify_claims import units
 
 UNVERIFIED_SECTION_LINE = {
@@ -13,12 +13,20 @@ UNVERIFIED_SECTION_LINE = {
     "Related References": re.compile(r"- \[[^\]]+\]\((?!https?:)[^)\s]+\.md(?:#[\w-]+)?\)"),
     "Sources": re.compile(r"- https?://\S+"),
 }
-SKILL_REQUIRED = ["Activity-based reference guide", "Quick decision tree",
-                  "Official documentation", "Test validation loop"]
+SKILL_REQUIRED = ["Operating policy", "Activity-based reference guide", "Quick decision tree",
+                  "Official documentation", "Gradle verification"]
 
 LINK = re.compile(r"\[([^\]]*)\]\(([^)\s]+)\)")
 URL = re.compile(r"https?://[^\s)>`\"']+")
 REFERENCE_PATH = re.compile(r"[\w-]+/[\w-]+\.md")
+RULE_ROW = re.compile(r"^\| (G\d{2}) \| ([^|\n]+) \| ([^|\n]+) \|$", re.M)
+SECTION_NUMBER = re.compile(r"^(\d+)\. .+$")
+OPERATING_SECTIONS = {
+    "procedures.md": range(1, 23),
+    "mechanisms.md": range(27, 43),
+    "assurance.md": (*range(50, 56), *range(57, 64)),
+    "host.md": (*range(45, 50), 56, *range(64, 67)),
+}
 
 
 def slug(heading):
@@ -96,6 +104,35 @@ def frontmatter_errors(text):
         yield "SKILL.md: automatic invocation must be enabled"
 
 
+def operation_errors(policy, operations):
+    policy_links = {target for _, target in LINK.findall(policy)}
+    for name in (*OPERATING_SECTIONS, "governance.md"):
+        link = (OPERATIONS / name).as_posix()
+        if link not in policy_links:
+            yield f"SKILL.md: operating policy must link to {link}"
+        if name not in operations:
+            yield f"missing operating binding {link}"
+
+    for name, expected in OPERATING_SECTIONS.items():
+        if name not in operations:
+            continue
+        headings = H2.findall(FENCE.sub("", operations[name]))
+        numbers = [int(match[1]) for title in headings if (match := SECTION_NUMBER.fullmatch(title))]
+        if len(numbers) != len(headings) or numbers != list(expected):
+            yield f"{name}: expected operating sections in order: {', '.join(map(str, expected))}"
+        for title, bodies in reference_sections(operations[name]).items():
+            if not all(bodies):
+                yield f"{name}: empty operating section {title}"
+
+    rules = [f"G{number:02}" for number in range(1, 25)]
+    bindings = [
+        rule for rule, trigger, action in RULE_ROW.findall(operations.get("governance.md", ""))
+        if trigger.strip() and action.strip()
+    ]
+    if bindings != rules:
+        yield "governance.md: bindings must cover each governing rule in order"
+
+
 def main():
     errors = []
     license_file = SKILL / "LICENSE"
@@ -107,8 +144,13 @@ def main():
 
     headings = re.findall(r"^## (.+)$", FENCE.sub("", skill_text), re.M)
     if headings != SKILL_REQUIRED:
-        errors.append("SKILL.md: activity guide, decision tree, sources, or validation loop missing or out of order")
-    activity_guide, _, decision_tree = skill_text.partition("## Quick decision tree")
+        errors.append("SKILL.md: operating policy, activity guide, decision tree, sources, or Gradle verification missing or out of order")
+    sections = reference_sections(skill_text)
+    policy = "\n".join(sections.get("Operating policy", [[]])[0])
+    operations = {md.name: md.read_text() for md in (SKILL / OPERATIONS).glob("*.md")}
+    errors.extend(operation_errors(policy, operations))
+    activity_guide = "\n".join(sections.get("Activity-based reference guide", [[]])[0])
+    _, _, decision_tree = skill_text.partition("## Quick decision tree")
     routes = {target.partition("#")[0] for _, target in LINK.findall(activity_guide)}
     tree_paths = set(REFERENCE_PATH.findall(decision_tree.split("## ", 1)[0]))
     if not tree_paths:
@@ -116,7 +158,7 @@ def main():
     for path in sorted(tree_paths - routes):
         errors.append(f"SKILL.md: decision tree path is not in the activity guide: {path}")
 
-    references = set(SKILL.rglob("*.md")) - {skill_md}
+    references = technical_references(SKILL)
     reference_paths = {md.relative_to(SKILL).as_posix() for md in references}
     for row in activity_guide.splitlines():
         if not row.startswith("| **"):
@@ -134,7 +176,8 @@ def main():
     for stale in sorted(actual_ledgers - expected_ledgers):
         errors.append(f"stale ledger {stale.relative_to(ROOT)}")
 
-    for md in sorted(references | {skill_md, ROOT / "README.md"}):
+    operation_files = {SKILL / OPERATIONS / name for name in operations}
+    for md in sorted(references | operation_files | {skill_md, ROOT / "README.md"}):
         rel = md.relative_to(ROOT)
         text = md.read_text()
         prose = FENCE.sub("", text)
@@ -147,7 +190,9 @@ def main():
                 continue
             file_part, _, frag = target.partition("#")
             dest = (md.parent / file_part).resolve() if file_part else md
-            if not dest.exists():
+            if md in operation_files | {skill_md} and not dest.is_relative_to(SKILL):
+                errors.append(f"{rel}: operating link must stay inside the installed skill: {target}")
+            elif not dest.exists():
                 errors.append(f"{rel}: broken link {target}")
             elif frag and dest.suffix == ".md" and frag not in anchors(dest):
                 errors.append(f"{rel}: missing anchor {target}")

@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import check_skill
 import verify_claims
-from official import LEDGER, ROOT, SKILL, prose
+from official import LEDGER, OPERATIONS, ROOT, SKILL, prose
 from fetch_sources import html_to_text
 
 
@@ -77,6 +77,49 @@ class StructureTests(unittest.TestCase):
                 ), "SKILL.md")
                 self.assertNotEqual(status, 0, output)
                 self.assertIn("automatic invocation must be enabled", output)
+
+    def test_operating_links_cannot_escape_the_installation(self):
+        status, output = self.check_structure(
+            lambda text: text + "\nSee [project README](../../README.md).\n",
+            OPERATIONS / "host.md",
+        )
+        self.assertNotEqual(status, 0, output)
+        self.assertIn("operating link must stay inside the installed skill", output)
+
+    def test_skill_must_link_to_operating_procedures(self):
+        status, output = self.check_structure(
+            lambda text: text.replace(
+                "[Compose operating procedure](operations/procedures.md)",
+                "Compose operating procedure",
+            ),
+            "SKILL.md",
+        )
+        self.assertNotEqual(status, 0, output)
+        self.assertIn("operating policy must link to operations/procedures.md", output)
+
+    def test_operating_procedure_cannot_be_omitted(self):
+        status, output = self.check_structure(
+            lambda text: re.sub(r"(?ms)^## 10\. .*?(?=^## )", "", text),
+            OPERATIONS / "procedures.md",
+        )
+        self.assertNotEqual(status, 0, output)
+        self.assertIn("procedures.md: expected operating sections in order", output)
+
+    def test_operating_mechanism_cannot_be_empty(self):
+        status, output = self.check_structure(
+            lambda text: re.sub(r"(?ms)(^## 32\. Regression-first correction\n).*?(?=^## )", r"\1\n", text),
+            OPERATIONS / "mechanisms.md",
+        )
+        self.assertNotEqual(status, 0, output)
+        self.assertIn("empty operating section 32. Regression-first correction", output)
+
+    def test_rule_cannot_be_omitted(self):
+        status, output = self.check_structure(
+            lambda text: re.sub(r"(?m)^\| G17 \|.*\n", "", text),
+            OPERATIONS / "governance.md",
+        )
+        self.assertNotEqual(status, 0, output)
+        self.assertIn("bindings must cover each governing rule in order", output)
 
 
 URL = "https://robolectric.org/configuring"

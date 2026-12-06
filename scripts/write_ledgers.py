@@ -9,12 +9,12 @@ Usage: write_ledgers.py [skill-relative file ...]
 import json
 import sys
 
-from official import LEDGER, SKILL, canonical
+from official import LEDGER, SKILL, canonical, technical_references
 from verify_claims import locate, official_pages, source_urls, units
 
 
 def main(argv):
-    files = argv or sorted(str(p.relative_to(SKILL)) for p in SKILL.rglob("*.md") if p.name != "SKILL.md")
+    files = argv or sorted(str(p.relative_to(SKILL)) for p in technical_references(SKILL))
     unmatched = 0
     for rel in files:
         text = (SKILL / rel).read_text()

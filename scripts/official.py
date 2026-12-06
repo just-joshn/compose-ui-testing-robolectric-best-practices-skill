@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILL = ROOT / "compose-ui-testing-robolectric-best-practices"
+OPERATIONS = Path("operations")
 LEDGER = ROOT / "verification"
 CACHE = ROOT / ".cache" / "sources"
 FENCE = re.compile(r"^[ \t]{0,3}(`{3,}|~{3,})(?![`~])[^\n]*\n.*?^[ \t]{0,3}\1[ \t]*(?=\n|\Z)", re.M | re.S)
@@ -62,9 +63,16 @@ def prose(text):
     return re.sub(r"\s+", " ", "".join(pieces)).strip()
 
 
+def technical_references(skill):
+    return {
+        path for path in skill.rglob("*.md")
+        if path != skill / "SKILL.md" and not path.is_relative_to(skill / OPERATIONS)
+    }
+
+
 def cited_urls():
     urls = set()
-    for md in SKILL.rglob("*.md"):
+    for md in technical_references(SKILL) | {SKILL / "SKILL.md"}:
         prose = FENCE.sub("", md.read_text())
         prose = re.sub(r"`[^`\n]*`", "", prose)
         urls.update(re.findall(r"https?://[^\s)>`\"']+", prose))

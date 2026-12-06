@@ -20,7 +20,7 @@ Browser LCP, FID, CLS, DOM/navigation and resource timing, Lighthouse and JavaSc
 
 Sources: [Macrobenchmark overview](https://developer.android.com/topic/performance/benchmarking/macrobenchmark-overview), [Benchmarking in CI](https://developer.android.com/topic/performance/benchmarking/benchmarking-in-ci), [Benchmark releases](https://developer.android.com/jetpack/androidx/releases/benchmark)
 
-Set startup and frame-time budgets for each scenario using a measured baseline. Keep the device model, OS, build, compilation mode, startup mode, data, and workload fixed. Run multiple iterations and retain the measurements and traces. Record changes to the setup. Inspect traces for regressions before changing budgets.
+Set startup and frame-time budgets for each scenario using a measured baseline. Keep the device model, OS, build, compilation mode, startup mode, data, and workload fixed. Follow the [measurement requirements](../operations/mechanisms.md#34-quantitative-measurement-integrity) and retain the measurements and traces. Record changes to the setup.
 
 Macrobenchmark emits JSON and per-iteration traces for CI; retain these as artifacts and track trend by commit. Missing measurements are failures or explicitly unverified, not silent passes. Do not equate an emulator or host result with physical-device performance. For Compose interaction use UI Automator with exposed test tags as resource IDs as documented by the Macrobenchmark guide.
 

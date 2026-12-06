@@ -14,7 +14,7 @@ Sources: [Compose drawing overview](https://developer.android.com/develop/ui/com
 
 Canvas draws pixels without exposing individual shapes as semantic nodes. Give the Canvas a label or test tag and expose accessible controls or alternatives for chart data. Check data mapping and selection independently of screenshots. Use coordinates relative to the Canvas bounds to select a point, draw a stroke, drag a shape, or pinch. Assert the selection, saved model, zoom, or bounds. A background alone can produce a nonempty bitmap.
 
-For visual behavior, capture the node after rendering has settled and compare a reviewed baseline, optionally inspecting a meaningful pixel where appropriate. Keep density, size, fonts, data and clock deterministic. Pixel values and absolute coordinates are fragile when size or rendering changes; use bounded tolerances and normalized positions where appropriate.
+For visual behavior, capture the node after rendering has settled and compare it with a reviewed baseline. Keep density, size, fonts, data, and the clock deterministic. Use normalized positions for gesture input when the Canvas can resize. [Compare screenshots pixel for pixel](../operations/procedures.md#10-match-existing-compose-screenshots-pixel-for-pixel) when the reference must match exactly.
 
 ## Graphics fidelity and animation
 

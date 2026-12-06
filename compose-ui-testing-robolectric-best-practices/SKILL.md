@@ -171,16 +171,6 @@ What are you doing?
 │  ├─ Responsive layout or RTL: read advanced/device-configuration.md or testing-patterns/i18n.md
 │  └─ Form or drag interaction: read testing-patterns/forms-validation.md or testing-patterns/drag-drop.md
 │
-├─ Testing a specific feature?
-│  ├─ Document or transfer: read testing-patterns/file-operations.md or testing-patterns/file-upload-download.md
-│  ├─ Time, animation, or restoration: read advanced/clock-control.md, testing-patterns/animations.md or testing-patterns/state-restoration.md
-│  ├─ Real-time update or concurrent role: read android-apis/realtime.md or advanced/multi-user.md
-│  ├─ Platform service or OS-owned UI: read android-apis/platform-services.md or android-apis/system-ui.md
-│  ├─ External activity or third party: read advanced/multi-context.md or advanced/third-party.md
-│  ├─ WebView or iframe: read android-apis/webview.md
-│  ├─ Offline work or PWA boundary: read android-apis/background-work.md
-│  └─ Security or performance: read testing-patterns/security-testing.md or testing-patterns/performance-testing.md
-│
 ├─ Choosing test architecture?
 │  ├─ Reuse: read architecture/helpers-vs-fixtures.md
 │  ├─ Test layer: read architecture/test-architecture.md
